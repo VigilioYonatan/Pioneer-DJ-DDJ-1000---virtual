@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+test-results/
+playwright-report/
+respaldo-*.csv
