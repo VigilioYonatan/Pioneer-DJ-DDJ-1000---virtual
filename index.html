@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-11">
+<meta name="vigilio-dj-release" content="dj-12">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -717,6 +717,22 @@ body .acMark{outline:2px solid #ffbe46!important;outline-offset:1px;box-shadow:0
 #academy #acWalk button{color:#8ceacc;background:#152c2b}
 #academy #acStep{color:#f2f5fa;font-size:14px;line-height:1.48}
 #academy .acMain{overflow-wrap:anywhere}
+#acChoices{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+#academy #acChoices button{white-space:normal;line-height:1.45;text-align:left;padding:9px}
+#academy #acChoices .rightPick,#academy #acChoices .wrongPick{opacity:1;border-color:#69e8c2;color:#91ffdf}
+#academy #acChoices .wrongPick{border-color:#ffab80;color:#ffc198}
+#acBeats{display:flex;gap:4px;margin:10px 0}
+#acBeats span{background:#253240;border-radius:4px;flex:1;text-align:center;line-height:24px;font-variant-numeric:tabular-nums}
+#acBeats span:nth-child(4n+1){border-bottom:2px solid #ffba6a}
+#acBeats span.hit{background:#186653;color:white}
+#acBeats span.miss{background:#51381d;color:#ffd69d}
+#acBeats:before{content:"";width:9px;height:9px;align-self:center;border-radius:50%;background:#85ffce}
+#acRhythm[open] #acBeats:before{animation:acPulse var(--period) linear infinite}
+@keyframes acPulse{0%{opacity:1;transform:scale(1.2)}45%,100%{opacity:.2;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){#acRhythm[open] #acBeats:before{animation:none}}
+#academy #acTap{touch-action:manipulation;min-height:46px;background:#16483e;color:#bcffeb;flex:1}
+#acValue{color:#ffca8d;font-variant-numeric:tabular-nums}
+#academy #acRestart{font-size:11px;padding:3px 6px}
 #academy #acVideo[open]{padding-bottom:6px}
 #acWhere{font-size:12px;color:#ffca74;margin:6px 0}
 #acGood{color:#95ecc7}#acBad{color:#ffb89d}
@@ -3931,7 +3947,7 @@ bearer_token_env_var = "VIGILIO_DJ_AGENT_KEY"</pre><button id="aiSkill">Copiar S
 })();
 
 
-// DJ Academy · static lessons, live console state and chapter links. No third-party player.
+// DJ Academy · static lessons, live console state and chapter links. Video loaded only on request.
 (()=>{
  const launch=$('#tutorial'), box=document.createElement('section');
  box.id='academy';box.hidden=true;box.setAttribute('aria-label','Tutorial de mezcla');
@@ -4214,10 +4230,16 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  <select id="acTopic" aria-label="Lección"></select>
  <div class="acLine"><progress id="acProgress" aria-label="Progreso"></progress><small id="acCount"></small></div>
  <div id="acTrail" aria-hidden="true"></div><div id="acWhere"></div><p id="acStep" aria-live="polite"></p>
- <div id="acWalk" hidden><button id="acBack" aria-label="Paso anterior">‹</button><span id="acPart"></span><button id="acForward">Continuar ›</button></div>
+ <div id="acValue"></div><div id="acWalk" hidden><button id="acBack" aria-label="Paso anterior">‹</button><span id="acPart"></span><button id="acRestart" aria-label="Reiniciar pasos de la práctica" title="Reiniciar pasos">↻</button><button id="acForward">Continuar ›</button></div>
  <div class="acLine"><button id="acFind">◎ Mostrar dónde</button><button id="acDemo">Ver demo</button></div>
  <div id="acCheck" role="status"></div>
  <details id="acWhy"><summary>Qué escuchar</summary><p></p></details>
+ <details id="acQuiz"><summary>Decide · ¿qué harías en la mezcla?</summary><div id="acChoices"></div><p id="acReason" role="status"></p></details>
+ <details id="acRhythm"><summary>Practica el pulso · 8 toques</summary>
+ <div class="acLine"><label for="acTempo">Objetivo</label><select id="acTempo"><option value="70">70 BPM</option><option value="87">87 BPM</option><option value="90">90 BPM</option><option value="100">100 BPM</option><option value="120">120 BPM</option><option value="124">124 BPM</option><option value="128">128 BPM</option><option value="140">140 BPM</option><option value="150">150 BPM</option><option value="172">172 BPM</option><option value="174">174 BPM</option><option value="180">180 BPM</option></select></div>
+ <small id="acBeatTip"></small><div id="acBeats" aria-hidden="true"></div>
+ <div class="acLine"><button id="acTap">Marcar pulso</button><button id="acTapReset">Reiniciar</button></div>
+ <p id="acTiming" role="status"></p><small>Usa clic, toque o Intro con el botón enfocado. ← Te adelantas · → Te atrasas. Se mide la separación entre golpes, no la sincronía con el deck.</small></details>
  <details id="acPractice"><summary>Buenas y malas prácticas</summary><p id="acGood"></p><p id="acBad"></p></details>
  <details id="acChallenge"><summary>Cómo dominarlo</summary><p id="acDrill"></p><button id="acRep">Repetición · 0/3</button></details>
  <details id="acVideo"><summary>▶ Video de YouTube</summary><div id="acPlayer"></div><div id="acMedia"></div></details>
@@ -4382,6 +4404,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   ui('Step').textContent=walk?(complete?'¡Clase superada! '+run.length+' pasos completados.':move.text):r.tip;
   ui('Part').textContent=complete?'✓ '+run.length+'/'+run.length:'Paso '+(step+1)+' de '+run.length;
   ui('Back').disabled=!step&&!complete;
+  ui('Restart').hidden=complete||!step;
   ui('Forward').hidden=!complete&&!canConfirm();
   ui('Forward').textContent=complete?(idx===rows.length-1?'Inicio':'Siguiente ›'):move.accept?'Confirmar valor':'Lo comprobé ✓';
   ui('Trail').replaceChildren(...run.map((m,i)=>{
@@ -4399,7 +4422,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   if(previous===run.length){
    complete=true;done.add(rows[idx].title);prefs.done=[...done];save();progressCount()
   }else step++;
-  feedback='✓ Paso '+previous+' completado';showStep();tick();
+  checkpoint();feedback='✓ Paso '+previous+' completado';showStep();tick();
   if(!complete&&!ui('Pin').checked&&innerWidth>2*box.offsetWidth+50&&!box.classList.contains('mini')){
    const rect=target()?.getBoundingClientRect(),p=box.getBoundingClientRect();
    if(rect?.width&&rect.left<p.right&&rect.right>p.left&&rect.top<p.bottom&&rect.bottom>p.top){
@@ -4436,7 +4459,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  };
  ui('Back').onclick=()=>{
   if(!complete&&step)step--;
-  complete=false;feedback='';showStep();tick()
+  complete=false;feedback='';checkpoint();showStep();tick()
  };
  function target(){
   const s=selector();if(!s)return null;
@@ -4558,9 +4581,88 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   const delta={ArrowRight:[16,0],ArrowLeft:[-16,0],ArrowDown:[0,16],ArrowUp:[0,-16]}[e.key];
   if(delta){e.stopPropagation();e.preventDefault();setSize(box.offsetWidth+delta[0],box.offsetHeight+delta[1]);save()}
  };
+ // Independent practice tools. Never send notes or modify the decks.
+ const progress=prefs.practice??={};
+ function checkpoint(){
+  const record=progress[idx]??={};
+  record.step=complete?0:step;record.reps=reps;save()
+ }
+ function liveValue(){
+  if(!practicing()||complete||external)return '';
+  const sel=run[step].selector;
+  if(sel==='#cross'){
+   const v=+$('#cross').value;
+   return 'Crossfader · '+(v===0?'Centro':(v<0?'A ':'B ')+Math.abs(v)+' %')
+  }
+  if(sel==='#depth')return 'Depth · '+$('#depth').value+' %';
+  if(sel==='.right .pitchpanel input')return 'Tempo · '+((R().rate-1)*100).toFixed(1)+' %';
+  if(!/^[LR]\.(VOL|LOW|MID|HI|FILTER|TRIM)$/.test(sel))return '';
+  const k=sel.slice(2),d=sel[0]==='L'?L():R();
+  return k+' · '+Number(d.values[k]).toFixed(1)+(k==='VOL'?' %':k==='FILTER'?'':' dB')
+ }
+ function question(){
+  const r=rows[idx],choices=ui('Choices');
+  const [good,bad]=coaching.get(r.title);
+  choices.replaceChildren();ui('Reason').textContent='';
+  const options=[good,bad];
+  if(Math.random()<.5)options.reverse();
+  for(const answer of options){
+   const b=document.createElement('button');b.textContent=answer;
+   b.onclick=()=>{
+    const pass=answer===good;
+    b.className=pass?'rightPick':'wrongPick';
+    ui('Reason').textContent=pass?'✓ Bien. '+r.listen:'Inténtalo otra vez. '+r.tip;
+    if(pass)for(const choice of choices.children)choice.disabled=true;
+    else b.disabled=true
+   };choices.append(b)
+  }
+ }
+ const taps=[];
+ function pulseReset(){
+  taps.length=0;
+  ui('Beats').replaceChildren(...Array.from({length:8},(_,i)=>{
+   const tile=document.createElement('span');tile.textContent=i%4+1;return tile
+  }));
+  const goal=+ui('Tempo').value;
+  ui('Beats').style.setProperty('--period',60000/goal+'ms');
+  ui('Timing').textContent=matchMedia('(prefers-reduced-motion: reduce)').matches?'Marca dos compases a la velocidad elegida.':'Sigue la luz durante dos compases. El primer toque fija tu inicio.';
+  ui('Tap').textContent='Marcar pulso · 0/8'
+ }
+ function tap(at){
+  const bpm=+ui('Tempo').value,period=60000/bpm;
+  if(taps.length===8||at-taps.at(-1)>period*2.2)pulseReset();
+  if(taps.length&&at-taps.at(-1)<100)return;
+  taps.push(at);
+  const n=taps.length;
+  const tile=ui('Beats').children[n-1];tile.classList.add('hit');
+  if(n>1){
+   const diff=at-taps[n-2]-period;
+   if(Math.abs(diff)>period*.08){tile.textContent=diff<0?'←':'→';tile.classList.add('miss')}
+  }
+  ui('Tap').textContent=n===8?'Otra ronda':'Marcar pulso · '+n+'/8';
+  if(n<8)return;
+  const mean=(at-taps[0])/7;
+  const error=taps.slice(1).reduce((sum,t,i)=>sum+Math.abs(t-taps[i]-period),0)/7;
+  const delta=mean-period;
+  const tip=error<=period*.08?'✓ Pulso estable. Repite sin mirar la luz.':
+   Math.abs(delta)<period*.04?'El tempo medio encaja. Busca intervalos más regulares.':
+   delta<0?'Te adelantas. Deja más espacio entre golpes.':'Vas tarde. Acorta el espacio entre golpes.';
+  ui('Timing').textContent=(60000/mean).toFixed(1)+' BPM · Desvío medio '+Math.round(error)+' ms. '+tip
+ }
+ ui('Tap').onclick=e=>tap(e.timeStamp);
+ ui('Tempo').onchange=pulseReset;
+ ui('TapReset').onclick=pulseReset;
+ function setupExtras(r){
+  question();
+  const styles={'Drum & Bass':174,DnB:174,Neurofunk:174,Dancefloor:174,'Liquid DnB':174,Halftime:87,Dubstep:140,Riddim:140,'Colour Bass':150,House:124,Techno:128,Reguetón:90,Cumbia:100};
+  const suggested=styles[r.title]||[120,124,128,128,120,128,174,140,174,87][r.level];
+  ui('Tempo').value=String(suggested);pulseReset();
+  ui('BeatTip').textContent=suggested===87?'87 BPM equivale a marcar un pulso de cada dos a 174.':suggested===140?'Prueba 140 y luego 70 para sentir el medio tiempo.':'Prueba primero a 90 BPM si te cuesta mantener el pulso.';
+ }
+ ui('Restart').onclick=()=>{step=0;complete=false;feedback='';checkpoint();showStep();tick()};
  let reps=0;
  ui('Rep').onclick=()=>{
-  reps=(reps+1)%4;
+  reps=(reps+1)%4;checkpoint();
   ui('Rep').textContent=reps===3?'✓ 3 de 3 · Reiniciar':'Repetición · '+reps+'/3'
  };
  function inspect(){
@@ -4582,6 +4684,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
    ui('Forward').hidden=!complete&&!canConfirm();
   }
   const note=practicing()&&complete?'✓ Clase completada':practicing()&&!run[step].accept?'Escucha y confirma cuando lo logres':practicing()&&!external?feedback||'Sigue la flecha · avance automático':external?'Solo MIDI · verifica el resultado en rekordbox':ok?'✓ El control ya está en posición':r.test?'Pendiente · comprueba la mesa':'Valora el resultado de oído';
+  const value=liveValue();if(ui('Value').textContent!==value)ui('Value').textContent=value;
   const status=ui('Check');
   if(status.textContent!==note)status.textContent=note;
   status.classList.toggle('met',practicing()?note.startsWith('✓'):!!ok);
@@ -4601,12 +4704,16 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   group.forEach((x,i)=>topic.add(new Option((i+1)+' · '+x.title,rows.indexOf(x))));
   topic.value=idx;
   progressCount();
-  run=missions.get(r.title);step=0;complete=false;feedback='';watch();showStep();
+  run=missions.get(r.title);
+  const record=progress[idx];
+  step=Number.isInteger(record?.step)&&run[record.step]?record.step:0;
+  complete=false;feedback=step?'Retomaste el paso '+(step+1)+' · revisa la mesa antes de seguir.':'';
+  setupExtras(r);watch();showStep();
   foldAll();box.scrollTop=0;
   const [good,bad,drill]=coaching.get(r.title);
   ui('Good').textContent='✓ '+good;ui('Bad').textContent='Evita · '+bad;
   ui('Drill').textContent=drill;ui('Why').querySelector('p').textContent=r.listen;
-  reps=0;ui('Rep').textContent='Repetición · 0/3';
+  reps=record?.reps||0;ui('Rep').textContent=reps===3?'✓ 3 de 3 · Reiniciar':'Repetición · '+reps+'/3';
   if(challenge)ui('Step').textContent=drill;
   ui('Find').textContent=challenge?'Ver pasos':'◎ Mostrar dónde';
   ui('Prev').disabled=!idx;ui('Next').disabled=idx===rows.length-1;
@@ -4648,6 +4755,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  ui('Next').onclick=()=>{if(idx<rows.length-1){idx++;draw()}};
  ui('Done').onclick=()=>{if(practicing()){if(complete)draw();return}const name=rows[idx].title;if(done.has(name))done.delete(name);else done.add(name);prefs.done=[...done];draw()};
  ui('Find').onclick=()=>{
+  if(mode.selectedIndex===2){mode.selectedIndex=1;draw();if(!run[step].selector)return}
   highlight=true;showStep();tick();
   const el=target();if(!el)return;
   if(!el.getClientRects().length&&el.closest('header'))$('#showTools').click();
