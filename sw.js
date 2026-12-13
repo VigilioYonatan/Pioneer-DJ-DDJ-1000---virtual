@@ -5,7 +5,7 @@ const cacheId=prefix+release;
 const root=self.registration.scope;
 const url=file=>new URL(file,root).href;
 const index=url('index.html');
-const assets=new Set(['manifest.webmanifest','assets/brand/icon-any-192.png',
+const assets=new Set(['manifest.webmanifest',/* PWA icon: DJ */ 'assets/brand/icon-any-192.png',
  'assets/brand/icon-any-512.png','assets/brand/icon-maskable-512.png'].map(url));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const shell=await fetch(index,{cache:'reload',redirect:'error'});
