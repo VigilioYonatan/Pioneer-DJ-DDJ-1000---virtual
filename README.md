@@ -50,13 +50,16 @@ Open **Tutorial** beside Manual or press **Alt + U**. Drag the title to move the
 - **Aprender** explains the task and what to listen for. **Practicar** highlights the control. **Desafío** hides the steps until requested.
 - **Explorar** follows hover, keyboard focus and touches. Touching a control also operates it. Check the active deck and pad bank before performing.
 - **Practicar** starts by default. Follow the arrow and perform the highlighted action on the indicated deck. Each verified step earns a check and advances automatically. Use **‹** to retry the previous step. Unfinished lessons resume at the saved step. Recheck the deck settings before continuing. Only lesson progress is restored. Use ↻ to restart the steps.
+- **Laboratorio · escucha A / B** offers an eight-beat listening exercise in each of the 88 lessons. Play both examples to the end, then identify X by ear. The waveform shows the peak envelope of the examples. **Probar** lets you blend the two signals. Double-click the slider to center it.
+- Examples use lightweight synthesized signals to illustrate a musical decision. They play through the local device independently of the master, headphones bus and recording. Stop recording and leave MIDI-only mode first. Start at a low device volume. **Ir a la mesa** returns to the real controller.
+- **Para recordar** keeps a personal note, listening score, decision and guided practice status per lesson in this browser. **Repasar** cycles through starred lessons and recent listening mistakes. A correct answer clears that mistake while preserving the star.
 - **Decide** gives you a two-choice mixing situation in each lesson with listening feedback. **Practica el pulso** measures eight taps against a chosen BPM. Arrows show early or late intervals outside an 8% tolerance. The first tap sets the start. This exercise is independent of deck audio, MIDI and recording.
 - **Confirmar valor** accepts a setting already in range. **Lo comprobé** is your own assessment of timing, sound or external hardware. Use local audio for guided exercises. In MIDI-only mode check results in rekordbox. Selected transitions open DJ Coach for review before playback.
 - The **ES** and **EN** labels indicate the reference language. Spanish lessons take priority. For English references, the player requests Spanish captions where available. Expand the YouTube section to load a privacy-enhanced player on demand. Closing it removes the player. Chapter links open separately if embedding is unavailable. Some videos demonstrate related techniques on other hardware. The written exercises work offline.
 - Under **DJing · Bass Music**, select DnB, Dubstep, Neurofunk or Halftime. Each track has four drills. Follow the orange arrow in **Practicar** and use **Continuar** to move to the next gesture. A manual three-repetition counter is available under **Cómo dominarlo**.
 - Drag the triangular corner grip to resize with a mouse or touch. Focus it and use the arrow keys for small adjustments. Use ◐ to restore the default size.
 
-Run `node test-academy.cjs` and `node test-guide.cjs` with Playwright Core and Chromium to check lesson targets and panel behavior.
+Run `node test-academy.cjs`, `node test-guide.cjs`, `node test-training.cjs` and `node test-listening.cjs` with Playwright Core and Chromium to check controls, progress, audio and panel behavior. Run `node test-pwa.cjs` to exercise the offline player.
 
 ## First mix
 

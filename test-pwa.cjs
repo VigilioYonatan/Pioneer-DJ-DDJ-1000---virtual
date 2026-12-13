@@ -33,6 +33,13 @@ async function test(){
   assert.deepEqual(stored,files.filter(p=>p!=='sw.js').map(p=>origin+p).sort());
   await c.setOffline(true);
   assert.equal((await page.reload()).fromServiceWorker(),true);
+  await page.keyboard.press('Alt+u');
+  await page.click('#acLab summary');
+  await page.click('#acListenA');
+  await page.waitForFunction(()=>document.querySelectorAll('#acChart path').length===3);
+  assert.equal(await page.evaluate(()=>decks.some(d=>!!d.src)),false);
+  await page.click('#acSilence');
+  await page.click('#acClose');
   await page.click('.left [data-action=play]');
   await page.waitForFunction(()=>decks[0].src&&position(decks[0])>.12);
   await page.waitForFunction(()=>{const buf=new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(buf);return buf.some(x=>Math.abs(x)>.005)});
