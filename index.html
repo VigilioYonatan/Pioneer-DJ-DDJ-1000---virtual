@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-3">
+<meta name="vigilio-dj-release" content="dj-4">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -644,6 +644,31 @@ body.fit{
  .fit.short header .group{gap:3px}
  .fit .deskJump svg{width:15px}
 }
+#smartZoom{display:none}
+@media(any-pointer:coarse){
+ .deskJump #smartZoom{display:inline-flex;align-items:center;justify-content:center;gap:4px;touch-action:manipulation}
+ .deskJump #smartZoom[aria-pressed=true]{background:#10382d;border-color:#388369;color:#aaffe2}
+ #smartZoom svg{width:17px;height:17px}
+ #smartZoom span{display:none}
+ .fit .deskJump #smartZoom{padding-inline:7px}
+ .fit #deskPort.autoFocus{outline:1px solid #58d6b0;outline-offset:-1px}
+ .fit .desk{touch-action:manipulation}
+}
+@media(min-width:760px){.fit #smartZoom span{display:inline}}
+@media(max-width:599px){
+ .fit.stacked header{display:none}
+ .fit.stacked.menuOpen header{display:flex;justify-content:center;flex-wrap:wrap}
+ .fit.stacked header .group:first-child{display:none}
+ .fit.stacked .deskJump #showTools{display:inline-flex}
+ .fit.stacked .deskJump button{min-height:36px}
+}
+@media(max-width:412px){
+ .fit .deskJump{gap:2px}
+ .fit .deskJump button,.fit.short .deskJump button,.fit .deskJump #smartZoom,.fit .deskJump #quickAid{padding-inline:4px}
+ .fit .deskJump :is(#zoomIn,#zoomOut){width:26px}
+ .fit .deskJump #zoomValue{width:36px}
+ .fit .deskJump .sectionKeys button{padding-inline:3px}
+}
 </style>
 <header id="topTools"><div class="group"><img src="data:image/png;base64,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" alt=""><strong>Vigilio <em>DJ</em></strong></div>
 <div class="group"><button id="library" aria-label="Biblioteca">♬ <span>Biblioteca</span></button><button id="keys" aria-label="Teclado">⌨ <span>Teclado</span></button><button id="manual">? Manual</button><button id="midi">MIDI</button></div>
@@ -662,6 +687,9 @@ body.fit{
     <button id="zoomValue" data-help="zoomFit" title="Restablecer zoom" aria-label="Restablecer zoom">100%</button>
     <button id="zoomIn" data-help="zoomDesk" title="Acercar" aria-label="Acercar">+</button>
   </div>
+  <button id="smartZoom" aria-label="Zoom inteligente" title="Zoom inteligente" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 6v8M6 10h8"/></svg><span>Auto</span>
+  </button>
   <button id="panDesk" aria-label="Mover la vista" aria-pressed="false" title="Mover la vista sin tocar los controles">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-12 5l-5-7a1.6 1.6 0 0 1 2.4-2L7 14z"/></svg>
   </button>
@@ -1355,6 +1383,13 @@ function channel(i){
 }
 for(let i=0;i<4;i++)decks.push(channel(i));
 
+// Preserve the touched text node so Firefox can deliver pointerup after a label changes.
+function deckLabel(button,value){
+  const text=String(value);
+  if(button.textContent===text)return;
+  if(button.childNodes.length===1&&button.firstChild.nodeType===3)button.firstChild.data=text;
+  else button.textContent=text
+}
 function bindAction(b,d,key){
   b.setAttribute('aria-label',lessons[key]?.[0]||key);
   b.onpointerdown=e=>{
@@ -1811,24 +1846,24 @@ function paint(d){
   for(const [a,v] of Object.entries({mt:d.mt,sync:d.leader,quant:d.quant,reverse:d.rev,vinyl:d.vinyl,slip:d.slip,loopIn:d.inPoint!=null,memory:d.memory!=null})){
     q('[data-action='+a+']').classList.toggle('lit',!!v)
   }
-  q('[data-action=range]').textContent='±'+d.range;
-  q('[data-action=page]').textContent=d.mode===4?'B'+((d.bank||0)+1):d.page?'I–P':'A–H';
+  deckLabel(q('[data-action=range]'),'±'+d.range);
+  deckLabel(q('[data-action=page]'),d.mode===4?'B'+((d.bank||0)+1):d.page?'I–P':'A–H');
   el.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===d.mode));
   q('.tempo output').textContent=((d.rate-1)*100).toFixed(2)+'%';q('input').value=(d.rate-1)*100;
   const playing=!!(d.src||d.rev);
-  q('.play').textContent=playing?'Ⅱ':'▶Ⅱ';q('.play').classList.toggle('lit',playing);
+  deckLabel(q('.play'),playing?'Ⅱ':'▶Ⅱ');q('.play').classList.toggle('lit',playing);
   q('.play').classList.toggle('ready',!!d.buffer&&!playing&&!external);
   q('.cue').classList.toggle('ready',!!d.buffer&&!playing&&!external);
   q('.play').title='Reproducir / pausa';
   q('[data-action=loopIn]').classList.toggle('lit',!!d.loop||d.inPoint!=null);
   q('[data-action=loopOut]').classList.toggle('lit',!!d.loop);
   paintPads(d);
-  q('[data-action=loop]').textContent=d.beats+' ↻';q('[data-action=loop]').classList.toggle('lit',!!d.loop);
+  deckLabel(q('[data-action=loop]'),d.beats+' ↻');q('[data-action=loop]').classList.toggle('lit',!!d.loop);
   q('[data-action=echo]').classList.toggle('lit',!!d.echo);
 
   el.querySelectorAll('.pads button').forEach((p,k)=>{
-    p.textContent=[String.fromCharCode(65+k+8*d.page),[.25,.5,1,2,4,8,16,32][k],[-16,-8,-4,-1,'+1','+4','+8','+16'][k],
-      ['1/8','1/4','1/2','1','2','HP','LP','OFF'][k],'S'+(k+1+(d.bank||0)*8),[-3,-2,-1,0,1,2,3,4][k],['REV','JET','TRANS','ROLL','SPIRAL','PHASE','DELAY','OFF'][k],['−12','−7','−1','0','+1','+7','+12','SYNC'][k]][d.mode];
+    deckLabel(p,[String.fromCharCode(65+k+8*d.page),[.25,.5,1,2,4,8,16,32][k],[-16,-8,-4,-1,'+1','+4','+8','+16'][k],
+      ['1/8','1/4','1/2','1','2','HP','LP','OFF'][k],'S'+(k+1+(d.bank||0)*8),[-3,-2,-1,0,1,2,3,4][k],['REV','JET','TRANS','ROLL','SPIRAL','PHASE','DELAY','OFF'][k],['−12','−7','−1','0','+1','+7','+12','SYNC'][k]][d.mode]);
     p.classList.toggle('set',d.mode===0?d.hot[k+8*d.page]!=null:d.mode===4?d.samples[k+(d.bank||0)*8]!=null:true);
     p.setAttribute('aria-label',modes[d.mode]+' · '+p.textContent);
     p.title=['Guardar o saltar · clic derecho para borrar','Bucle en pulsos','Saltar pulsos','Eco o filtro',d.samples[k+8*(d.bank||0)]?.name||'Suelta un sample aquí o captura un pulso','Dispara el primer Hot Cue transpuesto','Beat FX','Transposición por semitonos'][d.mode]
@@ -1841,8 +1876,8 @@ function paint(d){
   ]){
     const b=q('[data-action='+key+']');
     if(!b.dataset.local)b.dataset.local=b.textContent;
-    if(external)b.textContent=label;
-    else if(key!=='page'&&key!=='range')b.textContent=b.dataset.local;
+    if(external)deckLabel(b,label);
+    else if(key!=='page'&&key!=='range')deckLabel(b,b.dataset.local);
     b.setAttribute('aria-label',external?title:lessons[key]?.[0]||key);
     if(external)b.title=title;else b.removeAttribute('title')
   }
@@ -1852,11 +1887,11 @@ function paint(d){
     q('.center small').textContent='DECK 0'+(d.i+1);
     q('.disc').style.removeProperty('transform');
     Object.assign(q('input'),{min:0,max:127,step:1,value:d.midiTempo});
-    q('[data-action=loop]').textContent='4 ↻';
+    deckLabel(q('[data-action=loop]'),'4 ↻');
     for(const key of ['memory','echo','reverse'])q('[data-action='+key+']').classList.remove('lit');
     el.querySelectorAll('.pads button').forEach((p,k)=>{
       p.classList.remove('set');
-      if(sampler)p.textContent='S'+(k+1);
+      if(sampler)deckLabel(p,'S'+(k+1));
       p.title=modes[d.mode]+' · '+p.textContent+' · rekordbox';
       p.setAttribute('aria-label',p.title)
     });
@@ -2800,6 +2835,7 @@ function demo(d){
 }
 
 const lessons={
+  smartZoom:['Zoom inteligente','Toca una zona y luego el control. Al soltar, verás la mesa completa. La lupa desactiva este modo.','El primer toque no envía MIDI ni cambia la mezcla. Usa +, − o un deck para mantener el zoom.'],
   zoomDesk:['Zoom de la mesa','Usa + y − para ampliar o reducir. Toca el porcentaje para volver a ver la mesa completa.','El aumento se aplica a la consola. Los dedos pueden seguir ajustando las perillas y los platos.'],
   zoomFit:['Mesa completa','Toca Mesa o el porcentaje para ver los dos platos y el mixer a la vez.','El 100 % se ajusta al espacio disponible, también al girar el dispositivo.'],
   panDesk:['Mover la vista','Activa la mano y desliza para moverte por la mesa ampliada. Toca la mano otra vez para mezclar.','Con la mano activa puedes deslizar sobre los controles sin modificar la mezcla. Mesa restablece la vista.'],
@@ -2995,6 +3031,27 @@ function setupDeskView(){
  const tablet=matchMedia('(min-width:600px) and (max-width:1200px), (min-width:600px) and (any-pointer:coarse), (orientation:landscape) and (max-height:680px)');
  const sizes=[1,1.25,1.5,1.75,2,2.5,3,3.5,4,5];
  let active=false,layout='',index=0,frameId=0;
+ const smart=$('#smartZoom'),touchScreen=matchMedia('(any-pointer:coarse)');
+ let enabled=true,aim=null,temporary=false,editing=null;
+ try{enabled=localStorage.djSmartZoom!=='0'}catch{}
+ const readyHint='Toca para ampliar · Segundo toque para usar',useHint='Toca o arrastra un control · Mesa para cancelar';
+ function autoMode(on){
+   if(temporary&&!on&&$('#status').textContent===useHint)msg(readyHint);
+   temporary=on;editing=null;aim=null;
+   port.classList.toggle('autoFocus',on)
+ }
+ function reflectSmart(){
+   smart.setAttribute('aria-pressed',String(enabled));
+   smart.title=enabled?'Zoom inteligente activo · tocar para desactivar':'Activar zoom inteligente'
+ }
+ reflectSmart();
+ smart.onclick=()=>{
+   enabled=!enabled;reflectSmart();
+   try{localStorage.djSmartZoom=enabled?'1':'0'}catch{}
+   if(temporary)reset();
+   resize();
+   msg(enabled?'Lupa activa · Toca una zona y después el control':'Lupa desactivada · Toque directo')
+ };
  function moveMode(on){
    port.classList.toggle('panning',on);
    pan.setAttribute('aria-pressed',String(on));
@@ -3032,12 +3089,12 @@ function setupDeskView(){
  function resize(){
    frameId=0;
    const compact=innerHeight<=540||innerHeight<=620&&innerWidth>innerHeight*1.75;
-   const next=tablet.matches?(innerHeight>innerWidth*1.12?'stacked':compact?'short':'wide'):'normal';
+   const next=(tablet.matches||enabled&&touchScreen.matches&&innerWidth<600)?(innerHeight>innerWidth*1.12?'stacked':compact?'short':'wide'):'normal';
    const changed=layout!==next;
    const point=!changed&&active&&index?center():null;
    active=next!=='normal';
    if(changed){
-     layout=next;index=0;moveMode(false);openMenu(false);
+     layout=next;index=0;autoMode(false);moveMode(false);openMenu(false);
      root.classList.toggle('fit',active);
      root.classList.toggle('short',next==='short');
      root.classList.toggle('stacked',next==='stacked');
@@ -3058,15 +3115,63 @@ function setupDeskView(){
    if(!frameId)frameId=requestAnimationFrame(resize)
  }
  function step(n){
-   const point=center();index=clamp(index+n,0,sizes.length-1);drawView(point)
+   autoMode(false);const point=center();index=clamp(index+n,0,sizes.length-1);drawView(point)
  }
- function reset(){index=0;drawView()}
+ function reset(){autoMode(false);index=0;drawView()}
+ // Capture the first touch before play, MIDI, cue, jog or a native slider can act.
+ // Mouse, keyboard and explicit zoom keep the direct performance workflow.
+ const targetControl='button,input,select,canvas,.knob,.platter,label[for]';
+ port.addEventListener('pointerdown',e=>{
+   if(!active||!enabled||e.pointerType!=='touch'||!desk.contains(e.target))return;
+   if(!index){
+     e.preventDefault();e.stopImmediatePropagation();
+     port.setPointerCapture(e.pointerId);
+     if(e.isPrimary)aim={id:e.pointerId,x:e.clientX,y:e.clientY};
+     else aim=null;
+   }else if(temporary&&e.isPrimary){
+     const el=e.target.closest(targetControl);
+     if(el&&!el.disabled)editing={id:e.pointerId,el}
+   }
+ },true);
+ port.addEventListener('touchstart',e=>{
+   if(aim&&e.cancelable)e.preventDefault()
+ },{capture:true,passive:false});
+ function release(e){
+   if(aim?.id===e.pointerId){
+     const a=aim;aim=null;
+     if(e.type==='pointercancel'||Math.hypot(e.clientX-a.x,e.clientY-a.y)>14)return;
+     const r=desk.getBoundingClientRect();
+     // Aim for roughly 40–45 screen pixels on a typical small deck button.
+     const factor=clamp(1.65*desk.offsetWidth/r.width,2,5);
+     index=sizes.findIndex(v=>v>=factor);
+     autoMode(true);drawView([(a.x-r.left)/r.width,(a.y-r.top)/r.height]);
+     msg(useHint);
+     return
+   }
+   if(editing?.id!==e.pointerId)return;
+   const {el}=editing;
+   if(e.type==='pointercancel'){editing=null;return}
+   if(el.matches('select'))return;
+   // Defer until after native click, change, pointer capture release and MIDI note-off.
+   const action=editing;
+   requestAnimationFrame(()=>{if(editing===action)reset()})
+ }
+ port.addEventListener('pointerup',release,true);
+ port.addEventListener('pointercancel',release,true);
+ // Native buttons have already run their action when click bubbles. Return immediately
+ // even if the next animation frame is delayed by a waveform redraw.
+ port.addEventListener('click',e=>{
+   if(temporary&&editing&&editing.el.contains(e.target)&&!editing.el.matches('select'))reset()
+ });
+ port.addEventListener('change',e=>{
+   if(temporary&&editing?.el===e.target&&e.target.matches('select'))requestAnimationFrame(()=>{if(temporary)reset()})
+ },true);
  fit.onclick=readout.onclick=reset;
  minus.onclick=()=>step(-1);plus.onclick=()=>step(1);
- pan.onclick=()=>moveMode(!port.classList.contains('panning'));
+ pan.onclick=()=>{autoMode(false);moveMode(!port.classList.contains('panning'))};
  menu.onclick=()=>openMenu(!root.classList.contains('menuOpen'));
  $('#topTools').addEventListener('click',e=>{
-   if(root.classList.contains('short')&&e.target.closest('button'))openMenu(false)
+   if(root.classList.contains('menuOpen')&&e.target.closest('button'))openMenu(false)
  });
  for(const b of all('.deskJump [data-section]')){
    const section=desk.querySelector('.'+b.dataset.section);
@@ -3077,7 +3182,7 @@ function setupDeskView(){
        return
      }
      // Give the selected module room for finger control. Keep a larger user zoom.
-     moveMode(false);
+     autoMode(false);moveMode(false);
      const r=section.getBoundingClientRect(),s=desk.getBoundingClientRect();
      const x=(r.left-s.left+r.width/2)/s.width;
      const y=(r.top-s.top+r.height/2)/s.height;
@@ -3097,6 +3202,8 @@ function setupDeskView(){
  });
  window.addEventListener('resize',schedule);
  tablet.addEventListener?.('change',schedule);
+ touchScreen.addEventListener?.('change',schedule);
+ if(enabled&&touchScreen.matches&&$('#status').textContent.startsWith('Listo'))msg(readyHint);
  const watcher=new ResizeObserver(schedule);
  watcher.observe(port);watcher.observe(desk);
  resize()
@@ -3130,7 +3237,7 @@ function showRestore(){
   b.hidden=!r;
   b.textContent=r?'↺ '+r[0]:'';
   b.title=r?'Restaurar '+lessons[current][0]+' · '+r[0]:'';
-  const tip=external&&!['jogAdjust','crossSpeed','install','foldAid','jump','lights','zoomDesk','zoomFit','panDesk','showTools'].includes(current)
+  const tip=external&&!['jogAdjust','crossSpeed','install','foldAid','jump','lights','zoomDesk','zoomFit','panDesk','smartZoom','showTools'].includes(current)
     ?'MIDI · comprueba el resultado en rekordbox.':returnTips[current];
   $('#aidReset').textContent=(r?(aidControl.matches('.knob,input[type=range]')?(aidControl.closest('.railDial')?'Arrastra ↑ ↓. ':'')+'Doble clic o Inicio. ':'Inicio para restaurar. '):'')+(tip||'')
 }
@@ -3208,6 +3315,7 @@ function manual(){
   let page=0;
   const catalog=[workshops,Object.entries(lessons).map(([k,[name,desc,tech,hot]])=>[name,desc,tech+(returnTips[k]?' '+returnTips[k]:''),hot]),pairs.map((r,i)=>[r[3],'Izquierda · '+label(map[i][0])+'     Derecha · '+label(map[i][1])]).concat([
     ['Restaurar controles','Inicio devuelve al valor inicial el control enfocado. Doble clic en una perilla o deslizador hace lo mismo. En pantalla táctil usa ↺ en la ayuda o junto al nivel de audio.','Los botones de función se desactivan con otra pulsación o al soltar. Las acciones de carga, borrado y grabación no se deshacen con Inicio.'],
+    ['Zoom inteligente','Con la lupa activa, el primer toque acerca la zona y el segundo usa el control. Si arrastras, la mesa vuelve al soltar.','Toca el porcentaje para cancelar. Para tocar pads seguidos, amplía con Deck o desactiva la lupa. La elección se guarda en este navegador.'],
     ['Vista táctil','En tablet o en teléfono horizontal, Mesa o el porcentaje recuperan el encuadre. Pulsa + o − para ajustar el zoom. Elige Deck o Mixer para acercarte.','Activa la mano para deslizar sin tocar los controles y desactívala para volver a mezclar. En pantallas bajas el menú ☰ abre las herramientas.'],
     ['Funciones','F1 manual · Mayús + F1 ayuda en vivo · F2 etiquetas · F3 reasignar · F4 grabar · F6 audio · F7 MIDI · F8 BPM · F9 biblioteca'],
     ['Crossfader','← → toca o mantén · Mayús + ← → corte directo · Espacio centro · Re Pág más rápido · Av Pág más lento'],

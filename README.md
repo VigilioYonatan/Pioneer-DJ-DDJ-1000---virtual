@@ -28,9 +28,13 @@ Your music files, recordings and MIDI connection stay outside the app cache. Reo
 
 ## Mixing on a tablet or phone
 
-Turn your phone sideways to see both decks and the mixer together. On a portrait tablet, the mixer fits below the two decks. A phone in portrait keeps the scrolling layout.
+**Smart zoom** is on by default for touch screens. Tap a zone to enlarge it, then tap the control you want. For a dial, jog or fader, drag it and release. The view returns to the full console after the action. The first touch only aims, so it cannot start playback or send a MIDI note.
 
-| Full console in landscape | Left deck at 200% |
+- Tap the **magnifying glass** to switch to direct control for finger drumming or scratching. Your browser remembers this setting.
+- For several adjustments in a row, use a section button or **+** to keep the view enlarged. **Mesa** cancels a temporary zoom.
+- In landscape the mixer sits between both decks. In portrait it fits below them. Turning off smart zoom on a portrait phone brings back the scrolling layout.
+
+| Full console in landscape | Smart zoom on the left deck at 300% |
 |:---:|:---:|
 | [![Both decks and mixer at 100%](media/landscape.png)](media/landscape.png) | [![Enlarged left deck, transport and performance pads](media/zoom.png)](media/zoom.png) |
 
@@ -161,6 +165,6 @@ node test-pwa.cjs
 node test-touch.cjs
 ```
 
-The tests exercise keyboard timing, focus loss, reset values, the local audio graph, the CSV mapping, simulated MIDI feedback and responsive layout. The PWA test starts a temporary loopback server, checks the manifest and offline audio, exercises the onboard effects, injects a synthetic microphone tone and checks the control help and resets. The touch test covers 17 screen sizes, waveform seeking at different zoom levels, finger scrolling, rotation, playback continuity and saved help visibility. The tests use simulated MIDI ports. Check your actual port and rekordbox setup separately.
+The tests exercise keyboard timing, focus loss, reset values, the local audio graph, the CSV mapping, simulated MIDI feedback and responsive layout. The PWA test starts a temporary loopback server, checks the manifest and offline audio, exercises the onboard effects, injects a synthetic microphone tone and checks the control help and resets. The touch test covers 21 screen sizes, two-tap controls, MIDI isolation, fader and dial gestures, waveform seeking at different zoom levels, finger scrolling, rotation, playback continuity and saved help visibility. The tests use simulated MIDI ports. Check your actual port and rekordbox setup separately.
 
 With FFmpeg and FFprobe on your path, run `node tools/record-demos.cjs` to regenerate the screenshots and videos from the included tracks.

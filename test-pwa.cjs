@@ -83,6 +83,8 @@ async function test(){
    const count=await verify(remote);
    for(const [width,height] of dims){
     await page.setViewportSize({width,height});
+    // Wait for resize and the scheduled fit before measuring transformed bounds.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))));
     const clipping=await page.evaluate(()=>{
       const issues=[];
       if(document.documentElement.scrollWidth>innerWidth+1)issues.push('page width');
@@ -138,11 +140,13 @@ async function test(){
   assert.equal(await page.locator('.left .clock.looping').count(),0);
   await page.click('.left .play');
   await page.setViewportSize({width:390,height:844});
+  await page.waitForSelector('#smartZoom');
+  await page.tap('.left .jogAdjust');assert.equal(await page.textContent('.left .jogAdjust'),'JOG');
   await page.tap('.left .jogAdjust');assert.equal(await page.textContent('.left .jogAdjust'),'JOG +');
   await page.tap('#aidRestore');assert.equal(await page.textContent('.left .jogAdjust'),'JOG');
   await page.tap('.deskJump [data-section=mixer]');
   await page.fill('#depth','69');await page.keyboard.press('Home');assert.equal(await page.inputValue('#depth'),'40');
-  await page.click('#audio');
+  await page.tap('#showTools');await page.tap('#audio');
   assert.equal(await page.locator('.resetLevel').count(),8);
   for(const slider of await page.locator('#body input[type=range]').all()){
    const original=await slider.inputValue();
@@ -171,7 +175,7 @@ async function test(){
   console.log('Synthetic microphone test (50 Hz), low shelf boost, neutral reset and shutdown OK');
   await page.keyboard.press('Escape');
   for(const id of ['lights','manual','keys','library','audio']){
-   await page.click('#'+id);
+   await page.tap('#showTools');await page.tap('#'+id);
    await page.waitForSelector('#panel[open]');
    assert.equal(await page.evaluate(()=>panel.scrollWidth<=panel.clientWidth+1),true,id);
    await page.keyboard.press('Escape')

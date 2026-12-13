@@ -52,14 +52,14 @@ async function test(){
   await page.waitForFunction(()=>decks[0].src&&position(decks[0])>.05);
   await page.evaluate(()=>{window.testSource=decks[0].src});
   await tap('[data-section=mixer]');await tap('#zoomIn');await tap('#panDesk');
-  const before=await page.evaluate(()=>[deskPort.scrollLeft,deskPort.scrollTop,JSON.stringify(decks.map(d=>d.values)),cross.value]);
+  const before=await page.evaluate(()=>[deskPort.scrollLeft,deskPort.scrollTop,JSON.stringify(decks.map(d=>d.values)),document.querySelector('#cross').value]);
   const cdp=await context.newCDPSession(page);
   const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
   await touch('touchStart',510,208);
   for(let i=1;i<=8;i++){await touch('touchMove',510-22*i,208);await page.waitForTimeout(20)}
   await touch('touchEnd');
   await page.waitForFunction(x=>deskPort.scrollLeft>x+50,before[0]);
-  assert.deepEqual(await page.evaluate(()=>[JSON.stringify(decks.map(d=>d.values)),cross.value]),before.slice(2));
+  assert.deepEqual(await page.evaluate(()=>[JSON.stringify(decks.map(d=>d.values)),document.querySelector('#cross').value]),before.slice(2));
   await tap('#zoomValue');await overview();
   assert.equal(await page.getAttribute('#panDesk','aria-pressed'),'false');
   assert.ok(await page.evaluate(()=>decks[0].src===window.testSource));
@@ -76,12 +76,14 @@ async function test(){
   await tap('#fitDesk');await overview();
   await tap('[data-section=right]');await tap('.right .play');
   assert.ok(await page.evaluate(()=>!!decks[1].src));
-  await resize(390,844);assert.equal(await visible('#zoomIn'),false);
+  await resize(390,844);await overview();
+  await tap('#smartZoom');assert.equal(await visible('#zoomIn'),false);
+  await tap('#smartZoom');await overview();
   await resize(844,390);await overview();
   assert.ok(await page.evaluate(()=>!!decks[1].src));
   await tap('.right .play');
   console.log('Help, persistence, tools, zoom, touch scroll, playback continuity, waveform position and rotation OK');
-  const sizes=[[375,300],[480,320],[568,320],[667,375],[740,360],[844,390],[915,412],[600,800],[768,1024],[820,1180],[1024,1366],[800,600],[960,600],[1024,768],[1180,820],[1280,800],[1366,1024]];
+  const sizes=[[320,568],[360,800],[390,844],[412,915],[375,300],[480,320],[568,320],[667,375],[740,360],[844,390],[915,412],[600,800],[768,1024],[820,1180],[1024,1366],[800,600],[960,600],[1024,768],[1180,820],[1280,800],[1366,1024]];
   for(const remote of [false,true]){
    await page.evaluate(v=>{output=v?{name:'test',send(){}}:null;routeExternal(v)},remote);
    for(const dims of sizes){
@@ -104,6 +106,38 @@ async function test(){
   const [x,y]=await center('#cross');
   assert.ok(x>0&&x<768&&y>0&&y<1024,'crossfader in focus');
   await tap('#fitDesk');await overview();
+  // Aiming must never send a note to the external application.
+  await resize(844,390);
+  await page.evaluate(()=>{window.sent=[];output.send=bytes=>window.sent.push([...bytes])});
+  await tap('.left .play');
+  assert.deepEqual(await page.evaluate(()=>window.sent),[]);
+  assert.notEqual(await page.textContent('#zoomValue'),'100%');
+  await tap('.left .play');await overview();
+  assert.equal(await page.evaluate(()=>window.sent.filter(b=>b[0]===144&&b[1]===0&&b[2]>0).length),1);
+  await page.evaluate(()=>{output=null;routeExternal(false)});
+  for(const dims of [[844,390],[390,844],[768,1024]]){
+   await resize(...dims);
+   await tap('.left .play');assert.equal(await page.evaluate(()=>!!decks[0].src),false);
+   await tap('.left .play');await overview();
+   assert.ok(await page.evaluate(()=>!!decks[0].src));
+   await tap('.left .play');await tap('.left .play');await overview()
+  }
+  await resize(844,390);
+  for(const sel of ['#cross','.strip .knob']){
+   const values=()=>page.evaluate(()=>[document.querySelector('#cross').value,JSON.stringify(decks.map(d=>d.values))]);
+   const start=await values();
+   await tap(sel);assert.deepEqual(await values(),start);
+   const [cx,cy]=await center(sel);
+   await touch('touchStart',cx,cy);
+   for(let i=1;i<=5;i++)await touch('touchMove',cx+(sel==='#cross'?i*10:0),cy-(sel==='#cross'?0:i*8));
+   await settle();assert.notEqual(await page.textContent('#zoomValue'),'100%');
+   await touch('touchEnd');await settle();await overview();
+   assert.notDeepEqual(await values(),start,sel+' drag did not apply')
+  }
+  await tap('#smartZoom');await page.reload();await settle();
+  assert.equal(await page.getAttribute('#smartZoom','aria-pressed'),'false');
+  await tap('.left .play');await overview();assert.ok(await page.evaluate(()=>!!decks[0].src));
+  console.log('Smart zoom, MIDI isolation, two-tap playback, drag release and direct mode OK');
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }
