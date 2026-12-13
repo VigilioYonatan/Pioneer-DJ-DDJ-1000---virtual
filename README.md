@@ -43,6 +43,17 @@ Your music files, recordings and MIDI connection stay outside the app cache. Reo
 - Tap **Mesa** or the **percentage** to see the whole console again. The tracks keep playing as you zoom or rotate the screen.
 - Tap **Ayuda** (ⓘ) or press **Shift + F1** to show or hide live help. Close it with **×**. The browser remembers your choice. On short screens, open **☰** for the library, manual and audio settings.
 
+## DJ Academy
+
+Open **Tutorial** beside Manual or press **Alt + U**. Drag the title to move the panel, use ◐ for opacity, pinning and click-through, or minimize it to a single bar. Use **Alt + Page Up / Page Down** to change lessons. Your last lesson and completion marks stay in this browser.
+
+- **Aprender** explains the task and what to listen for. **Practicar** highlights the control. **Desafío** hides the steps until requested.
+- **Explorar** follows hover, keyboard focus and touches. Touching a control also operates it. Check the active deck and pad bank before performing.
+- A green status checks a local control state, not musical quality. Mark progress manually. Selected transitions open DJ Coach for review before playback. In external mode verify results in rekordbox.
+- Optional YouTube links open in a new tab at the published chapter or video start. Suggested excerpt ends are listening guides, not automatic stops. Some sources cover a related technique on different equipment. The text works offline.
+
+Run `node test-academy.cjs` with Playwright Core and Chromium to check lesson targets and panel behavior.
+
 ## First mix
 
 1. [Open the console](https://vigilioyonatan.github.io/Pioneer-DJ-DDJ-1000---virtual/) and keep the tab focused. The interface and built-in manual are in Spanish. Start with a comfortable listening level.

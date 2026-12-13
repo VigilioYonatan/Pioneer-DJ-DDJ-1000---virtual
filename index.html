@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-6">
+<meta name="vigilio-dj-release" content="dj-7">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -671,9 +671,34 @@ body.fit{
 }
 #aiDJ{color:#82edcc}#aiDJ.lit{box-shadow:inset 0 -3px #70edb0}#aiCancel{color:#ffbf75}#aiCancel[hidden]{display:none!important}
 #agentUI{display:grid;gap:14px;line-height:1.45;min-width:0}#agentUI>*{min-width:0;margin:0}#agentUI pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}#agentUI :is(b,output,summary,#aiGo){color:#81efca}#agentUI summary{cursor:pointer}#agentUI :is(select,input){min-width:0;max-width:100%;padding:6px}#agentUI h3{border-top:1px solid #485060;padding-top:14px}#agentUI .group{gap:8px}#agentUI #aiKey{flex:1 1 180px}
+#tutorial{display:inline-flex;align-items:center;gap:6px}#tutorial svg,#tutorial[aria-expanded=true]{color:#81edce}
+#academy{position:fixed;z-index:9990;width:min(332px,calc(100vw - 12px));min-width:min(270px,95vw);max-width:98vw;max-height:95dvh;overflow:auto;resize:both;overscroll-behavior:contain;background:#11161e;border:1px solid #465360;box-shadow:0 10px 32px #0009;border-radius:12px;font:13px/1.45 system-ui;color:#ecf2fa;opacity:var(--alpha);text-align:left;box-sizing:border-box}
+#academy[hidden],#academy [hidden],#academy.mini .acMain{display:none!important}
+#academy.mini{height:auto!important;resize:none}
+#academy.acAuto:not(:hover):not(:focus-within){opacity:min(.48,var(--alpha))}
+#academy.acPass{pointer-events:none}#academy.acPass :is(.acHead,#acOptions){pointer-events:auto}
+#academy :is(button,select){font:600 12px system-ui;min-height:31px;padding:5px 8px;min-width:0;max-width:100%}
+.acHead,.acLine,#acOptions label{display:flex;gap:6px;align-items:center}
+.acHead{position:sticky;top:0;padding:6px 9px;background:#202936;z-index:1}
+.acHead strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:move;color:#85f1ce;touch-action:none;user-select:none}
+.acHead button{width:32px}
+.acMain,#acOptions{padding:10px 12px}
+#acOptions{background:#1a212d}#acOptions label{margin-bottom:7px}
+#acOptions input[type=checkbox]{width:16px;height:16px;appearance:auto}
+#acOptions input[type=range]{flex:1;min-width:60px}
+.acLine>*{flex:1}#acPrev,#acNext{flex:0 0 38px}
+#academy #acTopic{width:100%;color:#fff;margin:8px 0 4px;font-size:14px}
+#acProgress{height:6px;accent-color:#6fe2c7}#acCount{text-align:right;color:#afbdd1}
+#academy p{margin:8px 0;line-height:1.45;font-size:13px}
+#acWhy{color:#bbcbdb;margin-bottom:10px}#acWhy summary{cursor:pointer;color:#ffd183}
+#acCheck,#acMedia{font-size:12px;color:#adbed1;margin:7px 0}
+#acExplore{margin-top:10px;border-top:1px solid #384356;padding-top:10px}#acExplore p:last-child{font-size:12px;color:#ffd183}#acMedia a,#acExplore b,#acCheck.met{color:#79e6cb}
+#academy #acDone{background:#174139;color:#adffe4;border-color:#337668}
+body .acMark{outline:2px solid #ffbe46!important;outline-offset:1px;box-shadow:0 0 10px #ffb229aa!important}
+@media(max-height:520px){#academy{font-size:12px}#academy .acMain{padding:6px 10px}#academy p{margin:5px 0}}
 </style>
 <header id="topTools"><div class="group"><img src="data:image/png;base64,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" alt=""><strong>Vigilio <em>DJ</em></strong></div>
-<div class="group"><button id="library" aria-label="Biblioteca">♬ <span>Biblioteca</span></button><button id="keys" aria-label="Teclado">⌨ <span>Teclado</span></button><button id="manual">? Manual</button><button id="aiDJ" aria-label="Agent Studio DJ" title="Agent Studio · F10"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 7V3H9M8 12v4m8-4v4"/></svg></button><button id="midi">MIDI</button></div>
+<div class="group"><button id="library" aria-label="Biblioteca">♬ <span>Biblioteca</span></button><button id="keys" aria-label="Teclado">⌨ <span>Teclado</span></button><button id="manual">? Manual</button><button id="tutorial" title="Tutorial · Alt + U" aria-label="Tutorial" aria-controls="academy" aria-expanded="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8"/></svg><span>Tutorial</span></button><button id="aiDJ" aria-label="Agent Studio DJ" title="Agent Studio · F10"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 7V3H9M8 12v4m8-4v4"/></svg></button><button id="midi">MIDI</button></div>
 <div class="group"><button id="install" hidden aria-label="Instalar Vigilio DJ" title="Instalación y acceso sin conexión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v6h16v-6M12 2v13m-5-5 5 5 5-5"/></svg></button><button id="lights" title="Iluminación y pads" aria-label="Iluminación y pads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button id="record">REC</button><button id="audio">Audio</button><button id="full" title="Pantalla completa">⛶</button></div></header>
 <main>
 <nav class="deskJump" aria-label="Vista de la mesa">
@@ -2845,6 +2870,7 @@ function demo(d){
 }
 
 const lessons={
+ tutorial:['Tutorial · DJ Academy','Abre la guía flotante sin parar la mezcla.','Elige Explorar para identificar controles. Arrastra el título y ajusta la opacidad con ◐.','Alt + U'],
  aiDJ:['Agent Studio · F10','Conecta un cliente MCP o practica transiciones locales.','Empieza con Solo lectura. Toca la mesa para cancelar una transición.'],
  aiCancel:['Tomar control','Cancela la automatización y conserva la posición actual.','La música en curso continúa.'],
   smartZoom:['Zoom inteligente','Toca una zona y luego el control. Al soltar, verás la mesa completa. La lupa desactiva este modo.','El primer toque no envía MIDI ni cambia la mezcla. Usa +, − o un deck para mantener el zoom.'],
@@ -3292,7 +3318,7 @@ function binding(action,side){
 }
 function explain(target){
   const el=target.closest('button,input,select,canvas,.knob,.platter,output');
-  if(!el||panel.open||aid.contains(el))return;
+  if(!el||panel.open||aid.contains(el)||el.closest('#academy'))return;
   const strip=el.closest('.strip'),deck=el.closest('.deck');
   let key=el.id,side=deck?.classList.contains('right')?1:0,hot='';
   if(el.id==='volume')key='master';
@@ -3623,7 +3649,7 @@ const agentDJ=(()=>{
  }
  // UI gestures always take priority. The mix remains at its current position.
  document.addEventListener('pointerdown',e=>{if(plan&&e.target.closest('.desk, #aiCancel'))cancel()},true);
- document.addEventListener('keydown',e=>{if(plan&&!panel.open&&!['Shift','Alt','Control','Meta','F10'].includes(e.key))cancel()},true);
+ document.addEventListener('keydown',e=>{if(plan&&!panel.open&&!e.target.closest?.('#academy,#tutorial')&&!['Shift','Alt','Control','Meta','F10'].includes(e.key))cancel()},true);
  $('#aiCancel').onclick=()=>cancel();
  function compile(o,midi,auth){
   check(o&&typeof o.op==='string','Operación inválida');
@@ -3863,6 +3889,268 @@ bearer_token_env_var = "VIGILIO_DJ_AGENT_KEY"</pre><button id="aiSkill">Copiar S
  $('#aiDJ').onclick=open;
  window.addEventListener('keydown',e=>{if(e.code==='F10'&&!panel.open&&!e.repeat){e.preventDefault();open()}});
  return {cancel}
+})();
+
+
+// DJ Academy · static lessons, live console state and chapter links. No third-party player.
+(()=>{
+ const launch=$('#tutorial'), box=document.createElement('section');
+ box.id='academy';box.hidden=true;box.setAttribute('aria-label','Tutorial de mezcla');
+ document.body.append(box);
+ const key='vigilio.dj.academy.v1';
+ let prefs={};
+ try{prefs=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}};
+ const videos={
+ rec:['2a2mZ4A2xTI','1:19','2:16','Grabación en rekordbox'],
+ sampler:['kL3-lZfkHIg','0:11','3:11','Sampler de rekordbox'],
+ midi:['B-1yb6DFWeo','0:00','','Mapeo MIDI · inicio'],
+ desk:['NxR6SdHP2jI','39:40','43:40','Conocer la mesa'],
+ bpm:['NxR6SdHP2jI','22:55','26:55','BPM y cuadrícula'],
+ tone:['NxR6SdHP2jI','28:49','32:49','Mezcla armónica'],
+ cue:['NxR6SdHP2jI','1:06:33','1:11:11','Hot Cue y memoria'],
+ phrase:['NxR6SdHP2jI','1:11:11','1:15:11','Contar frases'],
+ align:['NxR6SdHP2jI','1:23:20','1:27:20','Alinear ritmos'],
+ phones:['NxR6SdHP2jI','1:29:09','1:33:09','Auriculares'],
+ eq:['NxR6SdHP2jI','1:35:56','1:39:40','Mezclar frecuencias'],
+ mix:['NxR6SdHP2jI','1:39:40','1:44:30','Mezcla práctica'],
+ ear:['NxR6SdHP2jI','1:45:55','1:49:55','Mezclar de oído'],
+ sync:['NxR6SdHP2jI','1:53:30','1:57:30','Sync'],
+ tempo:['NxR6SdHP2jI','1:58:37','2:01:58','Tempo'],
+ exit:['NxR6SdHP2jI','2:01:58','2:05:58','Transición de emergencia'],
+ mash:['NxR6SdHP2jI','2:08:41','2:12:41','Mashups'],
+ gain:['B-ecqCckHuk','1:41','3:00','Ganancia'],
+ bass:['PgwAtnE-2Ug','1:08','2:39','Bass swap'],
+ color:['PgwAtnE-2Ug','2:39','4:00','Color FX'],
+ loop:['PgwAtnE-2Ug','4:44','6:04','Cortes con loop'],
+ jump:['_d1xMOSn738','22:37','23:44','Beat Jump'],
+ pads:['_d1xMOSn738','23:44','24:16','Beat Loop'],
+ keys:['_d1xMOSn738','24:16','25:16','Keyboard'],
+ echo:['U7M_mTIPTq0','0:46','1:46','Echo'],
+ drop:['-JrqutJBL_A','0:52','3:40','Doble drop'],
+ double:['-JrqutJBL_A','3:40','5:50','Segundo ejemplo DnB'],
+ three:['rABXY1a18Fk','0:00','','Tres decks · inicio'],
+ scratch:['PgwAtnE-2Ug','6:42','','Scratch · inicio'],
+ fx:['mk3WAHdH2n4','0:00','','DDJ-1000 Beat FX · inicio'],
+ padfx:['6zzpP5J2-lY','0:00','','Pad FX · inicio']
+ };
+ const levels=['Básico','Intermedio','Avanzado','Pro','Por género','Efectos'];
+ const rows=[];
+ const L=()=>decks[sides[0]],R=()=>decks[sides[1]];
+ const add=(level,title,target,tip,listen,video,test)=>rows.push({level,title,target,tip,listen,video,test});
+ const playing=()=>!!L().src&&!!R().src;
+ const aligned=()=>Math.abs(L().rate*L().bpm-R().rate*R().bpm)<.2;
+ add(0,'Conoce la mesa','.left .number','Cada lado controla dos decks. Cambia entre 1 y 3 a la izquierda y vuelve a 1. El centro mezcla los canales.','Cambiar de capa no detiene el audio. Comprueba el número antes de tocar Play.','desk');
+ add(0,'Carga un tema','#library','Abre Biblioteca con F9. Elige una canción y cárgala en un deck libre. Para practicar ahora también sirven las dos demos.','Busca una entrada con percusión clara. El análisis de BPM es una estimación.','desk');
+ add(0,'Pon en marcha el izquierdo','.left .play','Baja el volumen de escucha. Pulsa Play a la izquierda. Vuelve a pulsar para pausar en el mismo punto.','Sigue el bombo con el pie. Si no suena, revisa el fader del canal y la posición del crossfader.','desk',()=>!!L().src);
+ add(0,'Marca el inicio','.left .cue','Con la pista pausada busca un golpe en la onda. Pulsa CUE. Reproduce y pulsa CUE otra vez para regresar.','El primer golpe debe entrar entero. CUE del deck es distinto del CUE de auriculares.','cue',()=>!L().src&&Math.abs(L().pos-L().cue)<.03);
+ add(0,'Cuenta una frase','.left .screen canvas','Cuenta 1, 2, 3, 4 por compás. Agrupa ocho compases y escucha cuándo entra un instrumento nuevo.','Una frase puede durar 8, 16 o 32 compases. Identifica el primer golpe por el cambio musical.','phrase');
+ add(0,'Tempo y BPM','.right .pitchpanel input','Mueve el tempo derecho hasta acercar los BPM a los del izquierdo. Doble clic devuelve el tempo a 0 %.','Igualar la velocidad no alinea los golpes. Si coinciden, prueba a desajustar y volver.','tempo',aligned);
+ add(0,'Sincroniza los decks','.right [data-action=sync]','Reproduce el izquierdo y pulsa SYNC a la derecha para seguirlo. Otra pulsación lo desvincula.','Si oyes dos golpes separados, revisa la cuadrícula de ambas canciones.','sync',()=>R().leader===L());
+ add(0,'Iguala el nivel','L.TRIM','Compara por separado las partes fuertes de ambos temas. Ajusta TRIM para igualar su nivel de entrada.','Deja margen para sumar las pistas. Si el master llega al rojo, reduce las entradas.','gain');
+ add(0,'Fader del canal','R.VOL','Reproduce el derecho. Baja su fader hasta la mitad y vuelve a subirlo poco a poco.','El fader regula cuánto aporta ese canal. TRIM ajusta la entrada.','mix',()=>R().values.VOL<=50);
+ add(0,'Crossfader','#cross','Con ambos decks sonando y asignados a A y B, desliza hacia B. Espacio vuelve al centro.','Escucha cómo sale A. Los canales en THRU ignoran el crossfader.','mix',()=>playing()&&+$('#cross').value>=95);
+ add(0,'Ecualiza por bandas','L.LOW','Baja LOW del izquierdo. Después prueba MID para voces y HI para platos. Doble clic centra cada perilla.','Quitar una banda deja sitio al otro tema. Compara una banda a la vez.','eq',()=>L().values.LOW<=-12);
+ add(0,'Preescucha','R.PFL','En Audio configura la salida de auriculares. Activa CUE del canal derecho con su fader abajo.','Ajusta CUE/MST para comparar el tema entrante con la mezcla antes de abrirlo.','phones',()=>cueEnabled&&R().pflOn);
+ add(0,'Primera transición','#cross','Con A sonando, inicia B en el primer golpe de una frase. Cruza hacia B en ocho compases. Pausa A al terminar.','Comprueba que el ritmo siga estable y no haya un salto de volumen.','mix',()=>!L().src&&R().src&&+$('#cross').value>=95);
+ add(0,'Graba y revisa','#record','Pulsa REC, mezcla durante 30 segundos y vuelve a pulsar para terminar. Guarda la toma.','Escucha con los ojos cerrados. Apunta dónde cambia bruscamente el nivel.','rec');
+ add(1,'Cuadrícula y Quantize','.left [data-action=quant]','Alinea GRID con un golpe claro y activa QNT. Crea un loop cerca del golpe.','La cuantización aproxima al pulso calculado. Una cuadrícula incorrecta desplaza los cortes.','bpm',()=>L().quant);
+ add(1,'Beatmatching manual','.right .platter','Apaga SYNC. Iguala BPM y empuja suavemente el borde del jog derecho hasta unir los bombos.','Si se separan cada vez más, corrige tempo. Si el desfase es constante, corrige posición.','align',()=>playing()&&!R().leader&&aligned());
+ add(1,'Hot Cue y Memory','.left [data-mode="0"]','Elige HOT CUE y pulsa un pad vacío al inicio de una frase. MEM guarda una referencia para CALL.','Un pad ocupado salta a su marca. Usa un espacio libre para conservar las anteriores.','cue',()=>L().mode===0&&L().hot.some(v=>v!=null));
+ add(1,'Loop automático','.left [data-action=loop]','Con Play activo, pulsa 4 ↻ en el primer golpe. Repite el botón para salir.','El último golpe debe enlazar con el primero sin tropiezo.','pads',()=>!!L().loop);
+ add(1,'Loop manual','.left [data-action=loopIn]','Sin loop activo, marca IN y pulsa OUT cuatro pulsos después. Prueba ½ y 2× dentro del loop.','Acorta el final hasta que no se repita el primer golpe de la frase siguiente.','loop',()=>!!L().loop);
+ add(1,'Beat Jump','.left [data-mode="2"]','Selecciona JUMP. El último pad avanza 16 pulsos y el primero vuelve 16.','En 4/4 son cuatro compases. Comprueba la frase antes de lanzar el salto.','jump',()=>L().mode===2);
+ add(1,'Slip y retorno','.left [data-action=slip]','Activa SLIP. Deja sonar un loop corto y sal después de dos compases.','El tema retoma el punto al que habría llegado sin el loop.','loop',()=>L().slip);
+ add(1,'Master Tempo','.right [data-action=mt]','Activa MT y mueve un poco el tempo. Compara la voz con MT apagado.','Busca conservar la afinación. Los cambios extremos pueden introducir artefactos.','tempo',()=>R().mt);
+ add(1,'Armonía y Camelot','.left .tempo button','Comprueba el tono de ambos temas. Prueba el mismo código Camelot o un número vecino con la misma letra.','Si dos melodías chocan, mezcla en una sección de batería aunque los códigos encajen.','tone');
+ add(1,'Intercambio de graves','R.LOW','Quita LOW de B, introduce B y cambia los graves en el primer golpe de la frase. Baja LOW de A mientras centras el de B.','Evita dos subgraves dominantes. Compara el peso del bombo antes y después.','bass',()=>playing()&&L().values.LOW<=-12&&Math.abs(R().values.LOW)<2);
+ add(1,'Salida con filtro','L.FILTER','Selecciona Filter en Color FX. Gira a la derecha al retirar A. Centra la perilla antes de reutilizarlo.','El paso alto reduce graves. Evita dejar la mezcla sin cuerpo.','color',()=>$('#color').value==='Filter'&&L().values.FILTER>15);
+ add(1,'Salida con eco','#effect','Elige Echo en el canal saliente. Usa Beat 1/2 y Depth bajo. Activa FX al final de la frase y pausa el deck.','Deja caer las repeticiones y luego apaga FX. Evita enviarlo al master por error.','echo');
+
+ add(2,'Double drop','.right [data-mode="0"]','Marca ambos drops. Retrocede 16 compases en cada pista y arranca las entradas juntas.','Alinea los ataques y deja un único bajo dominante. Baja TRIM antes de sumar.','drop');
+ add(2,'Triple drop y capas','.left .number','Prepara un tercer deck con percusión. Súmalo cuatro compases después de ensayar el doble y adelanta su entrada hasta el drop.','Retira las capas que tapen la caja. Verifica qué canales comparten lado.','three');
+ add(2,'Cuatro decks','.right .number','Distribuye base, voz, percusión y relevo en cuatro canales. Abre uno por frase y retira uno antes de introducir otro.','Prueba con los faders de canal para controlar capas independientes.','three');
+ add(2,'Drop swap y amago','#cross','Prepara el drop de B. Retira A justo antes del golpe y abre B en el uno. Para un amago deja un pulso de silencio.','Mantén la cuenta durante el hueco. Un corte fuera de frase rompe la tensión.','double');
+ add(2,'Voz sobre instrumental','R.MID','Alinea una acapella con la base. Reduce un poco los medios de la base si tapa las palabras.','Si la voz suena fuera de tono, prueba otra tonalidad antes de subir el volumen.','mash');
+ add(2,'Pads y sampler','.left [data-mode="4"]','Abre SAMPLE y arrastra un audio corto a un pad libre. Dispara en el primer golpe.','Ajusta el nivel del sampler antes de añadirlo al tema.','sampler');
+ add(2,'Teclado de pads','.left [data-mode="5"]','Guarda una nota corta en el primer Hot Cue. Pulsa KEYS y compara dos pads.','Escucha cómo cambia la altura del fragmento. Deja huecos entre notas.','keys');
+ add(2,'Scratch de entrada','.left .platter','En modo local activa VINYL. Arrastra el centro adelante y atrás sobre el primer golpe y suelta a tiempo.','Usa movimientos cortos. El jog virtual no reproduce el tacto del hardware.','scratch');
+ add(2,'Cambio 87 ↔ 174','.right .tempo button','Cuenta dos pulsos rápidos por cada uno lento. Alinea el inicio de ambas frases sin duplicar la velocidad de reproducción.','Si Sync exige un salto extremo, desactívalo y mezcla manualmente.','phrase');
+ add(3,'Margen y fase','#master','Compara el master con uno y con dos temas. Alterna los graves, escuchando si el bajo desaparece al sumar.','Si pierde fuerza revisa alineación y elige un solo sub. El medidor de nivel no mide fase.','gain');
+ add(3,'Energía del set','#library','Ordena cinco pistas con una apertura, una subida, un descanso, un pico y un cierre. Ensaya las entradas.','Una pista más fuerte no siempre tiene más energía. Iguala niveles para comparar.','mix');
+ add(3,'Recupera la mezcla','#cross','Si se desajusta, conserva el deck estable. Retira el otro, vuelve a CUE y reintenta en la frase siguiente.','Prioriza mantener el pulso. Evita parar las dos pistas.','exit');
+ add(3,'MIDI y rekordbox','#midi','En F7 selecciona el puerto y confirma la asignación de Play en rekordbox con el volumen bajo.','En Solo MIDI la consola envía órdenes. Confirma la respuesta en rekordbox. Un LED no confirma audio.','midi');
+ add(3,'Ensayo guiado con MCP','#aiDJ','Abre F10 y empieza con Solo lectura. Pide una propuesta de transición. Para practicar sin conexión usa DJ Coach.','Antes de autorizar control comprueba origen, destino, volumen y modo local o MIDI.');
+ for(const [name,tip,v] of [
+ ['DnB','Alinea dos frases de 16 compases. En el cambio retira el bajo de A y abre B.','drop'],
+ ['Neurofunk','Alterna dos bajos complejos cada ocho compases. Mantén la caja de referencia.','bass'],
+ ['Dancefloor','Cruza la subida con la intro y cambia al drop entrante en un solo golpe.','double'],
+ ['Liquid DnB','Mezcla durante 32 compases con tonalidades vecinas. Deja una melodía al frente.','tone'],
+ ['Halftime','Cuenta a 87 sobre 174 BPM. Entra con la caja lenta al inicio de la frase.','phrase'],
+ ['Dubstep','Prepara un drop alternativo. Deja respirar el último pulso antes del corte.','double'],
+ ['Riddim','Alterna faders por pulsos en dos loops alineados. Evita cortar la cola de cada caja.','loop'],
+ ['Colour Bass','Prueba primero el acorde de B sobre A. Cambia en el silencio de la melodía.','tone'],
+ ['House','Introduce los platos de B durante 16 compases y cambia el bombo al comenzar la frase.','bass'],
+ ['Techno','Añade un loop de percusión en el tercer canal y retíralo antes del breakdown.','three'],
+ ['Reguetón','Entra con el dembow de B al terminar la voz de A. Deja un eco corto en la última palabra.','echo'],
+ ['Cumbia','Busca el primer golpe de la güira y corrige con el jog si el tempo humano cambia.','ear'],
+ ['Open format','Sal con eco sobre el último acento y presenta el nuevo tempo sin forzar Sync.','exit']
+ ])add(4,name,'#cross',tip,'Ejercicio de estilo. El video ilustra la técnica general. Escucha el cambio de frase y ajusta de oído.',v);
+ fxNames.forEach((name,i)=>add(5,name,'#effect','Asigna un canal, selecciona '+name+' y prueba FX a poca profundidad. '+[
+ 'Prueba el eco con una frase grave.','Repite una sílaba a medio pulso.','Compara 1/4 y 1/2 sobre una caja.','Deja crecer la cola en una subida.','Da espacio al último golpe.','Recorta un acorde a corcheas.','Barre una batería sostenida.','Añade movimiento metálico a los hats.','Prueba el barrido sobre un pad.','Cambia la altura de una voz.','Repite un pulso y escucha el retorno.','Congela un fragmento rítmico.','Escucha el reinicio brusco de la modulación.','Compara el movimiento de ida y vuelta con Saw.'
+ ][i],'Compara con FX apagado. Reduce Depth si el efecto oculta el ataque.',i===1?'echo':'fx',()=>!!fx&&+$('#effect').value===i));
+ for(const [i,tip] of ['Gira a la izquierda para quitar brillo y a la derecha para reducir graves.','Añade repeticiones cortas en una pausa vocal.','Cambia la altura con un giro pequeño.','Empieza casi en cero. El ruido puede sonar incluso sin pista.'].entries()){
+  const name=$('#color').options[i].text;
+  add(5,name+' · Color','L.FILTER','Selecciona '+name+' en Color FX. '+tip,'Devuelve el mando al centro antes de cambiar de efecto.','color',()=>$('#color').selectedIndex===i&&L().values.FILTER!==0)
+ }
+ add(5,'Pad FX','.left [data-mode="3"]','Selecciona PAD FX y pulsa el primer pad. Prueba el último para retirar el efecto.','Compara el efecto rítmico con la señal seca.','padfx',()=>L().mode===3);
+ box.innerHTML=`
+ <div class="acHead"><strong title="Arrastra para mover">⠿ DJ Academy</strong><button id="acPrefs" aria-label="Ajustes de ventana" title="Opacidad y posición">◐</button><button id="acMini" aria-label="Minimizar o expandir">−</button><button id="acClose" aria-label="Cerrar tutorial">×</button></div>
+ <div id="acOptions" hidden><label>Opacidad <input type="range" min="35" max="100" id="acAlpha"><output id="acPct"></output></label>
+ <label><input type="checkbox" id="acAuto"> Atenuar al mezclar</label><label><input type="checkbox" id="acPin"> Fijar posición</label><label><input type="checkbox" id="acPass"> Tocar a través del panel</label><button id="acCorner">Mover de esquina</button></div>
+ <div class="acMain">
+ <div class="acLine"><select id="acLevel" aria-label="Nivel"></select><select id="acMode" aria-label="Modo"><option>Aprender</option><option>Practicar</option><option>Desafío</option><option>Explorar</option></select></div>
+ <div id="acCourse">
+ <select id="acTopic" aria-label="Lección"></select>
+ <div class="acLine"><progress id="acProgress" aria-label="Progreso"></progress><small id="acCount"></small></div>
+ <p id="acStep"></p><details id="acWhy"><summary>Qué escuchar</summary><p></p></details>
+ <div class="acLine"><button id="acFind">◎ Mostrar dónde</button><button id="acDemo">Ver demo</button></div>
+ <div id="acCheck" role="status"></div>
+ <div id="acMedia"></div>
+ <div class="acLine"><button id="acPrev" aria-label="Anterior">←</button><button id="acDone"></button><button id="acNext" aria-label="Siguiente">→</button></div>
+ </div>
+ <div id="acExplore" hidden><b></b><p></p><div></div><p></p></div>
+ </div>`;
+ const ui=id=>box.querySelector('#ac'+id), mode=ui('Mode'),level=ui('Level'),topic=ui('Topic'),head=box.querySelector('strong');
+ levels.forEach((n,i)=>level.add(new Option(n,i)));
+ let idx=rows[prefs.idx]?Number(prefs.idx):0,timer,marked,drag,highlight=false;
+ const done=new Set(Array.isArray(prefs.done)?prefs.done:[]);
+ function target(){
+  const s=rows[idx].target;
+  if(/^[LR]\./.test(s)){
+   const d=s[0]==='L'?L():R(),k=s.slice(2);
+   return k==='PFL'?d.cueBtn:d.strip.querySelector(k==='VOL'?'input':'.'+k)
+  }
+  return $(s)
+ }
+ function mark(el){
+  if(marked===el)return;
+  marked?.classList.remove('acMark');marked=el;el?.classList.add('acMark')
+ }
+ function inspect(){
+  const el=aidControl;
+  if(!el||el.closest('#academy,#tutorial')||!lessons[current])return;
+  const [name,desc,tip,hot]=lessons[current],reset=restoreInfo(el);
+  const parts=ui('Explore').children;const signature=[name,desc,tip,hot,shortcut,reset?.[0]].join('|');if(parts[0].dataset.key===signature)return;parts[0].dataset.key=signature;
+  parts[0].textContent=name;parts[1].textContent=desc;parts[2].textContent=tip||'';
+  parts[3].textContent=[shortcut||hot?'Teclado · '+(shortcut||hot):'',reset?'Restablecer · Inicio → '+reset[0]:''].filter(Boolean).join('   ');
+ }
+ function tick(){
+  if(box.hidden)return;
+  if(mode.selectedIndex===3){mark(null);inspect();return}
+  const r=rows[idx],el=target(),ok=!external&&r.test&&!!r.test();
+  mark(highlight?el:null);
+  const note=external?'Solo MIDI · verifica el resultado en rekordbox':ok?'✓ Estado alcanzado':r.test?'Pendiente · comprueba la mesa':'Valora el resultado de oído';
+  const status=ui('Check');
+  if(status.textContent!==note)status.textContent=note;
+  status.classList.toggle('met',!!ok);
+  const demo=ui('Demo'),active=!$('#aiCancel').hidden;
+  demo.hidden=!(active||r.video==='bass'||r.video==='mix'||r.video==='color'||r.video==='double');
+  demo.disabled=external&&!active;
+  const label=active?'Cancelar plan':'Preparar demo';
+  if(demo.textContent!==label)demo.textContent=label
+ }
+ const time=s=>s.split(':').reduce((a,b)=>a*60+Number(b),0);
+ function draw(){
+  const r=rows[idx],group=rows.filter(x=>x.level===r.level),num=group.indexOf(r)+1;
+  const explore=mode.selectedIndex===3,challenge=mode.selectedIndex===2;
+  ui('Explore').hidden=!explore;ui('Course').hidden=explore;level.disabled=explore;
+  level.value=r.level;topic.replaceChildren();
+  group.forEach((x,i)=>topic.add(new Option((i+1)+' · '+x.title,rows.indexOf(x))));
+  topic.value=idx;
+  const n=group.filter(x=>done.has(x.title)).length;
+  ui('Progress').max=group.length;ui('Progress').value=n;
+  ui('Count').textContent=n+' / '+group.length+' listas';
+  ui('Step').textContent=challenge?'Inténtalo sin pistas. Pulsa «Ver pasos» si necesitas ayuda.':r.tip;
+  ui('Why').open=mode.selectedIndex===0;ui('Why').querySelector('p').textContent=r.listen;
+  ui('Find').textContent=challenge?'Ver pasos':'◎ Mostrar dónde';
+  ui('Prev').disabled=!idx;ui('Next').disabled=idx===rows.length-1;
+  ui('Done').textContent=done.has(r.title)?'↻ Repetir':'✓ Marcar lista';
+  const media=ui('Media'),v=videos[r.video];media.replaceChildren();
+  if(v){
+   const [id,start,end,title]=v,a=document.createElement('a');
+   a.href='https://www.youtube.com/watch?v='+id+'&t='+time(start)+'s';a.target='_blank';a.rel='noopener noreferrer';
+   a.textContent='▶ YouTube · '+start+(end?' – '+end:'')+' ↗';
+   media.append(a,document.createElement('br'),'Referencia · '+title+' · '+(end?'tramo sugerido':'duración sin confirmar'))
+  }
+  highlight=mode.selectedIndex===1;
+  prefs.idx=idx;save();tick();fit()
+ }
+ function fit(){
+  if(box.hidden)return;
+  const w=Math.max(0,innerWidth-box.offsetWidth),h=Math.max(0,innerHeight-box.offsetHeight);
+  box.style.left=clamp(prefs.x??w-10,0,w)+'px';box.style.top=clamp(prefs.y??62,0,h)+'px';
+  const caption=box.classList.contains('mini')?'⠿ '+(mode.selectedIndex===3?'Explorar':rows[idx].title):'⠿ DJ Academy';if(head.textContent!==caption)head.textContent=caption
+ }
+ function toggle(){
+  clearInterval(timer);mark(null);box.hidden=!box.hidden;launch.setAttribute('aria-expanded',!box.hidden);
+  if(!box.hidden){draw();timer=setInterval(tick,240)}
+ }
+ launch.onclick=toggle;ui('Close').onclick=toggle;
+ level.onchange=()=>{idx=rows.findIndex(r=>r.level===+level.value);draw()};
+ mode.onchange=draw;topic.onchange=()=>{idx=+topic.value;draw()};
+ ui('Next').title='Siguiente · Alt + Av Pág';ui('Prev').title='Anterior · Alt + Re Pág';
+ ui('Explore').firstElementChild.textContent='Pasa el cursor, enfoca o toca un control de la mesa. Al tocar también lo accionas.';
+ ui('Prev').onclick=()=>{if(idx>0){idx--;draw()}};
+ ui('Next').onclick=()=>{if(idx<rows.length-1){idx++;draw()}};
+ ui('Done').onclick=()=>{const name=rows[idx].title;if(done.has(name))done.delete(name);else done.add(name);prefs.done=[...done];draw()};
+ ui('Find').onclick=()=>{
+  highlight=true;ui('Step').textContent=rows[idx].tip;tick();
+  const el=target();if(!el)return;
+  const a=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+  if(a.right>b.left&&a.left<b.right&&a.bottom>b.top&&a.top<b.bottom){
+   if(innerWidth<box.offsetWidth*2)mini(true);
+   prefs.x=a.left+a.width/2>innerWidth/2?6:innerWidth-box.offsetWidth-6;
+   prefs.y=a.top+a.height/2>innerHeight/2?6:innerHeight-box.offsetHeight-6;fit()
+  }
+ };
+ ui('Demo').onclick=()=>{
+  if(!$('#aiCancel').hidden){$('#aiCancel').click();return}
+  if(external)return;
+  $('#aiDJ').click();$('#aiFrom').value=L().i+1;$('#aiTo').value=R().i+1;
+  $('#aiStyle').value=({bass:'bass_swap',mix:'blend',color:'filter_fade',double:'double_drop'})[rows[idx].video];
+  $('#aiStyle').onchange();$('#aiBars').value=4
+ };
+ function mini(v){box.classList.toggle('mini',v);ui('Mini').textContent=v?'+':'−';ui('Options').hidden=true;fit()}
+ ui('Mini').onclick=()=>mini(!box.classList.contains('mini'));
+ ui('Prefs').onclick=()=>{ui('Options').hidden=!ui('Options').hidden;fit()};
+ ui('Alpha').value=prefs.alpha||90;
+ function opacity(){prefs.alpha=+ui('Alpha').value;box.style.setProperty('--alpha',prefs.alpha/100);ui('Pct').textContent=prefs.alpha+'%'}
+ opacity();ui('Alpha').oninput=opacity;ui('Alpha').onchange=save;
+ for(const name of ['Auto','Pin','Pass']){
+  const field=ui(name);
+  field.checked=name!=='Pass'&&!!prefs[name];
+  const apply=()=>box.classList.toggle('ac'+name,field.checked);
+  field.onchange=()=>{apply();if(name!=='Pass')prefs[name]=field.checked;save()};apply()
+ }
+ ui('Corner').onclick=()=>{prefs.corner=((prefs.corner||0)+1)%4;prefs.x=prefs.corner<2?6:innerWidth;prefs.y=prefs.corner%2?innerHeight:6;save();fit()};
+ head.onpointerdown=e=>{
+  if(ui('Pin').checked||e.button!==0)return;
+  head.setPointerCapture(e.pointerId);drag=[e.clientX-box.offsetLeft,e.clientY-box.offsetTop]
+ };
+ head.onpointermove=e=>{if(drag&&head.hasPointerCapture(e.pointerId)){prefs.x=e.clientX-drag[0];prefs.y=e.clientY-drag[1];fit()}};
+ head.onlostpointercapture=()=>{drag=null;save()};
+ window.addEventListener('resize',fit);new ResizeObserver(fit).observe(box);
+ window.addEventListener('keydown',e=>{
+  if(panel.open||e.isComposing||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(!box.hidden&&e.altKey&&['PageUp','PageDown'].includes(e.code)&&mode.selectedIndex!==3){
+   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)ui(e.code==='PageUp'?'Prev':'Next').click();return
+  }
+  if(e.altKey&&e.code==='KeyU'||!box.hidden&&e.key==='Escape'&&!e.target.matches('select')){
+   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)toggle()
+  }
+ },true);
+ box.addEventListener('keydown',e=>{if(e.target.matches('select,input')||['Enter',' '].includes(e.key))e.stopPropagation()});
 })();
 
 setupInstallation();
