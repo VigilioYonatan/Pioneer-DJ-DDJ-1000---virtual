@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-8">
+<meta name="vigilio-dj-release" content="dj-9">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -3958,6 +3958,9 @@ bearer_token_env_var = "VIGILIO_DJ_AGENT_KEY"</pre><button id="aiSkill">Copiar S
  fx:['mk3WAHdH2n4','0:00','','DDJ-1000 Beat FX · inicio'],
  padfx:['6zzpP5J2-lY','0:00','','Pad FX · inicio']
  };
+ // Keep specialist chapters as external reading when their publishers restrict embedding.
+ const alternatives={bass:['my9n3W3uJDE','7:03','10:14','Cambio de graves'],double:['my9n3W3uJDE','10:14','12:00','Entrada al drop'],drop:videos.align,loop:videos.pads,color:videos.fx,scratch:videos.desk};
+ const embedded=id=>alternatives[id]||videos[id];
  const levels=['Básico','Intermedio','Avanzado','Senior','Por género','Efectos','DnB','Dubstep','Neurofunk','Halftime'];
  const rows=[];
  const L=()=>decks[sides[0]],R=()=>decks[sides[1]];
@@ -4305,7 +4308,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  function foldAll(){stopVideo();for(const d of articles)d.open=false}
  function video(){
   stopVideo();
-  const v=videos[rows[idx].video];
+  const v=embedded(rows[idx].video);
   if(!v||!ui('Video').open||box.hidden||box.classList.contains('mini'))return;
   const [id,start,end,title]=v;
   const player=ui('Player');
@@ -4412,14 +4415,20 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   ui('Find').textContent=challenge?'Ver pasos':'◎ Mostrar dónde';
   ui('Prev').disabled=!idx;ui('Next').disabled=idx===rows.length-1;
   ui('Done').textContent=done.has(r.title)?'↻ Repetir':'✓ Marcar lista';
-  const media=ui('Media'),v=videos[r.video];media.replaceChildren();
+  const media=ui('Media'),v=embedded(r.video);media.replaceChildren();
   ui('Video').hidden=!v;
   if(v){
    const [id,start,end,title]=v,a=document.createElement('a');
    a.href='https://www.youtube.com/watch?v='+id+'&t='+time(start)+'s';a.target='_blank';a.rel='noopener noreferrer';
    ui('Video').querySelector('summary').textContent='▶ YouTube · '+start+(end?' – '+end:'');
    a.textContent='Abrir en YouTube ↗';
-   media.append(a,document.createElement('br'),'Referencia · '+title+' · '+(end?'tramo sugerido':'duración sin confirmar'))
+   media.append('Referencia · '+title+' · '+(end?'tramo sugerido':'duración sin confirmar'),document.createElement('br'),a);
+   if(alternatives[r.video]){
+    const [other,offset,,name]=videos[r.video],link=document.createElement('a');
+    link.href='https://www.youtube.com/watch?v='+other+'&t='+time(offset)+'s';
+    link.textContent='Extra externo · '+name+' · '+offset+' ↗';
+    link.target='_blank';link.rel='noopener noreferrer';media.append(document.createElement('br'),link)
+   }
   }
   highlight=mode.selectedIndex===1;
   prefs.idx=idx;save();tick();fit()
