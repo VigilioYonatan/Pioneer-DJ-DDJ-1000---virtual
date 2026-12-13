@@ -150,7 +150,34 @@ Vigilio DJ is an independent, DDJ-1000-inspired controller. Local playback and e
 
 The profile has 471 distinct input mappings and 32 feedback mappings. A brief flash acknowledges a key press. Persistent MIDI indicators require feedback from rekordbox. For port checks, recovery and limitations, see the [Spanish connection guide](docs/rekordbox-es.md).
 
+## Agent Studio and DJ Coach
+
+**F10** opens the agent panel. Try a mix without an AI client first. Load the two demos, press **Shift + ←**, start deck 1 with **Q** and leave deck 2 paused at its entry. In DJ Coach choose 1 → 2, four bars and **Cambio de graves**, then **Mezclar**. The transition starts on the next calculated 4/4 bar. Use **Cancelar plan** to take over. Cancellation leaves the music running.
+
+**Analizar origen** estimates tempo, energy and cue points. Check the downbeat by ear before saving suggestions into empty slots. The effects menu applies a recipe to the source deck. **Apagar FX** turns off Beat FX.
+
+### Connect Codex locally
+
+Use Node.js 22 or newer. Put this section in your Codex configuration, replacing the example path with the absolute path to this checkout.
+
+```toml
+[mcp_servers.vigilio_dj]
+command = "node"
+args = ["C:/music/vigilio-dj/vigilio-dj-mcp.mjs", "--stdio", "--local"]
+```
+
+1. Restart the client. It starts one gateway on IPv4 loopback. Open [the local controller](http://127.0.0.1:8788/) on the same computer and interact with the page to enable audio.
+2. From this directory run `node vigilio-dj-mcp.mjs --browser-key`. Paste the result **only** into the browser credential field in F10. Keep it out of chat, Git and screenshots.
+3. Start with **Solo lectura**. Choose **Control local** for playback or **MIDI externo** for external messages. Disconnect before changing permissions. Remembering a private browser for 90 days is optional. Reconnect with a blank field. Use **Olvidar** while the gateway is running to revoke the saved token.
+4. Try “Inspect the decks and suggest a 16-bar transition without playing anything.” See the [DJ agent guide](vigilio-dj-performance.md) or copy the current command catalog from F10.
+
+The browser key is stored under `~/.vigilio-dj/` for stdio. The agent credential is generated per launch. The local server exposes only the PWA shell. Other apps on the same browser origin can access that origin's storage. Use the dedicated local origin on a trusted computer. Keep the console open. The PWA works offline after installation, but agent commands require a running gateway.
+
+For a deployed console omit `--local`. The default permitted origin is `https://vigilioyonatan.github.io`. Set `VIGILIO_DJ_ORIGIN` to the exact trusted origin for another deployment. For standalone HTTP run `node vigilio-dj-mcp.mjs --local` instead of stdio. Set both `VIGILIO_DJ_BROWSER_KEY` and `VIGILIO_DJ_AGENT_KEY` to separate random secrets or use the temporary credentials printed at startup. Configure the MCP client with `http://127.0.0.1:8788/dj/mcp` and the agent bearer token. Temporary credentials expire on restart. Studio uses a separate gateway.
+
 ## Development
+
+Run `node test-stdio.cjs` to check MCP discovery and local serving. Add `--browser` to test the installed app shell, manual takeover, a crossfader command over stdio and reconnection after a reload. Run `node test-agent.cjs` with Playwright Core and Chromium for the authenticated controller tests. MIDI feedback is simulated. Physical routing and rekordbox mappings must be checked on the target setup.
 
 The console runs from a single HTML file with embedded CSS, JavaScript and Web Audio processing. For installation and offline use, serve the directory over HTTPS or localhost with the manifest, service worker and app icons. Documentation images and videos load separately.
 
