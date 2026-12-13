@@ -122,7 +122,7 @@ export function createVigilioGateway({allowedOrigin,browserKey,agentKey,hosts,en
   if(!hosts.includes(req.headers.host)){send(403,{error:'Host rechazado.'});return;}
   if(local&&req.method==='GET'){
    const file=path.split('?')[0].slice(1)||'index.html';
-   if(!/^(?:index\.html|sw\.js|manifest\.webmanifest|assets\/brand\/icon-(?:any-192|any-512|maskable-512)\.png)$/.test(file)){send(404);return}
+   if(!/^(?:index\.html|dj-academy\.js|sw\.js|manifest\.webmanifest|assets\/brand\/icon-(?:any-192|any-512|maskable-512)\.png)$/.test(file)){send(404);return}
    const mime={html:'text/html',js:'text/javascript',webmanifest:'application/manifest+json',png:'image/png'};
    try{
     let data=readFileSync(new URL(file,import.meta.url));

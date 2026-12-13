@@ -138,7 +138,11 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     def do_GET(self):
-        if self.headers.get('Host') != f'{HOST}:{PORT}' or self.path != '/':
+        if self.headers.get('Host') != f'{HOST}:{PORT}':
+            return self.reply(404)
+        if self.path == '/dj-academy.js':
+            return self.reply(200, (ROOT / 'dj-academy.js').read_bytes(), 'text/javascript')
+        if self.path != '/':
             return self.reply(404)
         page = (ROOT / 'index.html').read_bytes()
         self.reply(200, page.replace(b'<!--WIN_MIDI-->', b'<meta name="win-midi" content="' +

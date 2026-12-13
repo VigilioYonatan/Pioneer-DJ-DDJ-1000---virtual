@@ -9,12 +9,12 @@ const {pathToFileURL}=require('node:url');
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(7500);
   const path=pathToFileURL(__dirname+'/index.html').href;
-  const app=fs.readFileSync(__dirname+'/index.html','utf8');
-  await page.route(path,route=>route.fulfill({contentType:'text/html',body:app.replace(' function checkpoint(){',`
+  const app=fs.readFileSync(__dirname+'/dj-academy.js','utf8');
+  await page.route('**/dj-academy.js',route=>route.fulfill({contentType:'text/javascript',body:app.replace(' function checkpoint(){',`
    window.qaLesson=()=>({rows,card,setupLab,renderListening,round,clips,playingClip,source,worker,token,progress});
    function checkpoint(){`)}));
   await page.goto(path);
-  await page.click('#tutorial');
+  await page.click('#tutorial');await page.waitForSelector('#acTopic');
   const before=()=>page.evaluate(()=>JSON.stringify([$('#cross').value,selected,external,decks.map(d=>[d.values,!!d.src,d.bpm,d.pos])]));
   const mix=await before();
   const results=await page.evaluate(()=>{

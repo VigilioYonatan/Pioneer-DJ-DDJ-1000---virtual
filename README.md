@@ -22,7 +22,7 @@
 
 ## Install and practice offline
 
-Open [Vigilio DJ](https://vigilioyonatan.github.io/Pioneer-DJ-DDJ-1000---virtual/) online. Use the install button in the top bar or your browser’s install menu. On iPhone and iPad, open Safari’s Share menu and choose **Add to Home Screen**. After the first successful download, the console and both demo tracks work offline. Close all app windows after your set to let a pending update take over.
+Open [Vigilio DJ](https://vigilioyonatan.github.io/Pioneer-DJ-DDJ-1000---virtual/) online. Use the install button in the top bar or your browser’s install menu. On iPhone and iPad, open Safari’s Share menu and choose **Add to Home Screen**. After the first successful download, the console and both demo tracks work offline. Open **Tutorial** once while online to cache DJ Academy and its listening exercises on this device. YouTube still requires a connection. Close all app windows after your set to let a pending update take over.
 
 Your music files, recordings and MIDI connection stay outside the app cache. Reopen local tracks from your device. The Windows bridge and a direct file launch run separately from the installed app.
 
@@ -197,7 +197,7 @@ For a deployed console omit `--local`. The default permitted origin is `https://
 
 Run `node test-stdio.cjs` to check MCP discovery and local serving. Add `--browser` to test the installed app shell, manual takeover, a crossfader command over stdio and reconnection after a reload. Run `node test-agent.cjs` with Playwright Core and Chromium for the authenticated controller tests. MIDI feedback is simulated. Physical routing and rekordbox mappings must be checked on the target setup.
 
-The console runs from a single HTML file with embedded CSS, JavaScript and Web Audio processing. For installation and offline use, serve the directory over HTTPS or localhost with the manifest, service worker and app icons. Documentation images and videos load separately.
+The console runs from a single HTML file with embedded CSS, JavaScript and Web Audio processing. Keep `dj-academy.js` beside `index.html` for the optional tutorial. It loads on the first click or Alt + U. For installation and offline use, serve the directory over HTTPS or localhost with the manifest, service worker and app icons. Documentation images and videos load separately.
 
 For the browser tests, use Node.js and install the test dependency locally.
 

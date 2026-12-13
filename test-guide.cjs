@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  for(const mobile of [false,true]){
  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1320,height:820},hasTouch:mobile,serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(4000);
- await page.route('https://dj.test/**',route=>route.request().isNavigationRequest()?route.fulfill({contentType:'text/html',body:fs.readFileSync(__dirname+'/index.html','utf8').replace(' function watch(){',`
+ await page.route('https://dj.test/**',route=>route.request().isNavigationRequest()?route.fulfill({contentType:'text/html',body:fs.readFileSync(__dirname+'/index.html','utf8')}):route.request().url().endsWith('/dj-academy.js')?route.fulfill({contentType:'text/javascript',body:fs.readFileSync(__dirname+'/dj-academy.js','utf8').replace(' function watch(){',`
    window.auditSteps=()=>run.map((move,i)=>{
     const old=step; step=i;
     const ok=move.text&&!move.text.includes('undefined')&&(!move.accept||target()&&!locationText().includes('undefined'));
@@ -15,7 +15,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  let embeds=0;
  await page.route('https://www.youtube-nocookie.com/**',route=>{embeds++;route.fulfill({contentType:'text/html',body:'player fixture'})});
  await page.goto('https://dj.test/');
- await page.keyboard.press('Alt+u');
+ await page.keyboard.press('Alt+u');await page.waitForSelector('#acTopic');
  const bad=await page.evaluate(()=>{
   const bad=[],counts={ES:0,EN:0};$('#acMode').selectedIndex=1;
   for(const l of $('#acLevel').options){

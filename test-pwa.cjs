@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const base='/Pioneer-DJ-DDJ-1000---virtual/';
-const files=['index.html','sw.js','manifest.webmanifest',...['icon-any-192','icon-any-512','icon-maskable-512'].map(x=>'assets/brand/'+x+'.png')];
+const files=['index.html','dj-academy.js','sw.js','manifest.webmanifest',...['icon-any-192','icon-any-512','icon-maskable-512'].map(x=>'assets/brand/'+x+'.png')];
 const app=http.createServer((req,res)=>{
  const p=req.url.slice(base.length)||'index.html';
  if(!req.url.startsWith(base)||!files.includes(p)){res.writeHead(404);res.end();return}
@@ -30,7 +30,12 @@ async function test(){
   const audit=await cdp.send('Page.getInstallabilityErrors');
   assert.deepEqual(audit.installabilityErrors,[]);
   const stored=await page.evaluate(async()=>{const k=(await caches.keys()).find(s=>s.startsWith('vigilio-dj-shell-'));return (await(await caches.open(k)).keys()).map(r=>r.url).sort()});
-  assert.deepEqual(stored,files.filter(p=>p!=='sw.js').map(p=>origin+p).sort());
+  assert.deepEqual(stored,files.filter(p=>p!=='sw.js'&&p!=='dj-academy.js').map(p=>origin+p).sort());
+  assert.equal(await page.locator('#academy').count(),0);
+  await page.evaluate(()=>{document.querySelector('#tutorial').click();document.querySelector('#tutorial').click()});
+  await page.waitForSelector('#acTopic');
+  assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').filter(x=>x.name.endsWith('dj-academy.js')).length),1);
+  await page.click('#acClose');
   await c.setOffline(true);
   assert.equal((await page.reload()).fromServiceWorker(),true);
   await page.keyboard.press('Alt+u');
