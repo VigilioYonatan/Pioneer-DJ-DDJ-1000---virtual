@@ -5,7 +5,13 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  for(const mobile of [false,true]){
  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1320,height:820},hasTouch:mobile,serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(4000);
- await page.route('https://dj.test/**',route=>route.request().isNavigationRequest()?route.fulfill({contentType:'text/html',body:fs.readFileSync(__dirname+'/index.html')}):route.abort());
+ await page.route('https://dj.test/**',route=>route.request().isNavigationRequest()?route.fulfill({contentType:'text/html',body:fs.readFileSync(__dirname+'/index.html','utf8').replace(' function watch(){',`
+   window.auditSteps=()=>run.map((move,i)=>{
+    const old=step; step=i;
+    const ok=move.text&&!move.text.includes('undefined')&&(!move.accept||target()&&!locationText().includes('undefined'));
+    step=old;return ok?'':move.selector+' '+move.text
+   });
+   function watch(){`)}):route.abort());
  let embeds=0;
  await page.route('https://www.youtube-nocookie.com/**',route=>{embeds++;route.fulfill({contentType:'text/html',body:'player fixture'})});
  await page.goto('https://dj.test/');
@@ -21,11 +27,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
      if(!(lang in counts)||!$('#acMedia a').href.includes('youtube.com/watch?v='))bad.push(i+' language');
      else counts[lang]++
     }else if($('#acTopic').selectedOptions[0].text.indexOf('MCP')<0)bad.push(i+' video');
-    for(let n=0;n<10;n++){
-     if(!$('.acMark')||$('#acWhere').textContent.includes('undefined'))bad.push(i+' control '+n);
-     if($('#acWalk').hidden||$('#acForward').textContent.includes('Repetir'))break;
-     $('#acForward').click()
-    }
+    for(const problem of window.auditSteps())if(problem)bad.push(i+' '+problem);
     for(const id of ['Good','Bad','Where','Drill','Step'])if(!$('#ac'+id).textContent||$('#ac'+id).textContent.includes('undefined'))bad.push(i+' '+id)
    }
   }
@@ -36,9 +38,16 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await page.selectOption('#acMode',{index:0});await page.click('#acFind');
  assert.ok(await page.isVisible('.left .cue.acMark'));
  await page.selectOption('#acMode',{index:1});
- for(const el of ['.screen canvas','.cue','.play','.cue']){
-  assert.ok(await page.isVisible('.left '+el+'.acMark'),el);
-  await page.click('#acForward')
+ assert.equal(await page.isVisible('#acForward'),false);
+ if(!mobile){
+  await page.click('.right .play');await page.click('.right .play');
+  assert.equal(await page.innerText('#acPart'),'Paso 1 de 4');
+  for(const el of ['.screen canvas','.cue','.play','.cue']){
+   assert.ok(await page.isVisible('.left '+el+'.acMark'),el);
+   await page.click('.left '+el)
+  }
+  assert.equal(await page.innerText('#acPart'),'✓ 4/4');
+  await page.click('#acDone')
  }
  await page.click('#acFind');
  await page.waitForSelector('#acArrow',{state:'visible'});

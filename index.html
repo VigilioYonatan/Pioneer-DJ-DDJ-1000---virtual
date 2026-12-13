@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-10">
+<meta name="vigilio-dj-release" content="dj-11">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -709,6 +709,10 @@ body .acMark{outline:2px solid #ffbe46!important;outline-offset:1px;box-shadow:0
 #academy #acCourse details[open] summary{color:#8ceacc}
 #acCourse details:last-of-type{margin-bottom:8px}
 #acWalk{display:flex;align-items:center;gap:6px;margin:6px 0 9px;color:#a4bdd1;font-size:12px}
+#acTrail{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+#acTrail span{border-radius:50%;background:#293444;color:#d2dcea;text-align:center;width:20px;line-height:20px}
+#acTrail .passed{background:#165046;color:#98ffe1}
+#acTrail .now{background:#ffc267;color:#181d25;font-weight:bold}
 #acWalk span{flex:1;text-align:center}
 #academy #acWalk button{color:#8ceacc;background:#152c2b}
 #academy #acStep{color:#f2f5fa;font-size:14px;line-height:1.48}
@@ -875,7 +879,12 @@ function makeDemo(deckIndex) {
 
 
 
-let agentLocal=0,agentPaint=false;
+let agentLocal=0,agentPaint=false,practiceEvent=null;
+function training(key,deck,value){
+ if(!practiceEvent||agentLocal||agentPaint||external)return;
+ const notify=practiceEvent;
+ queueMicrotask(()=>{if(notify===practiceEvent)notify({key,deck,value})})
+}
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s)),
   ctx=new AudioContext({latencyHint:'interactive'}), main=ctx.createGain(), limiter=ctx.createDynamicsCompressor(),
   meter=ctx.createAnalyser(), monitor=ctx.createGain(), phones=ctx.createMediaStreamDestination(),
@@ -1207,11 +1216,11 @@ function renderFX(){
   out.textContent=external?'FX 1':fx?Math.round(fx.sec*1000)+' ms':'OFF';
   out.title=external?'Consulta el efecto y su tiempo en rekordbox':fx?'Duración del pulso de modulación o retardo':'Beat FX desactivado'
 }
-function stopFX(){
+function stopFX(replacing=false){
   fxTicket++;
   $('#fxOn').classList.remove('lit');
   if(!fx)return;
-  const old=fx;fx=null;renderFX();smooth(old.send.gain,0);smooth(old.wet.gain,0);smooth(old.dry.gain,1);
+  const old=fx;fx=null;renderFX();if(!replacing)training('fx');smooth(old.send.gain,0);smooth(old.wet.gain,0);smooth(old.dry.gain,1);
   setTimeout(()=>{
     old.source.disconnect(old.send);
     for(const n of old.nodes){if(n instanceof AudioWorkletNode)n.port.postMessage(null);n.stop?.();n.disconnect()}
@@ -1223,7 +1232,7 @@ function depthFX(){
   smooth(fx.wet.gain,v);smooth(fx.dry.gain,1-v)
 }
 async function startFX(){
-  stopFX();const ticket=fxTicket,mode=+$('#effect').value,channel=+$('#target').value;
+  stopFX(true);const ticket=fxTicket,mode=+$('#effect').value,channel=+$('#target').value;
   if(external)return msg('Beat FX procesa la mezcla local');
   const d=decks[channel],clock=d||decks[selected],sec=Math.min(6,60*Number($('#division').value)/(clock.rate*clock.bpm));
   const source=d?d.fade:mixBus,dry=d?d.dry:mixDry;
@@ -1261,7 +1270,7 @@ async function startFX(){
     }else{
       const node=processor(mode,sec,2**(4/12));nodes.push(node);send.connect(node).connect(wet)
     }
-    depthFX();renderFX();$('#fxOn').classList.add('lit');msg(fxNames[mode]+' · '+(d?'CH '+(channel+1):'Master')+' · '+Math.round(sec*1000)+' ms')
+    depthFX();renderFX();$('#fxOn').classList.add('lit');training('fx');msg(fxNames[mode]+' · '+(d?'CH '+(channel+1):'Master')+' · '+Math.round(sec*1000)+' ms')
   }catch(e){stopFX();msg('FX no disponible · '+e.message)}
 }
 function setFX(mode,i){
@@ -1609,7 +1618,7 @@ function speed(d,rate,bend=d.bend,transmit=true){
   d.pos=position(d);d.start=ctx.currentTime;if(transmit&&Math.abs(rate-d.rate)>.00001)d.leader=null;
   if(Math.abs(rate-1)>d.range/100&&!transmit)d.range=50;
   d.rate=clamp(rate,1-d.range/100,1+d.range/100);d.bend=bend;
-  if(transmit)send(d.i,16,63.5*(1+(d.rate-1)*100/d.range),true);
+  if(transmit)send(d.i,16,63.5*(1+(d.rate-1)*100/d.range),true);if(transmit)training('tempo',d);
   updatePitch(d);
   for(const f of decks)if(f.leader===d&&Math.abs(f.bpm*f.rate-d.bpm*d.rate)>.0001){
     const ratio=d.rate*d.bpm/f.bpm;
@@ -1639,7 +1648,7 @@ function prepare(d,buffer,name,bpm,demo=false,key=name){
   for(let i=0;i<pcm.length;i+=Math.max(1,Math.floor(pcm.length/500000))){
     const k=Math.floor(i*480/pcm.length);peaks[k]=Math.max(peaks[k],Math.abs(pcm[i]))
   }
-  speed(d,1,0,false);detectKey(d)
+  speed(d,1,0,false);detectKey(d);training('loaded',d)
 }
 function mixValue(key,v){
   return (v>0&&key!=='VOL'?'+':'')+v+(key==='FILTER'||key==='VOL'?'%':' dB')
@@ -1669,7 +1678,7 @@ function setParam(d,key,value){
     knob.setAttribute('aria-valuetext',mixValue(key,v))
   }
   if(d.i===selected&&key===parameter)showMixValue(d,key);
-  send(d.i,10+mixKeys.indexOf(key),a<0?64+(v<0?-64*v/a:63*v/b):127*v/b,true)
+  send(d.i,10+mixKeys.indexOf(key),a<0?64+(v<0?-64*v/a:63*v/b):127*v/b,true);training(key,d,v)
 }
 function crossGain(d,v,curve){
     const t=v*(d.assign==='A'?1:d.assign==='B'?-1:0)/100;
@@ -1683,7 +1692,7 @@ function cross(v,heldMove=false){
   for(const d of decks){
     smooth(d.fade.gain,crossGain(d,v,curve))
   }
-  const cc=Math.round(127*(v+100)/200);
+  const cc=Math.round(127*(v+100)/200);training('cross',null,v);
   if(!heldMove||cc!==Math.round(127*(previous+100)/200))send(0,20,cc,true)
 }
 function centerCross(){crossMove=null;cross(0)}
@@ -1759,7 +1768,7 @@ function mixer(){
 function switchDeck(i){
   const old=decks[sides[i%2]];
   view(old)?.querySelector('.platter')?.cancelJog?.();
-  sides[i%2]=i;focusDeck(decks[i]);build(i%2)
+  sides[i%2]=i;focusDeck(decks[i]);build(i%2);training('layer',decks[i])
 }
 function view(d){return sides[d.i%2]===d.i?$(d.i%2?'.deck.right':'.deck.left'):null}
 function build(side){
@@ -1781,7 +1790,7 @@ function build(side){
     '<div class="pitchpanel"><div>'+button('mt','MT')+button('range','±50')+button('keySync','KEY S')+button('keyReset','K 0')+button('reset','0 %')+'</div>'+
     '<input type="range" class="vertical" min="-50" max="50" step=".01" aria-label="Tempo"></div></div>';
   fitPlatter(el,d);
-  for(const b of el.querySelectorAll('[data-mode]'))b.onclick=()=>{d.mode=+b.dataset.mode;paint(d);explain(b)};
+  for(const b of el.querySelectorAll('[data-mode]'))b.onclick=()=>{d.mode=+b.dataset.mode;paint(d);explain(b);training('bank',d)};
   el.querySelectorAll('.number').forEach(b=>b.onclick=()=>switchDeck(+b.textContent-1));
   el.querySelector('.midiDisplay span').replaceWith(midiTools([
     ['‹','Cerrar carpeta',()=>globalKey(21)],['↑','Pista anterior',()=>globalKey(22)],
@@ -1821,7 +1830,7 @@ function build(side){
       const r=canvas.getBoundingClientRect();
       if(r.width)seek(d,clamp((m.clientX-r.left)/r.width,0,.99999)*d.duration)
     };
-    canvas.onpointermove(e)
+    canvas.onpointermove(e);if(d.buffer)training('wave',d)
   };
   canvas.onlostpointercapture=()=>canvas.onpointermove=null;
   wheel.onpointerdown=e=>{
@@ -1873,7 +1882,7 @@ function build(side){
     };
     wheel.classList.add('touched');
     if(resume&&(rim||!d.vinyl)){
-      wheel.onpointermove=m=>{if(m.pointerId!==e.pointerId)return;const a=angle(m),v=a-last;last=a;speed(d,d.rate,clamp(Math.sin(v)*sensitivity[d.feel],-.18,.18),false)};
+      wheel.onpointermove=m=>{if(m.pointerId!==e.pointerId)return;const a=angle(m),v=a-last;last=a;speed(d,d.rate,clamp(Math.sin(v)*sensitivity[d.feel],-.18,.18),false);if(Math.abs(v)>.005)training('jog',d)};
       endGesture(()=>speed(d,d.rate,0,false));
       return
     }
@@ -1881,7 +1890,7 @@ function build(side){
     wheel.onpointermove=m=>{
       if(m.pointerId!==e.pointerId)return;
       const a=angle(m),delta=a-last;last=a;
-      seek(d,d.pos+Math.atan2(Math.sin(delta),Math.cos(delta))*.2865*sensitivity[d.feel]);
+      seek(d,d.pos+Math.atan2(Math.sin(delta),Math.cos(delta))*.2865*sensitivity[d.feel]);if(Math.abs(delta)>.005)training('jog',d)
       if(ctx.currentTime-grain>.035){const rev=Math.sin(delta)<0&&d.pos>.06?reverseSlice(d,d.pos-.06,d.pos):null;if(rev)slice(d,0,.06,1,rev);else slice(d,d.pos,.06);grain=ctx.currentTime}
     };
     endGesture(()=>{if(resume&&!d.src)play(d,d.slip?(origin+(ctx.currentTime-clock)*d.rate)%d.duration:d.pos);paint(d)})
@@ -2014,7 +2023,10 @@ function pad(d,k,clear){
     else if(d.hot[k]==null)d.hot[k]=t;
     else{d.loop=null;play(d,d.hot[k])}
   }else if(d.mode===1)loop(d,[.25,.5,1,2,4,8,16,32][k],true);
-  else if(d.mode===2)seek(d,t+beat*[-16,-8,-4,-1,1,4,8,16][k]);
+  else if(d.mode===2){
+    const to=t+beat*[-16,-8,-4,-1,1,4,8,16][k];
+    seek(d,to);return to>=-.001&&to<=d.duration+.001
+  }
   else if(d.mode===3){
     d.echo=k<5;smooth(d.wet.gain,d.echo?.48:0);
     if(d.echo){d.echoBeats=[.125,.25,.5,1,2][k];smooth(d.delay.delayTime,beat*d.echoBeats/d.rate)}
@@ -2043,6 +2055,8 @@ function pad(d,k,clear){
   }
 }
 function act(d,key,clear=false,token){
+  const settingCue=key==='cue'&&!d.src&&!d.rev;
+  let accepted=true;
   const surface=view(d);
   pressControl(key==='pfl'?d.cueBtn:surface?.querySelector('[data-action="'+key+'"]'),token);
   if(external){
@@ -2085,9 +2099,10 @@ function act(d,key,clear=false,token){
   else if(key==='loop'){if(d.loop)exitLoop(d);else loop(d,d.beats)}
   else if(key==='half'||key==='double'){
     const n=d.beats*(key==='half'?.5:2);if(d.loop)loop(d,n);else d.beats=clamp(n,.125,32)
-  }else if(key.startsWith('pad'))pad(d,k,clear);
+  }else if(key.startsWith('pad'))accepted=pad(d,k,clear)!==false;
   else extra(d,key,clear);
   if(['grid','mark','memory'].includes(key)||key.startsWith('pad')&&d.mode===0)saveTrack(d);
+  if(!clear&&accepted)training(settingCue?'cueSet':key,d)
   paint(d)
 }
 
@@ -2563,7 +2578,7 @@ $('#midi').onclick=async()=>{
 let rec;
 $('#record').onclick=()=>{
   if(external&&rec?.state!=='recording')return msg('La grabación solo captura el master local');
-  if(rec?.state==='recording'){rec.stop();return}
+  if(rec?.state==='recording'){rec.stop();training('record');return}
   try{
     rec=new MediaRecorder(recording.stream);const chunks=[],r=rec;
     r.ondataavailable=e=>chunks.push(e.data);
@@ -2574,7 +2589,7 @@ $('#record').onclick=()=>{
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:r.mimeType}));
       a.download='Vigilio-DJ-'+Date.now()+'.'+(r.mimeType.includes('mp4')?'m4a':r.mimeType.includes('ogg')?'ogg':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
     };
-    r.start(1000);$('#record').textContent='Guardar';$('#record').classList.add('recording');msg('Grabando master · máximo 60 minutos');
+    r.start(1000);training('record');$('#record').textContent='Guardar';$('#record').classList.add('recording');msg('Grabando master · máximo 60 minutos');
     limit=setTimeout(()=>{if(r.state==='recording')r.stop()},3600000)
   }catch(e){msg(e.message)}
 };
@@ -4118,10 +4133,8 @@ Pitch · Color|Vuelve al centro antes de cambiar de canal.|Aplicar un giro extre
 Noise · Color|Empieza al mínimo y usa un fader bajo.|Dejar el ruido activo con los decks pausados.|Haz una subida breve y comprueba que queda silencio.
 Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna efecto y señal limpia cada dos compases.`.split('\n').map(line=>{const [name,...notes]=line.split('|');return [name,notes]}));
  // Bass music drills share the deck bindings and never fire transport commands.
- const drills=new Map();
  function drill(level,title,video,controls,steps,listen,good,bad,goal,test){
   const prompts=steps.split('|');
-  drills.set(title,{controls,prompts});
   coaching.set(title,[good,bad,goal]);
   add(level,title,controls[0],prompts.join(' '),listen,video,test)
  }
@@ -4200,8 +4213,8 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  <div id="acCourse">
  <select id="acTopic" aria-label="Lección"></select>
  <div class="acLine"><progress id="acProgress" aria-label="Progreso"></progress><small id="acCount"></small></div>
- <div id="acWhere"></div><p id="acStep" aria-live="polite"></p>
- <div id="acWalk" hidden><button id="acBack" aria-label="Paso anterior">‹</button><span id="acPart"></span><button id="acForward" aria-label="Paso siguiente">Continuar ›</button></div>
+ <div id="acTrail" aria-hidden="true"></div><div id="acWhere"></div><p id="acStep" aria-live="polite"></p>
+ <div id="acWalk" hidden><button id="acBack" aria-label="Paso anterior">‹</button><span id="acPart"></span><button id="acForward">Continuar ›</button></div>
  <div class="acLine"><button id="acFind">◎ Mostrar dónde</button><button id="acDemo">Ver demo</button></div>
  <div id="acCheck" role="status"></div>
  <details id="acWhy"><summary>Qué escuchar</summary><p></p></details>
@@ -4218,51 +4231,215 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  level.append(bassGroup);
  let idx=rows[prefs.idx]?Number(prefs.idx):0,timer,marked,drag,highlight=false;
  const done=new Set(Array.isArray(prefs.done)?prefs.done:[]);
- // One step at a time. Override the main control only when the gesture changes.
- const paths={
-  'Marca el inicio': ['.left .screen canvas','.left .cue','.left .play','.left .cue'],
-  'Ecualiza por bandas':['L.LOW','L.MID','L.HI','L.LOW'],
-  'Preescucha':['#audio','R.PFL'],
-  'Primera transición':['.right .play','#cross','.left .play'],
-  'Loop manual':['.left [data-action=loopIn]','.left [data-action=loopOut]','.left [data-action=loopIn]'],
-  'Salida con filtro':['#color','L.FILTER','L.FILTER'],
-  'Salida con eco':['#effect','#division','#depth','#fxOn'],
-  'Intercambio de graves':['R.LOW','R.VOL','L.LOW','R.LOW'],
-  'Pads y sampler':['.left [data-mode="4"]','.left .pads','.left .pads'],
-  'Teclado de pads':['.left [data-mode="0"]','.left [data-mode="5"]','.left .pads']
- };
- const custom={
-  'Marca el inicio':['Con la pista pausada, busca el primer bombo en la onda.','Pulsa y suelta CUE para guardar esa posición.','Pulsa Play y deja pasar cuatro pulsos.','Pulsa CUE otra vez. Debes volver al mismo bombo en pausa.'],
-  'Ecualiza por bandas':['Baja LOW y escucha el bajo. Centra con doble clic.','Baja MID y escucha la voz. Vuelve al centro.','Baja HI y escucha los platos. Centra de nuevo.','Repite con LOW sin mirar la perilla.'],
-  'Loop manual':['Sin loop activo, marca IN en el uno.','Cuenta cuatro pulsos. Pulsa OUT en el siguiente uno.','Usa IN para reducir a la mitad y OUT para duplicar.'],
-  'Intercambio de graves':['Recorta LOW en el canal derecho.','Introduce el tema derecho con su fader.','Al comenzar la frase, retira los graves del izquierdo.','Centra LOW del derecho en el relevo.'],
-  'Salida con eco':['Selecciona Echo y asigna el canal saliente.','Ajusta Beat a 1/2.','Empieza con Depth bajo.','Activa FX al final de la frase y pausa el deck.'],
-  'Pads y sampler':['Abre SAMPLE.','Arrastra un audio corto a un pad libre.','Pulsa ese pad en el primer golpe.'],
-  'Teclado de pads':['Guarda una nota en el primer Hot Cue libre del banco A. Para KEYS usa el primer pad.','Selecciona KEYS.','Compara la altura al pulsar dos pads distintos.']
- };
- let step=0,steps=[],targets=[];
- const selector=()=>mode.selectedIndex===1&&targets[step]||rows[idx].target;
- function showStep(){
-  const r=rows[idx],walk=mode.selectedIndex===1;
-  steps=custom[r.title]||r.tip.split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚ])/);
-  targets=paths[r.title]||[];
-  if(drills.has(r.title)){
-   const drill=drills.get(r.title);steps=drill.prompts;targets=drill.controls
-  }
-  if(r.level===5&&fxNames.includes(r.title)){
-   steps=['Selecciona '+r.title+'.','En Assign, elige el canal que quieres procesar.','Baja Depth antes de activar el efecto.','Pulsa FX. '+r.tip.split('profundidad. ').pop(),'Pulsa FX de nuevo para comparar la señal seca.'];
-   targets=['#effect','#target','#depth','#fxOn','#fxOn']
-  }
-  ui('Walk').hidden=!walk||steps.length<2;
-  ui('Step').textContent=walk?steps[step]:drills.has(r.title)?steps.join(' '):r.tip;
-  ui('Part').textContent='Paso '+(step+1)+' de '+steps.length;
-  ui('Back').disabled=!step;
-  ui('Forward').textContent=step===steps.length-1?'Repetir ↻':'Continuar ›'
+ // Practice evaluates new actions only. Nothing here operates the mixer.
+ const missions=new Map();
+ const task=(selector,text,accept)=>({selector,text,accept});
+ const hear=text=>task('',text,null);
+ const sideName=['.left ','.right '],sideDeck=i=>i?R():L();
+ function action(i,key,text,test=()=>true){
+  return task(sideName[i]+'[data-action="'+key+'"]',text,e=>e.deck===sideDeck(i)&&e.key===key&&test(e.deck))
  }
- ui('Forward').onclick=()=>{step=(step+1)%steps.length;showStep();tick()};
- ui('Back').onclick=()=>{step=Math.max(0,step-1);showStep();tick()};
+ const start=i=>action(i,'play','Pon en marcha el deck '+(i?'derecho':'izquierdo')+'. Si ya suena, pausa y vuelve a iniciar.',d=>!!d.src);
+ const stop=i=>action(i,'play','Pausa el deck '+(i?'derecho':'izquierdo')+' con Play.',d=>!d.src);
+ const setCue=i=>task(sideName[i]+'.cue','En pausa, marca el punto con CUE y suelta. Si estaba sonando, vuelve a pulsar en pausa.',e=>e.key==='cueSet'&&e.deck===sideDeck(i));
+ const locate=i=>task(sideName[i]+'.screen canvas','En pausa, toca la onda del deck '+(i?'derecho':'izquierdo')+' en el primer golpe que quieras usar.',e=>e.key==='wave'&&e.deck===sideDeck(i)&&!e.deck.src);
+ const modePad=(i,n)=>task(sideName[i]+'[data-mode="'+n+'"]','Selecciona '+modes[n]+' en el lado '+(i?'derecho.':'izquierdo.'),e=>e.deck===sideDeck(i)&&e.key==='bank'&&e.deck.mode===n);
+ const padStep=(i,n,text,k=null,test=()=>true)=>task(sideName[i]+(k==null?'.pads':'[data-action="pad'+k+'"]'),text,e=>e.deck===sideDeck(i)&&e.deck.mode===n&&/^pad[0-7]$/.test(e.key)&&(k==null||e.key==='pad'+k)&&test(e.deck));
+ const mixer=(i,k,text,accept)=>task((i?'R.':'L.')+k,text,e=>e.deck===sideDeck(i)&&e.key===k&&accept(e.deck.values[k]));
+ const cut=(i,k='LOW')=>mixer(i,k,'Baja '+k+' del canal '+(i?'derecho':'izquierdo')+' a −12 dB o menos.',v=>v<=-12);
+ const center=(i,k='LOW')=>mixer(i,k,'Devuelve '+k+' al centro. Usa doble clic o ajusta hasta 0.',v=>v===0);
+ const vol=(i,up)=>mixer(i,'VOL',(up?'Abre':'Baja')+' el fader '+(i?'derecho':'izquierdo')+(up?' hasta 65 % o más.':' hasta 20 % o menos.'),v=>up?v>=65:v<=20);
+ const fade=(n,text)=>task('#cross',text,e=>e.key==='cross'&&(n===0?Math.abs(e.value)<=2:e.value*n>=95));
+ const left=fade(-1,'Lleva el crossfader a A. Atajo · Mayús + ←');
+ const right=fade(1,'Cruza hasta B. Atajo · Mayús + →');
+ const middle=fade(0,'Centra el crossfader con Espacio o llévalo al centro.');
+ const choose=(i,text)=>task(sideName[i%2]+'.number:nth-of-type('+(i<2?2:3)+')',text,e=>e.key==='layer'&&e.deck===decks[i]);
+ const openTool=(id,text)=>task(id,text,e=>e.el?.matches(id)&&panel.open);
+ const jog=i=>task(sideName[i]+'.platter','Gira el jog '+(i?'derecho':'izquierdo')+' para ajustar el ataque. Arrastra y suelta.',e=>e.deck===sideDeck(i)&&e.key==='jog');
+ const pitch=task('.right .pitchpanel input','Mueve el tempo derecho al menos un 1 %. Desactiva Sync si está activo.',e=>e.key==='tempo'&&e.deck===R()&&Math.abs(R().rate-1)>=.0099);
+ const resetPitch=action(1,'reset','Pulsa 0 % para recuperar la velocidad original.',d=>d.rate===1);
+ const loopOn=action(0,'loop','Activa el bucle izquierdo con ↻. Si ya estaba activo, sal y vuelve a entrar.',d=>!!d.loop);
+ const loopOff=action(0,'loop','Pulsa ↻ para salir del bucle.',d=>!d.loop);
+ const waveL=locate(0),waveR=locate(1),onL=start(0),onR=start(1),waitL=stop(0),waitR=stop(1);
+ const hot=padStep(0,0,'Pulsa un pad vacío para crear una marca o salta a una marca existente.');
+ const bankHot=modePad(0,0);
+ const eq=k=>[cut(0,k),center(0,k)];
+ const swap=[cut(1),middle,cut(0),center(1)];
+ const choice=(id,value,text)=>task(id,text,e=>e.key==='field'&&e.el?.matches(id)&&$(id).value===String(value));
+ const assignFX=task('#target','En Assign elige un canal CH 1–4. Si ya está elegido puedes confirmarlo.',e=>e.key==='field'&&e.el?.id==='target'&&+e.el.value>=0);
+ const depth=task('#depth','Ajusta Depth entre 5 y 25 % para empezar suave.',e=>e.key==='field'&&e.el?.id==='depth'&&+e.el.value>=5&&+e.el.value<=25);
+ const fxOn=task('#fxOn','Activa FX y escucha el cambio.',e=>e.key==='fx'&&!!fx);
+ const fxOff=task('#fxOn','Apaga FX para comparar la señal original.',e=>e.key==='fx'&&!fx);
+ const fxSelect=name=>choice('#effect',fxNames.indexOf(name),'Elige '+name+' en Beat FX.');
+ const fxSteps=name=>[fxSelect(name),assignFX,depth,fxOn,fxOff];
+ const colorSelect=name=>task('[data-color="'+name+'"]','Selecciona '+name+' en Sound Color FX.',e=>e.key==='field'&&e.el?.dataset.color===name&&$('#color').value===name);
+ const colorSteps=name=>[center(0,'FILTER'),colorSelect(name),mixer(0,'FILTER','Gira Color del canal izquierdo con suavidad hasta +10 o más.',v=>v>=10),center(0,'FILTER')];
+ const timing=hear('Cuenta cuatro grupos de cuatro pulsos. ¿Puedes anticipar el siguiente uno sin mirar la onda?');
+ const libraryStep=openTool('#library','Abre Biblioteca y elige un tema para un deck libre.');
+ const jumpR=padStep(1,2,'Retrocede 16 pulsos con el primer pad derecho. Si falta espacio, elige un punto posterior en la onda.',0);
+ const lesson=(name,...list)=>missions.set(name,list);
+ lesson('Conoce la mesa',choose(2,'Selecciona el deck 3 a la izquierda.'),choose(0,'Vuelve al deck 1.'),choose(3,'Cambia al deck 4 a la derecha.'),choose(1,'Vuelve al deck 2.'));
+ lesson('Carga un tema',libraryStep,task('#library','Carga una pista desde Biblioteca o arrastra un archivo a un deck libre.',e=>e.key==='loaded'),hear('¿Identificaste una entrada con percusión clara?'));
+ lesson('Pon en marcha el izquierdo',onL,waitL,onL);
+ lesson('Marca el inicio',waveL,setCue(0),onL,action(0,'cue','Mientras suena, pulsa CUE para regresar al punto marcado.',d=>!d.src&&Math.abs(d.pos-d.cue)<.03));
+ lesson('Cuenta una frase',onL,timing,waitL);
+ lesson('Tempo y BPM',pitch,resetPitch);
+ lesson('Sincroniza los decks',onL,action(1,'sync','Activa SYNC del derecho con dos pistas cargadas.',d=>d.leader===L()),onR,hear('¿Coinciden las cajas durante cuatro compases?'));
+ lesson('Iguala el nivel',onL,mixer(0,'TRIM','Baja TRIM izquierdo entre −6 y −2 dB.',v=>v>=-6&&v<=-2),center(0,'TRIM'),hear('Compara las secciones fuertes. ¿Hay margen en el master?'));
+ lesson('Fader del canal',vol(1,false),onR,vol(1,true));
+ lesson('Crossfader',left,middle,right,middle);
+ lesson('Ecualiza por bandas',...eq('LOW'),...eq('MID'),...eq('HI'));
+ lesson('Preescucha',openTool('#audio','Abre Audio y configura una salida para auriculares.'),vol(1,false),task('R.PFL','Activa CUE de auriculares del canal derecho con la salida configurada.',e=>e.deck===R()&&e.key==='pfl'&&R().pflOn&&cueEnabled),hear('¿Oyes B en auriculares sin introducirlo en el master?'));
+ lesson('Primera transición',left,onL,onR,middle,right,waitL,hear('¿Se mantuvo el pulso sin un salto de volumen?'));
+ lesson('Graba y revisa',task('#record','Pulsa REC para grabar una prueba local.',e=>e.key==='record'&&rec?.state==='recording'),onL,task('#record','Al terminar pulsa Guardar para detener la grabación.',e=>e.key==='record'&&rec?.state!=='recording'),hear('Revisa la toma. ¿Puedes identificar un punto de mejora?'));
+ lesson('Cuadrícula y Quantize',waveL,action(0,'grid','Marca GRID en el primer golpe.'),action(0,'quant','Activa QNT. Si está encendido, desactívalo y vuelve a activarlo.',d=>d.quant),loopOn,loopOff);
+ lesson('Beatmatching manual',onL,onR,jog(1),hear('Sin Sync, ¿siguen juntos los bombos ocho compases?'));
+ lesson('Hot Cue y Memory',bankHot,hot,action(0,'memory','Guarda la posición con MEM.',d=>d.memory!=null),action(0,'recall','Vuelve a la memoria con CALL.',d=>d.memory!=null));
+ lesson('Loop automático',onL,loopOn,loopOff);
+ lesson('Loop manual',onL,action(0,'loopIn','Fuera de cualquier bucle, pulsa IN en el uno.',d=>d.inPoint!=null&&!d.loop),action(0,'loopOut','Cuenta cuatro pulsos y marca OUT.',d=>!!d.loop),loopOff,hear('¿El bucle repetía cuatro pulsos completos?'));
+ lesson('Beat Jump',modePad(0,2),padStep(0,2,'Avanza 16 pulsos con el último pad.',7),padStep(0,2,'Vuelve 16 pulsos con el primero.',0));
+ lesson('Slip y retorno',action(0,'slip','Activa SLIP a la izquierda.',d=>d.slip),onL,loopOn,loopOff,hear('¿La canción siguió avanzando durante el bucle?'));
+ lesson('Master Tempo',action(1,'mt','Activa MT a la derecha.',d=>d.mt),pitch,resetPitch);
+ lesson('Armonía y Camelot',openTool('.left .tempo button','Consulta la tonalidad izquierda pulsando BPM.'),openTool('.right .tempo button','Consulta la tonalidad derecha pulsando BPM.'),hear('Escucha ambas melodías. ¿Encajan sus acordes?'));
+ lesson('Intercambio de graves',...swap,hear('¿Quedó un solo bajo dominante?'));
+ lesson('Salida con filtro',...colorSteps('Filter'));
+ lesson('Salida con eco',fxSelect('Echo'),assignFX,choice('#division',.5,'Elige Beat 1/2.'),depth,fxOn,fxOff);
+ lesson('Double drop',waveR,setCue(1),cut(1),onL,onR,middle,hear('¿Llegaron juntos los dos drops?'));
+ lesson('Triple drop y capas',choose(2,'Selecciona el deck 3.'),vol(0,false),cut(0),onL,vol(0,true),hear('¿Distingues una sola caja clara?'));
+ lesson('Cuatro decks',choose(2,'Selecciona 3.'),choose(3,'Selecciona 4.'),choose(0,'Regresa a 1.'),choose(1,'Regresa a 2.'),hear('¿Puedes nombrar la función de cada canal?'));
+ lesson('Drop swap y amago',waveR,setCue(1),left,onR,right,hear('¿Entró B en el uno tras el silencio?'));
+ lesson('Voz sobre instrumental',onL,onR,cut(1,'MID'),center(1,'MID'),hear('¿Se entiende cada palabra de la voz?'));
+ lesson('Pads y sampler',modePad(0,4),padStep(0,4,'Toca un pad con muestra. Uno vacío captura audio del deck.'),hear('¿El acento cae en el primer golpe?'));
+ lesson('Teclado de pads',bankHot,padStep(0,0,'Selecciona A–H con el botón de página y pulsa el primer Hot Cue.',0,d=>d.hot[0]!=null),modePad(0,5),padStep(0,5,'Toca el cuarto pad.',3),padStep(0,5,'Prueba el sexto pad.',5));
+ lesson('Scratch de entrada',action(0,'vinyl','Activa VINYL a la izquierda.',d=>d.vinyl),jog(0),hear('¿Soltaste el sonido en el uno?'));
+ lesson('Cambio 87 ↔ 174',onL,timing,onR,hear('¿Coinciden dos pulsos rápidos con uno lento?'));
+ lesson('Margen y fase',onL,onR,middle,cut(1),hear('¿Se define mejor el grave al quitar el segundo bajo?'));
+ lesson('Energía del set',libraryStep,hear('Ordena cinco temas con introducción, subida, descanso, pico y cierre. ¿Identificas la función de cada uno?'));
+ lesson('Recupera la mezcla',left,waitR,waveR,setCue(1),onR,middle,hear('¿Pudiste recuperar el ritmo sin detener A?'));
+ lesson('MIDI y rekordbox',openTool('#midi','Abre la configuración MIDI. No envíes notas hasta verificar el puerto.'),hear('Comprueba el destino y canal en rekordbox. ¿Corresponden a tu mapeo?'));
+ lesson('Ensayo guiado con MCP',openTool('#aiDJ','Abre Agent Studio y localiza los permisos de lectura.'),hear('Revisa el plan sin ejecutarlo. ¿Puedes identificar origen y destino?'));
+
+ const jumpBank=modePad(1,2);
+ const genreRuns={
+  DnB:[waveR,setCue(1),onL,onR,...swap],
+  Neurofunk:[cut(1),onL,onR,vol(1,false),vol(1,true)],
+  Dancefloor:[waveR,setCue(1),left,onR,right],
+  'Liquid DnB':[left,onL,onR,middle,right],
+  Halftime:[onL,timing,onR,middle],
+  Dubstep:[waveR,setCue(1),left,onR,right],
+  Riddim:[left,onL,onR,right,left,right],
+  'Colour Bass':[onL,onR,middle,cut(1,'MID'),center(1,'MID')],
+  House:[cut(1),onL,onR,middle,cut(0),center(1)],
+  Techno:[choose(2,'Pasa al deck 3 y carga un break si está vacío.'),onL,loopOn,loopOff],
+  Reguetón:[fxSelect('Echo'),assignFX,depth,fxOn,onR,fxOff],
+  Cumbia:[onL,onR,jog(1),middle],
+  'Open format':[fxSelect('Echo'),assignFX,depth,fxOn,waitL,onR,fxOff]
+ };
+ const bassRuns={
+  'Localiza el uno':[waveL,setCue(0),onL,timing],
+  'Prepara el doble':[task(waveR.selector,'En pausa, toca el drop derecho con al menos 64 pulsos antes de él. Usa una pista larga.',e=>waveR.accept(e)&&position(R())>=64*60/R().bpm-.001),jumpBank,jumpR,jumpR,jumpR,jumpR,setCue(1)],
+  'Double drop a 174':[cut(1),onL,onR,middle,cut(0),center(1)],
+  'Corrige una entrada tardía':[vol(1,false),onR,jog(1),vol(1,true)],
+  'Lee el pulso a 140 o 70':[pitch,resetPitch,onR],
+  'Corte al primer impacto':[waveR,setCue(1),left,onR,right],
+  'Amago de un pulso':[middle,vol(1,false),onL,vol(0,false),onR,vol(1,true)],
+  'Rescate con eco corto':[fxSelect('Echo'),assignFX,choice('#division',.5,'Ajusta Beat a 1/2.'),depth,fxOn,waitL,fxOff],
+  'Separa sub y textura':[cut(1),cut(1,'MID'),vol(1,true)],
+  'Pregunta y respuesta':[vol(1,false),vol(0,false),vol(1,true),vol(1,false),vol(0,true)],
+  'Break de tercer deck':[choose(2,'Selecciona 3 y carga un break si hace falta.'),vol(0,false),cut(0),onL,loopOn,vol(0,true)],
+  'Recupera definición':[onL,onR,cut(1),center(1,'MID'),vol(1,false)],
+  'Encuentra el pulso lento':[waveL,onL,timing],
+  'Puente de ocho compases':[resetPitch,waveR,setCue(1),onL,onR,middle,right],
+  'Loop de enlace':[onL,modePad(0,1),padStep(0,1,'Pulsa el sexto pad para crear un loop de ocho pulsos.',5,d=>!!d.loop),onR,loopOff],
+  'Regreso a velocidad DnB':[cut(1),onL,onR,cut(0),center(1)]
+ };
+ for(const r of rows){
+  if(r.level===4)lesson(r.title,...genreRuns[r.title],hear(r.tip+' ¿Te salió a tiempo?'));
+  if(r.level===5){
+   const pattern=fxNames.includes(r.title)?fxSteps(r.title):r.title==='Pad FX'?[modePad(0,3),padStep(0,3,'Activa el primer pad de efecto.',0),padStep(0,3,'Pulsa el último pad para retirarlo.',7)]:colorSteps(r.title.split(' · ')[0]);
+   lesson(r.title,...pattern,hear(r.listen+' ¿Reconoces la diferencia?'))
+  }
+  if(r.level>=6)lesson(r.title,...bassRuns[r.title],hear(coaching.get(r.title)[2]+' ¿Lo conseguiste?'))
+ }
+ mode.selectedIndex=1;
+ let step=0,run=[],complete=false,feedback='';
+ const practicing=()=>mode.selectedIndex===1;
+ const selector=()=>practicing()&&!complete?run[step].selector:rows[idx].target;
+ function canConfirm(){
+  if(!practicing()||complete)return false;
+  const move=run[step];
+  if(!move.accept)return true;
+  if(['#target','#effect','#division','#depth'].includes(move.selector))
+   return move.accept({key:'field',el:$(move.selector)});
+  return false
+ }
+ function showStep(){
+  const r=rows[idx],walk=practicing(),move=run[step];
+  ui('Walk').hidden=!walk;
+  ui('Trail').hidden=!walk;
+  ui('Done').disabled=walk&&!complete;
+  ui('Done').textContent=walk?(complete?'↻ Practicar otra vez':'En práctica'):done.has(r.title)?'↻ Repetir':'✓ Marcar lista';
+  ui('Step').textContent=walk?(complete?'¡Clase superada! '+run.length+' pasos completados.':move.text):r.tip;
+  ui('Part').textContent=complete?'✓ '+run.length+'/'+run.length:'Paso '+(step+1)+' de '+run.length;
+  ui('Back').disabled=!step&&!complete;
+  ui('Forward').hidden=!complete&&!canConfirm();
+  ui('Forward').textContent=complete?(idx===rows.length-1?'Inicio':'Siguiente ›'):move.accept?'Confirmar valor':'Lo comprobé ✓';
+  ui('Trail').replaceChildren(...run.map((m,i)=>{
+   const span=document.createElement('span');
+   span.textContent=complete||i<step?'✓':String(i+1);
+   span.className=complete||i<step?'passed':i===step?'now':'';
+   span.title=m.text;return span
+  }));
+  ui('Find').hidden=walk&&(complete||!move.selector);
+
+  if(walk)highlight=!complete&&!!move.selector;
+ }
+ function advance(){
+  const previous=step+1;
+  if(previous===run.length){
+   complete=true;done.add(rows[idx].title);prefs.done=[...done];save();progressCount()
+  }else step++;
+  feedback='✓ Paso '+previous+' completado';showStep();tick();
+  if(!complete&&!ui('Pin').checked&&innerWidth>2*box.offsetWidth+50&&!box.classList.contains('mini')){
+   const rect=target()?.getBoundingClientRect(),p=box.getBoundingClientRect();
+   if(rect?.width&&rect.left<p.right&&rect.right>p.left&&rect.top<p.bottom&&rect.bottom>p.top){
+    box.style.left=(rect.left+rect.width/2>innerWidth/2?6:innerWidth-box.offsetWidth-6)+'px';point(target())
+   }
+  }
+ }
+ function progressCount(){
+  const group=rows.filter(r=>r.level===rows[idx].level);
+  const n=group.filter(r=>done.has(r.title)).length;
+  ui('Progress').max=group.length;ui('Progress').value=n;ui('Count').textContent=n+' / '+group.length+' listas'
+ }
+ function listen(e){
+  if(box.hidden||!practicing()||complete||agentLocal||agentPaint)return;
+  const move=run[step];
+  if(!move.accept||external&&move.selector!=='#midi')return;
+  if(move.accept(e)){
+   advance()
+  }
+ }
+ function watch(){
+  practiceEvent=practicing()&&!box.hidden?listen:null
+ }
+ for(const name of ['click','change','input'])document.addEventListener(name,e=>{
+  if(!practiceEvent||!e.target.closest||e.target.closest('#academy'))return;
+  const el=e.target.closest('button,select,input');
+  if(!el)return;
+  if(name==='click'&&el.tagName==='BUTTON')listen({key:'button',el});
+  if(name!=='click'||el.dataset.color)listen({key:'field',el})
+ });
+ ui('Forward').onclick=()=>{
+  if(complete){idx=(idx+1)%rows.length;draw()}
+  else if(canConfirm())advance()
+ };
+ ui('Back').onclick=()=>{
+  if(!complete&&step)step--;
+  complete=false;feedback='';showStep();tick()
+ };
  function target(){
-  const s=selector();
+  const s=selector();if(!s)return null;
   if(s==='#color'&&!$('#color').getClientRects().length)return $('.colorKeys [data-color="Filter"]');
   if(/^[LR]\./.test(s)){
    const d=s[0]==='L'?L():R(),k=s.slice(2);
@@ -4279,7 +4456,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  const places={
   '#audio':'Barra superior · Audio (F6)', '#color':'Mixer · izquierda · Sound Color FX',
   '#division':'Mixer · derecha · Beat', '#depth':'Mixer · derecha · Depth', '#target':'Mixer · derecha · Assign', '#fxOn':'Mixer · derecha · botón circular FX',
-  '.pads':'ocho pads bajo el jog', loopOut:'OUT, después de IN', HI:'HI',
+  '.pads':'ocho pads bajo el jog', loopOut:'OUT, después de IN', HI:'HI',play:'Play bajo CUE',cue:'CUE sobre Play',memory:'MEM junto al jog',recall:'CALL bajo MEM',reset:'0 % junto al tempo',vinyl:'VINYL junto al jog',
   '#library':'Barra superior · Biblioteca (F9)', '#record':'Barra superior · REC (F4)',
   '#midi':'Barra superior · MIDI (F7)', '#aiDJ':'Barra superior · robot de Agent Studio (F10)',
   '#master':'Mixer central · Master, arriba', '#cross':'Mixer central · Crossfader A/B, abajo',
@@ -4292,7 +4469,9 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   loop:'4 ↻, junto a OUT',loopIn:'IN, antes de OUT',slip:'SLIP, junto a QNT',mt:'MT, junto al tempo'
  };
  function locationText(){
-  const s=selector();
+  const s=selector();if(!s)return 'Comprobación de oído · tú decides';
+  if(s.startsWith('[data-color'))return places['#color'];
+  if(s.includes('.number:'))return 'Selector de deck junto al jog · '+target()?.textContent;
   if(places[s])return places[s];
   if(/^[LR]\./.test(s)){
    const d=s[0]==='L'?L():R(),k=s.slice(2);
@@ -4396,31 +4575,33 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   if(box.hidden)return;
   if(mode.selectedIndex===3){mark(null);inspect();return}
   const r=rows[idx],el=target(),ok=!external&&r.test&&!!r.test();
-  const where=(el?.closest('header')&&!el.getClientRects().length?'Abre ☰ · ':'')+locationText();
+  const where=complete?'Puedes repetir o seguir con otra clase':(el?.closest('header')&&!el.getClientRects().length?'Abre ☰ · ':'')+locationText();
   if(ui('Where').textContent!==where)ui('Where').textContent=where;
   mark(highlight?(el?.getClientRects().length?el:el?.closest('header')?$('#showTools'):null):null);
-  const note=external?'Solo MIDI · verifica el resultado en rekordbox':ok?'✓ El control ya está en posición':r.test?'Pendiente · comprueba la mesa':'Valora el resultado de oído';
+  if(practicing()){
+   ui('Forward').hidden=!complete&&!canConfirm();
+  }
+  const note=practicing()&&complete?'✓ Clase completada':practicing()&&!run[step].accept?'Escucha y confirma cuando lo logres':practicing()&&!external?feedback||'Sigue la flecha · avance automático':external?'Solo MIDI · verifica el resultado en rekordbox':ok?'✓ El control ya está en posición':r.test?'Pendiente · comprueba la mesa':'Valora el resultado de oído';
   const status=ui('Check');
   if(status.textContent!==note)status.textContent=note;
-  status.classList.toggle('met',!!ok);
+  status.classList.toggle('met',practicing()?note.startsWith('✓'):!!ok);
   const demo=ui('Demo'),active=!$('#aiCancel').hidden;
   demo.hidden=!(active||r.level<6&&['bass','mix','color','double'].includes(r.video));
   demo.disabled=external&&!active;
+  ui('Find').parentElement.hidden=ui('Find').hidden&&demo.hidden;
   const label=active?'Cancelar plan':'Preparar demo';
   if(demo.textContent!==label)demo.textContent=label
  }
  const time=s=>s.split(':').reduce((a,b)=>a*60+Number(b),0);
  function draw(){
-  const r=rows[idx],group=rows.filter(x=>x.level===r.level),num=group.indexOf(r)+1;
+  const r=rows[idx],group=rows.filter(x=>x.level===r.level);
   const explore=mode.selectedIndex===3,challenge=mode.selectedIndex===2;
   ui('Explore').hidden=!explore;ui('Course').hidden=explore;level.disabled=explore;
   level.value=r.level;topic.replaceChildren();
   group.forEach((x,i)=>topic.add(new Option((i+1)+' · '+x.title,rows.indexOf(x))));
   topic.value=idx;
-  const n=group.filter(x=>done.has(x.title)).length;
-  ui('Progress').max=group.length;ui('Progress').value=n;
-  ui('Count').textContent=n+' / '+group.length+' listas';
-  step=0;showStep();
+  progressCount();
+  run=missions.get(r.title);step=0;complete=false;feedback='';watch();showStep();
   foldAll();box.scrollTop=0;
   const [good,bad,drill]=coaching.get(r.title);
   ui('Good').textContent='✓ '+good;ui('Bad').textContent='Evita · '+bad;
@@ -4429,7 +4610,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   if(challenge)ui('Step').textContent=drill;
   ui('Find').textContent=challenge?'Ver pasos':'◎ Mostrar dónde';
   ui('Prev').disabled=!idx;ui('Next').disabled=idx===rows.length-1;
-  ui('Done').textContent=done.has(r.title)?'↻ Repetir':'✓ Marcar lista';
+
   const media=ui('Media'),v=embedded(r);media.replaceChildren();
   ui('Video').hidden=!v;
   if(v){
@@ -4451,7 +4632,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   const caption=box.classList.contains('mini')?'⠿ '+(mode.selectedIndex===3?'Explorar':rows[idx].title):'⠿ DJ Academy';if(head.textContent!==caption)head.textContent=caption
  }
  function toggle(){
-  clearInterval(timer);foldAll();mark(null);box.hidden=!box.hidden;launch.setAttribute('aria-expanded',!box.hidden);
+  clearInterval(timer);practiceEvent=null;foldAll();mark(null);box.hidden=!box.hidden;launch.setAttribute('aria-expanded',!box.hidden);
   if(!box.hidden){if(rows[idx].level>=6&&mode.selectedIndex===0)mode.selectedIndex=1;draw();timer=setInterval(tick,240)}
  }
  launch.onclick=toggle;ui('Close').onclick=toggle;
@@ -4465,7 +4646,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  ui('Explore').firstElementChild.textContent='Pasa el cursor, enfoca o toca un control de la mesa. Al tocar también lo accionas.';
  ui('Prev').onclick=()=>{if(idx>0){idx--;draw()}};
  ui('Next').onclick=()=>{if(idx<rows.length-1){idx++;draw()}};
- ui('Done').onclick=()=>{const name=rows[idx].title;if(done.has(name))done.delete(name);else done.add(name);prefs.done=[...done];draw()};
+ ui('Done').onclick=()=>{if(practicing()){if(complete)draw();return}const name=rows[idx].title;if(done.has(name))done.delete(name);else done.add(name);prefs.done=[...done];draw()};
  ui('Find').onclick=()=>{
   highlight=true;showStep();tick();
   const el=target();if(!el)return;
