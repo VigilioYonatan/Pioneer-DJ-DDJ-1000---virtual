@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-2">
+<meta name="vigilio-dj-release" content="dj-3">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -525,16 +525,156 @@ body:not(.remote) .desk .rail #color,.remote .rail .colorKeys{display:none}
  .desk .deck button.number{height:26px;width:26px}
  .desk .deck .deckbar button:is([data-action=loopIn],[data-action=loopOut]){width:28px}
 }
+
+/* La barra de navegación queda fuera de la superficie ampliable. */
+#deskPort,#deskStage,.deskJump .sectionKeys{display:contents}
+body:not(.fit) .deskJump :is(#showTools,#fitDesk,.magnify,#panDesk){display:none}
+.deskJump button[data-section=left]{color:#ffbd6a}
+.deskJump button[data-section=right]{color:#79dfff}
+.deskJump #quickAid{flex:none;padding-inline:9px;color:#b8c7cd}
+.deskJump #quickAid[aria-expanded=true]{color:#a9f5ce;border-color:#427b60;background:#10251e}
+#quickAid span{display:none}
+#closeAid{align-self:flex-start;width:30px;height:30px;padding:0;display:grid;place-items:center;background:transparent;border:1px solid transparent;color:#a9bec9}
+#closeAid:is(:hover,:focus-visible){color:white;background:#303940}
+#aid:has(#closeAid){padding-right:5px}
+@media(max-width:960px){
+ footer #foldAid{display:none}
+ .deskJump button{padding-inline:4px;white-space:nowrap}
+}
+body.fit{
+ height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+.fit header{flex:none;gap:6px;padding:6px 9px}
+.fit header .group{gap:5px}
+.fit header button{padding:8px}
+.fit main{display:flex;flex:1;flex-direction:column;margin:0;max-width:none;padding:0 6px;min-height:0}
+.fit main>:is(footer,nav,aside){flex:none}
+.fit .deskJump{display:flex;position:static;align-items:center;justify-content:center;gap:7px;padding:5px 0;background:#090b0e}
+.fit .deskJump button{flex:none;display:inline-flex;min-height:36px;font-size:12px;gap:6px;align-items:center;justify-content:center;padding:0 12px;border:1px solid #343b45;border-radius:6px;color:#e9f1f5;background:#181c22;touch-action:manipulation}
+.fit .deskJump #showTools{display:none}
+.fit .deskJump :is(.sectionKeys,.magnify){display:flex;align-items:center;border-radius:6px;background:#171c22}
+.fit .deskJump :is(.sectionKeys,.magnify) button{border-radius:0}
+.fit .deskJump :is(.sectionKeys,.magnify) button:first-child{border-radius:6px 0 0 6px}
+.fit .deskJump :is(.sectionKeys,.magnify) button:last-child{border-radius:0 6px 6px 0}
+.fit .deskJump :is(.sectionKeys,.magnify) button+button{margin-left:-1px}
+.fit .deskJump button[data-section=left]{color:#ffbd6a}
+.fit .deskJump button[data-section=right]{color:#79dfff}
+.fit .deskJump svg,#closeAid svg{width:18px;height:18px;stroke-linecap:round;stroke-linejoin:round}
+.fit #zoomValue{width:56px;font:600 13px ui-monospace,monospace;color:#d3deea;padding:0;background:#0d1116}
+.fit :is(#zoomIn,#zoomOut){font:500 22px/1 Arial;width:40px;padding:0}
+.fit .deskJump button:disabled{opacity:.44;cursor:default}
+.fit .deskJump button:is(:active,:focus-visible):enabled{border-color:#9bc8df;z-index:1}
+.fit .deskJump :is(#fitDesk,#panDesk)[aria-pressed=true],.fit #quickAid[aria-expanded=true]{color:#affbd5;border-color:#437962;background:#122a21}
+.fit #quickAid span{display:inline}
+.fit footer{min-height:20px;font-size:11px;padding:3px 5px;line-height:14px;letter-spacing:0}
+.fit footer :is(#foldAid,span:last-child){display:none}
+.fit #status{min-width:0;flex:1}
+.fit #aid{position:static;min-height:0;height:84px;gap:6px;padding:6px 4px 6px 10px;margin:0 0 4px;font-size:12px}
+.fit #aid>div:first-child{max-height:100%;overflow:auto}
+.fit #aid .aidButtons button{min-height:30px}
+.fit #deskPort{flex:1 1 0;position:relative;display:block;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#516677 #101318}
+.fit #deskStage{display:block;position:relative;overflow:hidden;overflow:clip;margin-inline:auto}
+.fit .desk{position:absolute;left:0;top:0;display:grid;transform-origin:0 0;gap:3px;padding:4px;grid-template-columns:minmax(0,1fr) 31.5% minmax(0,1fr)}
+.fit .desk .mixer{order:0;grid-column:auto;max-width:none;width:auto;margin:0;min-height:0;gap:5px}
+.fit .desk .deck{gap:6px}
+.fit .desk .wheelbox{padding:0;gap:0;grid-template-columns:12% 1fr 12%}
+.fit .desk .center small{display:block}
+.fit .desk section{padding:7px}
+.fit .desk .deck .platter{width:75%;max-width:none;margin:5px auto}
+.fit .desk .deck .deckbar{gap:4px}
+.fit .desk .deck button:not(.tempo button){font-size:clamp(9px,2.45cqw,12px);padding-block:5px}
+.fit .desk .deck :is(.padTabs,.pitchpanel) button:not(.tempo button){font-size:clamp(8px,2.18cqw,11px);min-height:24px;padding-block:3px}
+.fit .desk .deck .transport button:not(.tempo button){font-size:12px;padding:0}
+.fit .desk .deck .pads button{min-height:39px}
+.fit .desk .deck .leftRail button,.fit .desk .deck .rightRail button{min-height:24px}
+.fit .desk .rail,.fit .desk .strip{gap:4px}
+.fit .desk .rail label{margin-block:0}
+.fit .desk .rail .railDial{width:29px}
+.fit .desk .rail .colorKeys{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
+.fit .desk .rail button,.fit .desk .strip>button,.fit .desk .strip select{min-height:23px}
+.fit .desk .rail .colorKeys button{font-size:clamp(7px,2cqw,10px);letter-spacing:-.25px}
+.fit .desk .strip .knob{--dial:min(8.5cqw,38px);width:var(--dial)}
+.fit .desk .strip .meter,.fit .desk .strip .faders input{height:102px}
+.fit .desk .rail .peaks output:before{height:65px}
+.fit .desk .deck .screen>canvas{height:42px}
+.fit .desk .deck input.vertical{height:93%}
+.fit.stacked .desk{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:5px}
+.fit.stacked .desk .mixer{order:3;grid-column:1/-1;width:100%;max-width:960px;justify-self:center;min-height:550px}
+.fit.stacked .desk .strip .knob{--dial:42px}
+.fit #deskPort.panning{cursor:grab;user-select:none;outline:1px solid #80d9b9;outline-offset:-1px}
+.fit .panning .desk{pointer-events:none}
+.fit .panning:active{cursor:grabbing}
+.fit.short header{display:none}
+.fit.short.menuOpen header{display:flex;justify-content:center;flex-wrap:wrap}
+.fit.short header .group:first-child{display:none}
+.fit.short .deskJump #showTools{display:inline-flex}
+.fit.short .deskJump{padding:3px 0;gap:5px}
+.fit.short .deskJump button{min-height:34px;padding-inline:9px}
+.fit.short #aid{height:68px}
+.fit.short #aid .aidButtons button{min-height:26px}
+.fit.short footer{min-height:16px;padding-block:1px}
+.fit.short .desk .deck .platter{width:68%;max-width:295px}
+.fit.short .desk .deck .screen>canvas{height:32px}
+.fit.short .desk .deck{gap:4px}
+.fit.short .desk .deck .padTabs button:not(.tempo button),.fit.short .desk .deck .pitchpanel button:not(.tempo button){min-height:21px}
+.fit.short .desk .deck .pads button{min-height:36px}
+.fit.short .desk .strip .meter,.fit.short .desk .strip .faders input{height:88px}
+.fit.short .desk .rail .peaks output:before{height:43px}
+@media(max-width:790px){
+ .fit #quickAid span,.fit #fitDesk span{display:none}
+ .fit .deskJump{gap:5px}
+ .fit .deskJump button{padding-inline:9px}
+ .fit header .group:first-child{width:auto}
+ .fit header .group:first-child strong{display:none}
+ .fit header .group button span{display:none}
+}
+@media(max-width:570px){
+ .fit .deskJump{gap:3px}
+ .fit .deskJump button{font-size:10px;padding-inline:6px}
+ .fit :is(#zoomIn,#zoomOut){width:32px}
+ .fit #zoomValue{font-size:11px;width:40px}
+}
+@media(max-width:525px){
+ .fit.short .deskJump{gap:3px}
+ .fit.short .deskJump button{padding-inline:5px}
+ .fit .deskJump .sectionKeys button{font-size:0;gap:0;padding-inline:5px}
+ .fit .deskJump .sectionKeys button:after{content:attr(data-short);font-size:10px}
+ .fit.short .deskJump .magnify button{padding:0}
+ .fit.short header .group{gap:3px}
+ .fit .deskJump svg{width:15px}
+}
 </style>
-<header><div class="group"><img src="data:image/png;base64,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" alt=""><strong>Vigilio <em>DJ</em></strong></div>
+<header id="topTools"><div class="group"><img src="data:image/png;base64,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" alt=""><strong>Vigilio <em>DJ</em></strong></div>
 <div class="group"><button id="library" aria-label="Biblioteca">♬ <span>Biblioteca</span></button><button id="keys" aria-label="Teclado">⌨ <span>Teclado</span></button><button id="manual">? Manual</button><button id="midi">MIDI</button></div>
 <div class="group"><button id="install" hidden aria-label="Instalar Vigilio DJ" title="Instalación y acceso sin conexión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v6h16v-6M12 2v13m-5-5 5 5 5-5"/></svg></button><button id="lights" title="Iluminación y pads" aria-label="Iluminación y pads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button id="record">REC</button><button id="audio">Audio</button><button id="full" title="Pantalla completa">⛶</button></div></header>
-<main><nav class="deskJump" aria-label="Ir a la sección"><button data-help="jump" data-section="left">Deck 1 / 3</button><button data-help="jump" data-section="mixer">Mixer</button><button data-help="jump" data-section="right">Deck 2 / 4</button></nav><div class="desk"><section class="deck left"></section>
+<main>
+<nav class="deskJump" aria-label="Vista de la mesa">
+  <button id="showTools" aria-expanded="false" aria-controls="topTools" title="Herramientas" aria-label="Mostrar herramientas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+  <button id="fitDesk" data-help="zoomFit" title="Ver toda la mesa" aria-label="Ver toda la mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/><path d="M7 9h10v6H7z"/></svg><span>Mesa</span></button>
+  <div class="sectionKeys">
+    <button data-help="jump" data-section="left" data-short="1/3">Deck 1 / 3</button>
+    <button data-help="jump" data-section="mixer" data-short="Mix">Mixer</button>
+    <button data-help="jump" data-section="right" data-short="2/4">Deck 2 / 4</button>
+  </div>
+  <div class="magnify" role="group" aria-label="Zoom de la mesa">
+    <button id="zoomOut" data-help="zoomDesk" title="Alejar" aria-label="Alejar">−</button>
+    <button id="zoomValue" data-help="zoomFit" title="Restablecer zoom" aria-label="Restablecer zoom">100%</button>
+    <button id="zoomIn" data-help="zoomDesk" title="Acercar" aria-label="Acercar">+</button>
+  </div>
+  <button id="panDesk" aria-label="Mover la vista" aria-pressed="false" title="Mover la vista sin tocar los controles">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-12 5l-5-7a1.6 1.6 0 0 1 2.4-2L7 14z"/></svg>
+  </button>
+  <button id="quickAid" data-help="foldAid" aria-controls="aid" aria-label="Ocultar ayuda" title="Ocultar ayuda">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v2"/></svg><span>Ayuda</span>
+  </button>
+</nav>
+<div id="deskPort"><div id="deskStage"><div class="desk"><section class="deck left"></section>
 <section class="mixer"><div class="row"><small>Mixer</small><button type="button" id="mixReset" aria-keyshortcuts="Enter Home" title="Restaurar el control seleccionado · Enter o Inicio"></button><output id="level">MASTER</output></div>
 <div class="row"><small>Master</small><input id="master" aria-label="Master" type="range" min="0" max="100" value="75" style="width:52%"><output id="volume">75%</output></div>
 <div class="channels"></div><div class="cross"><div class="row"><b>A</b><input id="cross" aria-label="Crossfader" type="range" min="-100" max="100" value="0"><b>B</b></div><div class="row"><small>Crossfader</small><button type="button" id="crossSpeed" aria-keyshortcuts="PageUp PageDown" title="Tiempo de A a B · Re Pág acelera, Av Pág frena"></button><output id="balance">Centro</output></div></div></section>
-<section class="deck right"></section></div>
-<footer><button id="foldAid" title="Mostrar u ocultar las instrucciones de la mesa" aria-controls="aid"></button><span id="status" role="status">Listo · Abre Teclado para ver los controles</span><span><kbd>F9</kbd> Biblioteca　 <kbd>F2</kbd> Atajos　 <kbd>Espacio</kbd> Centrar</span></footer><aside id="aid" aria-label="Info View"><div><strong id="aidTitle"></strong><kbd id="aidKey"></kbd><p id="aidText"></p><span id="aidReset"></span></div><div class="aidButtons"><button hidden type="button" id="aidRestore"></button><button id="detail" title="Alternar explicación básica y avanzada"></button></div></aside></main>
+<section class="deck right"></section></div></div></div>
+<footer><button id="foldAid" title="Mostrar u ocultar las instrucciones de la mesa" aria-controls="aid"></button><span id="status" role="status">Listo · Abre Teclado para ver los controles</span><span><kbd>F9</kbd> Biblioteca　 <kbd>F2</kbd> Atajos　 <kbd>Espacio</kbd> Centrar</span></footer><aside id="aid" aria-label="Info View"><div><strong id="aidTitle"></strong><kbd id="aidKey"></kbd><p id="aidText"></p><span id="aidReset"></span></div><div class="aidButtons"><button hidden type="button" id="aidRestore"></button><button id="detail" title="Alternar explicación básica y avanzada"></button></div><button id="closeAid" aria-label="Ocultar ayuda" title="Ocultar ayuda · Mayús + F1" aria-controls="aid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></aside></main>
 <dialog id="panel"><div class="row"><h2></h2><button id="close" aria-label="Cerrar">✕</button></div><div id="body"></div></dialog>
 <input type="file" hidden multiple id="files" accept="audio/*"><input type="file" hidden webkitdirectory multiple id="folder">
 <script>
@@ -1579,7 +1719,16 @@ function build(side){
   const canvas=el.querySelector('canvas'),wheel=el.querySelector('.platter');
   const disc=wheel.querySelector('.disc');
   disc.style.setProperty('--hand',(d.hand||0)+'deg');
-  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);canvas.onpointermove=m=>seek(d,clamp((m.clientX-canvas.getBoundingClientRect().left)/canvas.clientWidth,0,.99999)*d.duration);canvas.onpointermove(e)};
+  canvas.onpointerdown=e=>{
+    if(e.button!==0||canvas.onpointermove)return;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.onpointermove=m=>{
+      if(m.pointerId!==e.pointerId)return;
+      const r=canvas.getBoundingClientRect();
+      if(r.width)seek(d,clamp((m.clientX-r.left)/r.width,0,.99999)*d.duration)
+    };
+    canvas.onpointermove(e)
+  };
   canvas.onlostpointercapture=()=>canvas.onpointermove=null;
   wheel.onpointerdown=e=>{
     if(e.button!==0||wheel.onpointermove)return;
@@ -2335,7 +2484,12 @@ $('#record').onclick=()=>{
     limit=setTimeout(()=>{if(r.state==='recording')r.stop()},3600000)
   }catch(e){msg(e.message)}
 };
-$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>msg('Pantalla completa no disponible'));
+$('#full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen()
+  }catch{msg('Pantalla completa no disponible en este navegador')}
+};
 
 const pairs=[
  ['KeyQ','KeyP','play','Reproducir / pausa'],['KeyA','Semicolon','cue','Volver a CUE'],['KeyW','KeyO','sync','Sincronizar'],
@@ -2483,7 +2637,11 @@ window.addEventListener('keydown',e=>{
   if(!e.altKey&&e.target instanceof Element&&(e.code==='Home'||e.code==='Enter'&&e.target.matches('input[type=range]:not(.strip input)'))&&restoreInfo(e.target)){
     e.preventDefault();if(!e.repeat)restoreControl(e.target);return
   }
-  if(controlCode(e)==='F1'){e.preventDefault();if(!panel.open)manual();return}
+  if(controlCode(e)==='F1'){
+    e.preventDefault();
+    if(!panel.open&&!e.repeat){if(e.shiftKey)toggleAid();else manual()}
+    return
+  }
   if(panel.open){libraryKey?.(e);return}
   if(e.key==='Shift'&&!e.repeat)document.body.classList.add('shift');
   if(controlCode(e)==='Tab')return;
@@ -2642,9 +2800,13 @@ function demo(d){
 }
 
 const lessons={
+  zoomDesk:['Zoom de la mesa','Usa + y − para ampliar o reducir. Toca el porcentaje para volver a ver la mesa completa.','El aumento se aplica a la consola. Los dedos pueden seguir ajustando las perillas y los platos.'],
+  zoomFit:['Mesa completa','Toca Mesa o el porcentaje para ver los dos platos y el mixer a la vez.','El 100 % se ajusta al espacio disponible, también al girar el dispositivo.'],
+  panDesk:['Mover la vista','Activa la mano y desliza para moverte por la mesa ampliada. Toca la mano otra vez para mezclar.','Con la mano activa puedes deslizar sobre los controles sin modificar la mezcla. Mesa restablece la vista.'],
+  showTools:['Herramientas','Muestra u oculta los controles de la barra superior.','Desde aquí accedes a biblioteca, teclado, manual, MIDI, iluminación, grabación, audio y pantalla completa.'],
   install:['Instalar Vigilio DJ','Abre la instalación o consulta cómo añadir la mesa al inicio.','Una vez lista, la caché permite abrir la consola y las demos sin red. Las canciones propias se abren desde tu dispositivo.'],
-  foldAid:['Ayuda en vivo','Muestra u oculta la información del control.','El modo avanzado incluye detalles técnicos. F1 abre la búsqueda.'],
-  jump:['Navegación rápida','Ve al deck izquierdo, al mezclador o al deck derecho.','Solo cambia la vista. Los decks mantienen la reproducción.'],
+  foldAid:['Ayuda en vivo','Pulsa la i o Mayús + F1 para alternar la ayuda. La × también cierra el panel.','El navegador recuerda tu preferencia. F1 abre el manual.','Mayús + F1'],
+  jump:['Navegación rápida','Toca un deck o el mixer para verlo de cerca. Mesa vuelve a la vista completa.','En teléfono vertical se desplaza a la sección. Los decks mantienen la reproducción.'],
   jogAdjust:['Jog Adjust','Pulsa para alternar entre preciso, normal y rápido. Cambia la sensibilidad al girar el plato.','El ajuste pertenece a este deck. No modifica el BPM base ni la resistencia física.'],
   fxTime:['Tiempo de Beat FX','Muestra el intervalo del efecto en uso. OFF indica que está apagado.','Cambia el pulso con Beat. Los efectos temporales siguen al canal de referencia.'],
   remoteLocked:['Control de rekordbox','Este ajuste se realiza en el programa conectado.','Vuelve al audio local para ajustar este control en la mesa.'],
@@ -2825,11 +2987,120 @@ document.addEventListener('dblclick',e=>{
   const el=e.target.closest('input[type=range]');
   if(el&&!el.ondblclick)restoreControl(el)
 });
-for(const b of all('.deskJump button'))b.onclick=()=>{
-  const section=$('.desk .'+b.dataset.section);
-  section.scrollIntoView({block:'start'});
-  if(b.matches(':focus-visible'))section.querySelector('button')?.focus({preventScroll:true})
-};
+// The audio graph and deck elements stay mounted while only the viewport changes.
+function setupDeskView(){
+ const port=$('#deskPort'),stage=$('#deskStage'),desk=$('.desk');
+ const minus=$('#zoomOut'),plus=$('#zoomIn'),readout=$('#zoomValue'),fit=$('#fitDesk');
+ const pan=$('#panDesk'),menu=$('#showTools'),root=document.body;
+ const tablet=matchMedia('(min-width:600px) and (max-width:1200px), (min-width:600px) and (any-pointer:coarse), (orientation:landscape) and (max-height:680px)');
+ const sizes=[1,1.25,1.5,1.75,2,2.5,3,3.5,4,5];
+ let active=false,layout='',index=0,frameId=0;
+ function moveMode(on){
+   port.classList.toggle('panning',on);
+   pan.setAttribute('aria-pressed',String(on));
+   pan.title=on?'Volver a tocar los controles':'Mover la vista sin tocar los controles';
+   pan.setAttribute('aria-label',pan.title)
+ }
+ function openMenu(on){
+   root.classList.toggle('menuOpen',on);
+   menu.setAttribute('aria-expanded',String(on));
+   menu.setAttribute('aria-label',on?'Ocultar herramientas':'Mostrar herramientas')
+ }
+ function center(){
+   const r=port.getBoundingClientRect(),s=stage.getBoundingClientRect();
+   if(!s.width||!s.height)return null;
+   return [(r.left+port.clientWidth/2-s.left)/s.width,(r.top+port.clientHeight/2-s.top)/s.height]
+ }
+ function drawView(point){
+   if(!active)return;
+   const w=port.clientWidth,h=port.clientHeight,width=desk.offsetWidth,height=desk.offsetHeight;
+   if(w<3||h<3||!width||!height)return;
+   // A tiny inset prevents rounding at fractional device pixel ratios from creating scrollbars.
+   const scale=Math.min((w-2)/width,(h-2)/height)*sizes[index];
+   const sw=Math.ceil(width*scale),sh=Math.ceil(height*scale);
+   stage.style.width=sw+'px';stage.style.height=sh+'px';
+   stage.style.marginTop=Math.max(0,Math.floor((h-sh)/2))+'px';
+   desk.style.transform='scale('+scale+')';
+   const [x,y]=point||[.5,.5];
+   port.scrollLeft=x*sw-w/2;port.scrollTop=y*sh-h/2;
+   readout.textContent=Math.round(100*sizes[index])+'%';
+   readout.setAttribute('aria-label','Zoom '+readout.textContent+' · restablecer');
+   fit.setAttribute('aria-pressed',String(!index));
+   minus.disabled=pan.disabled=index===0;plus.disabled=index===sizes.length-1;
+   if(!index)moveMode(false)
+ }
+ function resize(){
+   frameId=0;
+   const compact=innerHeight<=540||innerHeight<=620&&innerWidth>innerHeight*1.75;
+   const next=tablet.matches?(innerHeight>innerWidth*1.12?'stacked':compact?'short':'wide'):'normal';
+   const changed=layout!==next;
+   const point=!changed&&active&&index?center():null;
+   active=next!=='normal';
+   if(changed){
+     layout=next;index=0;moveMode(false);openMenu(false);
+     root.classList.toggle('fit',active);
+     root.classList.toggle('short',next==='short');
+     root.classList.toggle('stacked',next==='stacked');
+     if(!foldChosen)aid.hidden=next==='short';
+     refreshAid();
+     if(!active){
+       for(const prop of ['width','height','margin-top'])stage.style.removeProperty(prop);
+       desk.style.removeProperty('width');desk.style.removeProperty('transform');
+       return
+     }
+   }
+   if(!active)return;
+   const width=next==='stacked'?clamp(Math.round(1380*innerWidth/innerHeight),800,1190):next==='short'?1380:Math.max(1140,Math.min(port.clientWidth,1500));
+   desk.style.width=width+'px';
+   drawView(point)
+ }
+ function schedule(){
+   if(!frameId)frameId=requestAnimationFrame(resize)
+ }
+ function step(n){
+   const point=center();index=clamp(index+n,0,sizes.length-1);drawView(point)
+ }
+ function reset(){index=0;drawView()}
+ fit.onclick=readout.onclick=reset;
+ minus.onclick=()=>step(-1);plus.onclick=()=>step(1);
+ pan.onclick=()=>moveMode(!port.classList.contains('panning'));
+ menu.onclick=()=>openMenu(!root.classList.contains('menuOpen'));
+ $('#topTools').addEventListener('click',e=>{
+   if(root.classList.contains('short')&&e.target.closest('button'))openMenu(false)
+ });
+ for(const b of all('.deskJump [data-section]')){
+   const section=desk.querySelector('.'+b.dataset.section);
+   b.onclick=()=>{
+     if(!active){
+       section.scrollIntoView({block:'start'});
+       if(b.matches(':focus-visible'))section.querySelector('button')?.focus({preventScroll:true});
+       return
+     }
+     // Give the selected module room for finger control. Keep a larger user zoom.
+     moveMode(false);
+     const r=section.getBoundingClientRect(),s=desk.getBoundingClientRect();
+     const x=(r.left-s.left+r.width/2)/s.width;
+     const y=(r.top-s.top+r.height/2)/s.height;
+     const desired=layout==='stacked'?1.5:2;
+     index=Math.max(index,sizes.indexOf(desired));
+     drawView([x,y]);
+     if(layout==='short'&&index===sizes.indexOf(desired))port.scrollTop=port.scrollHeight;
+   }
+ }
+ // Touch panning uses native scrolling, including over the platters in hand mode.
+ port.addEventListener('pointerdown',e=>{
+   if(!port.classList.contains('panning')||e.pointerType==='touch'||e.button!==0)return;
+   const x=e.clientX+port.scrollLeft,y=e.clientY+port.scrollTop;
+   port.setPointerCapture(e.pointerId);
+   port.onpointermove=m=>{port.scrollLeft=x-m.clientX;port.scrollTop=y-m.clientY};
+   port.onlostpointercapture=()=>{port.onpointermove=port.onlostpointercapture=null}
+ });
+ window.addEventListener('resize',schedule);
+ tablet.addEventListener?.('change',schedule);
+ const watcher=new ResizeObserver(schedule);
+ watcher.observe(port);watcher.observe(desk);
+ resize()
+}
 const returnTips={
   play:'Pulsa de nuevo para pausar.',cue:'Suelta para volver a CUE. Play lo deja sonando.',
   loop:'Pulsa el botón de bucle para salir.',loopIn:'Usa OUT para cerrar y el botón de bucle para salir.',
@@ -2849,7 +3120,7 @@ const returnTips={
   color:'Selecciona FILTER para volver al filtro. El cambio centra las cuatro perillas.',
   fxTime:'Apaga FX para detener el efecto.',bpm:'Corrige los BPM y confirma. Esc cancela la edición.',
   lights:'Usa los valores iniciales del panel de iluminación.',record:'Vuelve a pulsar REC para finalizar la toma.',
-  load:'Carga otra pista para sustituir la actual.',foldAid:'Pulsa Mostrar ayuda para recuperar el panel.',
+  load:'Carga otra pista para sustituir la actual.',foldAid:'Puedes volver a abrir la ayuda en cualquier momento.',
   remotejog:'Suelta el plato para finalizar el gesto.',remotetempo:'0 % envía el reinicio de tempo al programa.'
 };
 for(const key of ['quant','slip','vinyl','mt','echo','pfl','sampleCue','masterCue','fxOn'])returnTips[key]='Pulsa de nuevo para alternar el estado.';
@@ -2859,14 +3130,14 @@ function showRestore(){
   b.hidden=!r;
   b.textContent=r?'↺ '+r[0]:'';
   b.title=r?'Restaurar '+lessons[current][0]+' · '+r[0]:'';
-  const tip=external&&!['jogAdjust','crossSpeed','install','foldAid','jump','lights'].includes(current)
+  const tip=external&&!['jogAdjust','crossSpeed','install','foldAid','jump','lights','zoomDesk','zoomFit','panDesk','showTools'].includes(current)
     ?'MIDI · comprueba el resultado en rekordbox.':returnTips[current];
   $('#aidReset').textContent=(r?(aidControl.matches('.knob,input[type=range]')?(aidControl.closest('.railDial')?'Arrastra ↑ ↓. ':'')+'Doble clic o Inicio. ':'Inicio para restaurar. '):'')+(tip||'')
 }
 $('#aidRestore').onclick=()=>restoreControl(aidControl);
 const aid=$('#aid'),fold=$('#foldAid'),detail=$('#detail');
-let current='start',shortcut='',expert=false;
-try{expert=localStorage.djExpert==='1';aid.hidden=localStorage.djFold==='1'}catch{}
+let current='start',shortcut='',expert=false,foldChosen=false;
+try{expert=localStorage.djExpert==='1';foldChosen=localStorage.getItem('djFold')!=null;aid.hidden=localStorage.djFold==='1'}catch{}
 function refreshAid(){
   showRestore();
   const [name,desc,tip,key]=lessons[current];
@@ -2876,13 +3147,22 @@ function refreshAid(){
   detail.textContent=expert?'Avanzado':'Principiante';
   detail.setAttribute('aria-pressed',expert);
   fold.setAttribute('aria-expanded',!aid.hidden);
+  const quick=$('#quickAid'),nameHelp=aid.hidden?'Mostrar ayuda':'Ocultar ayuda';
+  quick.setAttribute('aria-expanded',String(!aid.hidden));
+  quick.setAttribute('aria-label',nameHelp);
+  quick.title=nameHelp+' · Mayús + F1';
   fold.textContent=aid.hidden?'ⓘ Mostrar ayuda':'ⓘ Ocultar ayuda';
 }
 function pref(){
-  try{localStorage.djExpert=expert?'1':'0';localStorage.djFold=aid.hidden?'1':'0'}catch{}
+  try{localStorage.djExpert=expert?'1':'0';if(foldChosen)localStorage.djFold=aid.hidden?'1':'0'}catch{}
   refreshAid()
 }
-fold.onclick=()=>{aid.hidden=!aid.hidden;pref()};
+function toggleAid(){
+  const inside=aid.contains(document.activeElement);
+  foldChosen=true;aid.hidden=!aid.hidden;pref();
+  if(inside&&aid.hidden)($('#quickAid').getClientRects().length?$('#quickAid'):fold).focus({preventScroll:true})
+}
+fold.onclick=$('#quickAid').onclick=$('#closeAid').onclick=toggleAid;
 detail.onclick=()=>{expert=!expert;pref()};
 refreshAid();
 function binding(action,side){
@@ -2928,7 +3208,8 @@ function manual(){
   let page=0;
   const catalog=[workshops,Object.entries(lessons).map(([k,[name,desc,tech,hot]])=>[name,desc,tech+(returnTips[k]?' '+returnTips[k]:''),hot]),pairs.map((r,i)=>[r[3],'Izquierda · '+label(map[i][0])+'     Derecha · '+label(map[i][1])]).concat([
     ['Restaurar controles','Inicio devuelve al valor inicial el control enfocado. Doble clic en una perilla o deslizador hace lo mismo. En pantalla táctil usa ↺ en la ayuda o junto al nivel de audio.','Los botones de función se desactivan con otra pulsación o al soltar. Las acciones de carga, borrado y grabación no se deshacen con Inicio.'],
-    ['Funciones','F1 manual · F2 etiquetas · F3 reasignar · F4 grabar · F6 audio · F7 MIDI · F8 BPM · F9 biblioteca'],
+    ['Vista táctil','En tablet o en teléfono horizontal, Mesa o el porcentaje recuperan el encuadre. Pulsa + o − para ajustar el zoom. Elige Deck o Mixer para acercarte.','Activa la mano para deslizar sin tocar los controles y desactívala para volver a mezclar. En pantallas bajas el menú ☰ abre las herramientas.'],
+    ['Funciones','F1 manual · Mayús + F1 ayuda en vivo · F2 etiquetas · F3 reasignar · F4 grabar · F6 audio · F7 MIDI · F8 BPM · F9 biblioteca'],
     ['Crossfader','← → toca o mantén · Mayús + ← → corte directo · Espacio centro · Re Pág más rápido · Av Pág más lento'],
     ['Mezclador','T avanza · Mayús + T retrocede · T + 1–6 selecciona TRIM, HI, MID, LOW, FILTER o VOL · ↑ ↓ ajusta · Mayús ×5 · Enter o Inicio restaura · − / + master'],
     ['Pads y navegación','Mayús + pad activa la segunda fila · Retroceso + pad borra · Tab recorre controles · Enter activa · Esc cierra']
@@ -2955,7 +3236,7 @@ $('#manual').onclick=manual;
 const appIcon=document.createElement('link');
 appIcon.rel='icon';appIcon.href=$('header img').src;document.head.append(appIcon);
 rails();mixer();build(0);build(1);focusDeck(decks[0],'VOL',false);showSpeed();
-demo(decks[0]);demo(decks[1]);requestAnimationFrame(frame);
+demo(decks[0]);demo(decks[1]);setupDeskView();requestAnimationFrame(frame);
 if(winKey){
   midiAccess=windowsMidi();
   chooseMidi(midiAccess.outputs.get('winmm'));

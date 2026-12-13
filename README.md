@@ -26,7 +26,18 @@ Open [Vigilio DJ](https://vigilioyonatan.github.io/Pioneer-DJ-DDJ-1000---virtual
 
 Your music files, recordings and MIDI connection stay outside the app cache. Reopen local tracks from your device. The Windows bridge and a direct file launch run separately from the installed app.
 
-On small screens, use the **Deck 1 / 3**, **Mixer** and **Deck 2 / 4** shortcuts to jump between sections. The selected layers keep playing.
+## Mixing on a tablet or phone
+
+Turn your phone sideways to see both decks and the mixer together. On a portrait tablet, the mixer fits below the two decks. A phone in portrait keeps the scrolling layout.
+
+| Full console in landscape | Left deck at 200% |
+|:---:|:---:|
+| [![Both decks and mixer at 100%](media/landscape.png)](media/landscape.png) | [![Enlarged left deck, transport and performance pads](media/zoom.png)](media/zoom.png) |
+
+- Tap **Deck 1 / 3**, **Mixer** or **Deck 2 / 4** to enlarge a section. Use **+** and **−** to adjust the zoom from 100% to 500%.
+- Tap the **hand** and drag anywhere to move around without changing a dial or fader. Tap the hand again to play the controls.
+- Tap **Mesa** or the **percentage** to see the whole console again. The tracks keep playing as you zoom or rotate the screen.
+- Tap **Ayuda** (ⓘ) or press **Shift + F1** to show or hide live help. Close it with **×**. The browser remembers your choice. On short screens, open **☰** for the library, manual and audio settings.
 
 ## First mix
 
@@ -147,8 +158,9 @@ npx playwright-core install chromium
 node test-mixer.cjs
 node test-midi.cjs
 node test-pwa.cjs
+node test-touch.cjs
 ```
 
-The tests exercise keyboard timing, focus loss, reset values, the local audio graph, the CSV mapping, simulated MIDI feedback and responsive layout. The PWA test starts a temporary loopback server, checks the manifest and offline audio, exercises the onboard effects, injects a synthetic microphone tone and checks the control help and resets. The tests use simulated MIDI ports. Check your actual port and rekordbox setup separately.
+The tests exercise keyboard timing, focus loss, reset values, the local audio graph, the CSV mapping, simulated MIDI feedback and responsive layout. The PWA test starts a temporary loopback server, checks the manifest and offline audio, exercises the onboard effects, injects a synthetic microphone tone and checks the control help and resets. The touch test covers 17 screen sizes, waveform seeking at different zoom levels, finger scrolling, rotation, playback continuity and saved help visibility. The tests use simulated MIDI ports. Check your actual port and rekordbox setup separately.
 
 With FFmpeg and FFprobe on your path, run `node tools/record-demos.cjs` to regenerate the screenshots and videos from the included tracks.
