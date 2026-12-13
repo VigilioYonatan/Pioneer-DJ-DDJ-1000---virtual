@@ -3,7 +3,17 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
+<meta name="vigilio-dj-release" content="dj-2">
+<meta name="apple-mobile-web-app-title" content="Vigilio DJ">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
+<script>
+if(location.protocol!=='file:'&&!document.querySelector('meta[name="win-midi"]')){
+  for(const [rel,href] of [['manifest','./manifest.webmanifest'],['apple-touch-icon','./assets/brand/icon-any-192.png']]){
+    const link=document.createElement('link');link.rel=rel;link.href=href;document.head.append(link)
+  }
+}
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090b0e;color:#ebedf2;font:13px Arial,sans-serif;color-scheme:dark;--line:#30343b;--accent:#a9f5ce}button,input,select{font:inherit;color:inherit;accent-color:var(--accent)}
 button,select,input:not([type=range]){border:1px solid #383c44;background:#1c1f25;border-radius:6px;padding:9px 12px}button{cursor:pointer;font-weight:600;white-space:nowrap;box-shadow:0 2px 3px #0004}button:hover,button:focus-visible{border-color:var(--accent);color:white}button:active,.lit,button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,#121417);color:var(--accent);border-color:var(--accent)}button:disabled{opacity:.42;cursor:default}
@@ -338,16 +348,193 @@ header #lights{display:grid;place-items:center;padding:8px}
 .sweepOptions button{padding:7px 2px;white-space:nowrap}
 .sweepOptions button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#19352e}
 @media(max-width:480px){.sweepOptions{grid-template-columns:repeat(3,1fr)}}
+/* Club surface. All scale marks and labels leave their controls hit-testable. */
+[hidden]{display:none!important}
+:root{background:#090a0c}
+body{--accent:#a8ddff;background:#090a0c}
+header{padding-top:max(9px,env(safe-area-inset-top));background:linear-gradient(#191b1e,#0f1012)}
+header button{min-height:34px}
+header .group :is(#install,#lights){display:inline-grid;place-items:center}
+.desk{gap:3px;padding:4px;background:#080808;border:1px solid #3c3c3e;border-radius:8px;box-shadow:0 8px 22px #0008}
+@media(min-width:961px){.desk{grid-template-columns:minmax(0,1fr) minmax(328px,31.2%) minmax(0,1fr)}}
+.desk section{--grain:repeating-linear-gradient(0deg,#ffffff04 0px,#ffffff04 1px,#0001 1px,#ffffff01 3px);border:1px solid #38393b;border-radius:4px;background:var(--grain),linear-gradient(138deg,#393a3b,#141416 34%,#09090b 68%,#19191b)}
+.desk section.right{background:var(--grain),linear-gradient(120deg,#0b0b0d,#232325 39%,#09090b 74%,#121214)}
+.desk section.mixer{--accent:#ffaf30;background:var(--grain),linear-gradient(143deg,#4e4e50,#262629 20%,#0a0a0b 45%,#101012 80%,#080808)}
+.desk .rail{background:#0505074d;border-radius:2px}
+.desk .strip{border-right:1px solid #8989894f;border-radius:0;background:transparent}
+.desk .strip .chan{color:white;font-weight:700;font-size:clamp(12px,3.6cqw,17px)}
+.desk .strip.focus .chan{box-shadow:inset 0 -2px var(--accent);background:linear-gradient(0deg,color-mix(in srgb,var(--accent) 18%,transparent),transparent);color:var(--accent)}
+.desk .screen{border-color:#444549;background:linear-gradient(110deg,#08090b,#101114 55%,#050608);box-shadow:inset 0 1px 6px #000}
+.desk .deck .platter{isolation:isolate;background:radial-gradient(closest-side,#060607 83%,#151517 84%,#353538 94%,#1b1b1e 97%,#111 98%,#353638 99%,#111 100%);box-shadow:0 0 0 3px #09090a,0 0 0 4px #646466,0 9px 15px #000c}
+.platter .rim{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.platter .rim i{position:absolute;width:6.8%;aspect-ratio:1.16;left:46.6%;top:1.35%;border-radius:50%;background:linear-gradient(145deg,#0b0b0d,#1a1a1d 52%,#353537);box-shadow:inset 0 2px 3px #050507ad,0 1px 1px #ffffff24;transform-origin:50% 829.91%}
+.platter .rim i:after{content:"";position:absolute;right:-14%;width:9%;aspect-ratio:1;top:43%;border-radius:50%;background:#111;box-shadow:0 1px 1px #ffffff4f}
+.desk .deck .platter:before{inset:9.2%;background:radial-gradient(closest-side,#070708 31%,#0707095c 65%,#1111 94%,#02020499),conic-gradient(from -43deg,#545457,#17171a 11%,#080809 28%,#1c1c1e 45%,#3a3a3e 51%,#141416 64%,#08080a 78%,#353539 93%,#545457);box-shadow:0 0 0 2px #101012,0 0 0 3px #575759,inset 0 1px 8px #0009;border:1px solid #adadb0}
+.desk .platter .disc{inset:10%;background:transparent}
+.desk .disc::before{opacity:.38;mask:radial-gradient(closest-side,transparent 96%,#000 96.5%)}
+.desk .disc::after{width:1%;left:49.5%;height:24%;background:linear-gradient(#fff 0 17%,var(--accent) 19%,transparent 94%);box-shadow:none}
+.desk .platter .center{inset:31.5%;color:#f6f6f8;background:radial-gradient(closest-side,#151519 30%,#070709 79%,#1b1b20 80%,#050506 83%);border:0;box-shadow:0 0 0 2px #060607,0 0 0 3px #444448}
+.desk .platter .center small:first-child{font-size:7.5cqw;color:var(--accent)}
+.desk .deck.right .center b{color:#45c9ff}
+.desk .platter .center .clock{font-size:11cqw;color:white;letter-spacing:0}
+.desk .platter .center b{font-size:18cqw;color:white}
+.desk .platter .center .mini{width:82%;height:18%}
+.desk .platter:is(.spinning,.touched) .center{box-shadow:0 0 0 3px #020204,0 0 0 4px var(--accent),0 0 var(--halo) var(--accent)}
+.desk .deck .transport button{background:radial-gradient(closest-side,#070707 18%,transparent 64%,#0009 98%),conic-gradient(from 12deg,#09090b,#6c6d70 11%,#161618 18%,#55565a 27%,#050506 36%,#a0a0a4 44%,#151517 54%,#55555a 65%,#080808 82%,#7f8083 89%,#0b0b0b);border-color:var(--lamp);text-shadow:0 1px 3px #000}
+.desk .deck .transport .play.ready{border-color:#56fa70}
+.desk .deck .transport button.lit{box-shadow:0 0 0 2px #050506,0 0 var(--halo) var(--lamp),inset 0 0 13px var(--glow)}
+.desk .deck .deckbar{grid-template-columns:auto auto minmax(0,1.35fr) 1fr 1fr 1.4fr;align-items:center}
+.desk .deck .deckbar button:is([data-action=loopIn],[data-action=loopOut]){
+ border-radius:50%;aspect-ratio:1;min-width:28px;width:clamp(28px,8cqw,40px);height:auto;padding:0;background:radial-gradient(#ffd85d,#ffab00 57%,#b95100 75%,#24140d);
+ border:2px solid #0b0b0b;box-shadow:0 0 0 1px #6e6a61,inset 0 0 4px #482700;color:#271300;font:bold clamp(7px,2.2cqw,10px)/1 Arial;letter-spacing:-.25px}
+.desk .deck .deckbar button:is([data-action=loopIn],[data-action=loopOut]).lit{background:#ffe89b;box-shadow:0 0 var(--halo) #ffb123}
+.desk .deck .deckbar [data-action=loop]{border:2px solid #e68f16;color:#ffb538}
+.desk .deck :is(.deckbar,.leftRail,.pitchpanel) [data-action]:is([data-action=quant],[data-action=slip],[data-action=reverse],[data-action=mt]):not(.lit){box-shadow:inset 0 0 0 1px #9d2627;color:#ff7072}
+.desk .deck .padTabs button[data-mode]{color:#e1cbff;box-shadow:inset 0 0 0 1px #7955a9}
+.desk .deck .padTabs button[aria-pressed=true]{color:white;background:linear-gradient(#6e47aa,#412b67)}
+body:not([data-light=minimal]) .desk .deck .pads button.set:not(:active,.down){
+ background:radial-gradient(ellipse at 48% 50%,color-mix(in srgb,var(--pad) 70%,white),var(--pad) 68%,color-mix(in srgb,var(--pad) 70%,#050509));
+ color:#081326;text-shadow:0 1px 1px #ffffff4d;box-shadow:inset 0 1px 3px #ffffff70,inset 0 -3px 6px #0003,0 0 0 2px #030306,0 0 var(--halo) color-mix(in srgb,var(--pad) 15%,transparent)}
+.desk .strip>button:not(.chan),.desk .rail :is(#sampleCue,#masterCue){box-shadow:inset 0 0 0 1px #c17a1f;color:#ffb645}
+.desk .strip>button:not(.chan)[aria-pressed=true],.desk .rail :is(#sampleCue,#masterCue).lit{color:#231603;background:#ffb027;box-shadow:0 0 var(--halo) #ffad3277}
+.desk .strip .knob{--accent:#e2e2e4}
+.desk .strip .knob.editing,.desk .strip .knob:focus-visible{--accent:#ffba4d}
+.desk .strip .knob:before{background:radial-gradient(closest-side,#3c3c40 40%,#262629 74%,#101012 78%,#060607 91%,#49494a 96%,#070708)}
+.desk .rail #fxOn{color:#d2f5ff;background:radial-gradient(#123b6a,#102341 75%);box-shadow:0 0 0 2px #060607,0 0 0 3px #58585b}
+.desk .rail #fxOn.lit{color:#052031;background:radial-gradient(white,#39dcff 44%,#0c73ff);box-shadow:0 0 var(--halo) #1c9cff}
+.desk .rail .colorKeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;width:100%}
+.desk .rail .colorKeys button{padding:5px 0;width:100%;font-size:clamp(7px,1.85cqw,10px);letter-spacing:-.2px}
+.desk .rail .colorKeys button[aria-pressed=true]{color:#0c0c0d;background:#ededf1;border-color:white}
+body:not(.remote) .desk .rail #color,.remote .rail .colorKeys{display:none}
+.desk .rail .peaks{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
+.desk .peaks output{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:2px 0;font:600 clamp(7px,1.8cqw,10px) monospace;background:transparent;border:0;color:#9bd7ee;white-space:nowrap}
+.desk .peaks output:before{content:"";display:block;width:7px;height:clamp(48px,10vh,155px);background:linear-gradient(to bottom,#27272a 0 var(--covered,100%),transparent var(--covered,100%)),linear-gradient(#f03938 0 12%,#ffb539 12% 42%,#80ed41 42%);mask:repeating-linear-gradient(to top,black 0 4px,transparent 4px 6px)}
+.remote .peaks output:before{display:none}
+.desk .deck .jogAdjust{font-size:clamp(7px,1.8cqw,10px);letter-spacing:0;padding-inline:1px}
+#aid{height:auto;min-height:74px;max-height:none}
+#aid p{line-height:1.34;margin:4px 0 0}
+#aidReset{color:#ffca7c;font-size:11px;display:block;line-height:1.35;margin-top:3px}
+#aidReset:empty{display:none}
+#aid>div{min-width:0;overflow-wrap:anywhere}
+#panel{max-width:calc(100vw - 16px);max-height:92dvh;overscroll-behavior:contain}
+#panel #body input,#panel #body select,#panel #body button{max-width:100%}
+#panel #body :is(p,.group,.row,label){min-width:0;overflow-wrap:anywhere}
+#panel #body .group{flex-wrap:wrap}
+#panel #body .group select{min-width:0}
+#panel .micRow{flex-wrap:wrap}
+#panel .micEq{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+#panel .micEq label{flex:1;min-width:120px;font-size:12px}
+#panel .micEq input{width:100%}
+#panel .resetTip{font-size:12px;color:#ffca7c}
+@media(min-width:961px) and (min-height:885px){.desk .deck .pads button{min-height:clamp(40px,5.5vh,66px)}}
+@media(min-width:961px) and (max-height:830px){.desk .deck .deckbar button:is([data-action=loopIn],[data-action=loopOut]){width:28px}.desk .rail .peaks output:before{height:42px}.desk .mixer{gap:4px}.desk .rail{gap:4px}.desk .deck{gap:5px}}
+@media(max-width:960px){
+ .desk .mixer{width:100%;max-width:650px;margin:auto}
+ .desk .deck .pads button{min-height:44px}
+ .desk .deck .pitchpanel button,.desk .deck .padTabs button{min-height:29px}
+ .desk .strip>button,.desk .strip select,.desk .rail button{min-height:30px}
+ .desk .rail{gap:8px}
+ #aid{position:sticky;bottom:0;z-index:4;background:#111317f7;padding-bottom:max(9px,env(safe-area-inset-bottom))}
+ #aid p{font-size:11.5px}
+ main{padding-inline:6px}
+ header{gap:6px;justify-content:space-between;flex-wrap:wrap}
+}
+@media(max-width:690px){
+ .desk{padding:0;gap:9px}
+ header{justify-content:center;padding:8px 5px}
+ header .group{gap:5px}
+ header .group:first-child{width:100%;justify-content:center}
+ header button{padding:6px}
+ .desk .deck .padTabs button:not(.tempo button){font-size:9px}
+ .desk .deck .leftRail button,.desk .deck .rightRail button{min-height:28px;padding-inline:0}
+ #aid{gap:6px}#aid kbd{white-space:normal;overflow-wrap:anywhere}
+ .desk .rail .colorKeys{grid-template-columns:1fr}
+ .desk .rail .colorKeys button{min-height:25px;font-size:9px}
+ .desk .rail select{font-size:10px}
+ #panel{padding:12px}
+}
+@media(max-width:370px){.desk .deck .padTabs button:not(.tempo button){font-size:7.5px}.desk section{padding:6px}.desk .rail select{font-size:8px}}
+@media(max-height:530px){#aid{position:static}header{position:static}}
+
+
+/* El rail agrupa los cuatro ajustes superiores y reserva el hueco central. */
+.desk .rightRail{grid-template-rows:auto auto auto auto 1fr auto auto auto}
+.desk button:not(.pads button,.transport button,.chan,#fxOn,[data-action=loopIn],[data-action=loopOut],[data-action=loop]):not(.lit,[aria-pressed=true]){background:linear-gradient(#242426,#0b0b0c);border-color:#4c4c50}
+.desk .deck .deckbar [data-action=loop]{background:#191007;color:#ffb538}
+.desk .deck .deckbar [data-action=loop].lit{background:#ffad1e;color:#281b07}
+.desk .deck .deckbar :is([data-action=loopIn],[data-action=loopOut]){white-space:normal;line-height:1;word-spacing:30px}
+.desk .deck .deckbar [data-action=loopOut]{line-height:1.08}
+.desk .deck .jogAdjust{height:fit-content;min-height:24px}
+.desk .deck .platter{width:min(76%,max(205px,calc(100dvh - 512px)))}
+.desk .platter .center b,.desk .platter .center .clock{line-height:1.05}
+#aid>div{max-height:none}
+#aid .aidButtons{flex:0 0 auto;display:grid;gap:4px}
+#aidRestore:not([hidden]),.resetLevel{font-size:11px;color:#ffce83;border-color:#604823}
+#aid .aidButtons button{min-height:26px;padding:4px 9px}
+#panel .resetLevel {margin-inline-start:8px;padding:4px 7px}
+#panel .micEq label{padding:8px;background:#12151a;border-radius:6px}
+#panel .micEq input{display:block;margin:9px 0 0}
+.deskJump{display:none}
+@media(min-width:961px) and (max-height:810px){.desk .deck .platter{width:min(76%,max(200px,calc(100dvh - 497px)))}}
+@media(max-width:960px){
+ .desk .deck .platter{width:75%}
+ .deskJump{display:flex;position:sticky;top:0;z-index:5;gap:4px;background:#08090b;padding:4px 0 6px}
+ .deskJump button{flex:1;min-height:34px;font-size:11px;border-color:#35383e}
+ .deskJump button:first-child{color:#ffbd6a}.deskJump button:last-child{color:#79dfff}
+ .desk section{scroll-margin-block-start:48px}
+ #aid .aidButtons button{min-height:32px}
+ .desk .deck .deckbar button:is([data-action=loopIn],[data-action=loopOut]){min-width:32px}
+}
+@media(max-width:390px){#aid{font-size:11px}#aid .aidButtons button{font-size:10px;padding:4px 5px}#aidKey{display:inline-block;margin:3px 0 0 3px}}
+@media(max-width:960px) and (max-height:480px){.deskJump{position:static}}
+
+/* Controles laterales. La zona táctil cubre la perilla completa. */
+.desk .railDial{
+ display:block;position:relative;width:clamp(25px,8cqw,38px);aspect-ratio:1;margin:4px auto 0;
+ border-radius:50%;box-shadow:0 1px 3px #000,0 0 0 1px #050505;
+ background:radial-gradient(closest-side,#313134,#26262b 68%,#181819 73%,#060607 89%,#44444a 96%,#101010)
+}
+.railDial:before,.railDial:after{content:"";position:absolute;pointer-events:none}
+.railDial:before{inset:-3px;background:repeating-conic-gradient(from -1deg,#aaa 0 2deg,transparent 2deg 22.5deg);border-radius:50%;mask:radial-gradient(transparent 61%,black 63% 69%,transparent 71%)}
+.railDial:after{left:calc(50% - 1px);width:2px;height:40%;top:6%;background:#fff;transform-origin:center 110%;transform:rotate(var(--position))}
+.desk .rail .railDial input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:none;cursor:ns-resize}
+.desk .railDial:focus-within{outline:1px solid var(--accent);outline-offset:2px}
+.railDial:is(:hover,:focus-within):before{content:attr(data-read);inset:50% auto auto 50%;transform:translate(-50%,-50%);border-radius:3px;font:700 10px monospace;padding:2px 3px;background:#160e05;color:#ffbc56;mask:none;z-index:1}
+@media(min-width:961px) and (max-height:980px){
+ .desk .deck{gap:5px}
+ .desk .rail{gap:3px}
+ .desk section{padding-block:7px}
+ .desk .rail .railDial{width:clamp(24px,6.5cqw,32px)}
+ .desk .deck .screen{padding-block:5px}
+ .desk .deck .screen>canvas{height:clamp(36px,5.5vh,52px)}
+ .desk .deck .pitchpanel button,.desk .deck .padTabs button{padding-block:4px}
+ #aid{min-height:69px;padding-block:6px}
+}
+@media(min-width:961px) and (max-height:740px){
+ .desk .rail label{font-size:8px}
+ .desk .rail .railDial{width:23px}
+ .desk .rail{padding-block:2px;gap:3px}
+ .desk .strip{gap:4px}
+ .desk .mixer{gap:3px}
+ .desk .rail .peaks output:before{height:36px}
+}
+@media(max-width:960px){.desk .railDial{width:34px}.desk .rail label{margin-block:3px}}
+.desk .deck .platter .center .clock.looping{color:#ffb544}
+@media(min-width:961px) and (max-height:740px){
+ .desk .deck .rightRail,.desk .deck .leftRail{gap:3px}
+ .desk .deck button.number{height:26px;width:26px}
+ .desk .deck .deckbar button:is([data-action=loopIn],[data-action=loopOut]){width:28px}
+}
 </style>
 <header><div class="group"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAG8ElEQVR42u1aa4hVVRRee46jofkqs1FT0iDTFM1KSU17apSpP4psRjIVH1T+CHqJhdmIlSVFZQ8QRRIjDP1RYWEWZoyGpiFlllNoWuYLU6ecx73n68+3Y7Xb+57jeEdHOAsOZ+autddee733ulckgwwyyCCDDDLIIIMM/gcADJ+2ADYDOABgP98HAOwBMJC0lQD+BvAHgCMADvM9lvjoNPaN+B5HHgf57Of/lcRP5D77+ewB8CuAKgDtrPxnqoRIbeaDtdyoG4DfPPgfALQBUJJGGPIqodJ3efgdBtCdB9wdkGnK6So9SagSvtdwgwYAMYAc/3+A+AoH38D/K9MKpBT+QoDXJOIfU3j9/ljLXDQF0DK9ABwHkKdQ9r0PQCfSfkJBcormLwD9k5SgFD0QQK3iYRW9jviL6O6xI0sNgN5FVwAZtuD7cXVA/V5MfD8eWAsGAJ9TiZEvFJTrGwBfeJRYo5T4akCGOUV1/YCALQFs44b6kA0AhpF2XkDAySEBletPCaydR/wQAPUeBe8A0Cptrink6oWeUiriRm7sCrmZCmoL4DulJCvsAQCdrDI9+3YG8LtaY/nuBHAh9//So6A8gJvJqzTpHMXyiLcClppF/Ggnfu37NdcLlPVDPO8gfloAv6Sx5zDOoQbzM9eFoD6vNcZsZ9L7VkS6KhoRkWMico0xZh+Ad0VkoojkRSTiOxaRYcaYLdYaxpgYwA0ispE8IrVmpTGmAkAZ9+us9jIiclBEBhhjDgG4QkRKuYfvDCIiJcaYXSGrzkcyxKq5qQhYZCXx3djA5B1v2Oi4ZQuGj5v4DgHoQV5LA3s9SPxYVQpDcgPA80muvdapv/qxm1YD6EDhPwoIdleC205Xez4coHmI+Nsc5fxbFilDe9UU5T2Ht/TfAChNUkAPAEedDKvBankR6XsDOKkSl13zI7u1FgA2OAkrz46uI4CL2d66Sv6KCa0NMzw8Nf9qyrDQOahr+f+U0TRd2IQEhjkAdQCGkv5JRzl23XziBwE45bHg2wDe8Vi3DsB1XDs34B1P27xF+pxyc5/BZqXqEVTDs8xhoCGvXKoVn62eGD4FYIDT2uacmNR/W9xLXNM30FRtB3ABS+7XBYxlP/tQny1tw9MhZVxZSwxjg5LzdICRilONi9Xh7SF3MzQiAJ86++dokBGO5+UCRrK9Rze390gbCjeRuc+9dGz1I/0rgVCYSvz4BIEBYBxpJwVc/3Xi+wA4oQ7qymZlGN+o9lgpoTKFi61X2bg60AF2Ib9VHn7271WkKWNHGDuJ9Rd6pnEuXSG53mz03UBdXEoBbCqwmdX0TK4bE7DcUuJ7UiGx410HAVxOmiUBHtaaU1N40vdsn8/sbqDc7WTA3ayFjgDoSfoVjoB2nY3d3Z4kuJe44c411/J4j/jubJDyntykq8iQotwMVVWYkcLlVpO2Ky3qunAVgKFq3RoVEjGAEaRxQ+gwgMvI+4MUcjxV7ImQzQerU2w+IXCttfATD3ac2bkrgGOqAvh4TiPP+1Ls/xndPjrjeaBnItSFw8c44H4x8WVOGfPV/rmK/5wCPcE68rqUk6e4QBgeVXmk6BOhSF06Qg2SFXo5aa/y5I56vivU1PkeflbnKbF9Apch377lTTYRcpSwOKAEnbTuJu0TgYw+RfGtCPQPs4m/0+kyfVVoWZMe3ukSWzsTH18HVs3hZSvVrubdayz5lqvDWPxWtrsdySsO7KUvXiVFi/sUXjDYmc35XHKxh7ahgAIsTT0HJALgjYDr6z5ieJNbP6CE2QnCxQBudS5DdQUUUMv3y/z8FoeXz/WfTX3RKXIoRHS59QEl5NVAsx0HpTsV3qeAmO7c3qHPBzxsAzvVqMldv0CX2Ivlp1AoWIverui0Au5X5W00P1tUwLvy7B2ubJKS14hQKE8QNqe+M7CT34mKz712QKLa4VyC6086666f0CovTwiFHawenegxMxSPyQD+5HistRqB5QIeteKsJr3TGKBUJ8TsAnWbm6l4TFUD0AUJivxZXYlLRJrH7whsPhipXD72VIV6ANfbC5NaX0YlDiow37MD1ZHNxvqBUHguwYLbALTUP8BQX2ltSXD9+c3y8J4BSlXCQewXnZFKpM8krNl0zkpeIwcoxz2l0YZCLYBr1bqBztjcrSInAPQ9pyWvEaVxeuDCZC26RdFuDiTPBv0tUrN0/YR88H6CWz8K4JEEmlXn1eGdAcolAPYGrBuzKtR6hhyWdi9/M2CabdynCIVRBe7yoW9x7Rezo8476weUsNAzGvM9mubFZtHqFqk0tlSlMQ1UcU2TlzxzNvIBfwHSX0TWikhr9WsNnzw1IjLGGLMDQGSMyUsGGWSQQQYZZJBBBhlkUGz4B5drxUhRXntxAAAAAElFTkSuQmCC" alt=""><strong>Vigilio <em>DJ</em></strong></div>
 <div class="group"><button id="library" aria-label="Biblioteca">♬ <span>Biblioteca</span></button><button id="keys" aria-label="Teclado">⌨ <span>Teclado</span></button><button id="manual">? Manual</button><button id="midi">MIDI</button></div>
-<div class="group"><button id="lights" title="Iluminación y pads" aria-label="Iluminación y pads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button id="record">REC</button><button id="audio">Audio</button><button id="full" title="Pantalla completa">⛶</button></div></header>
-<main><div class="desk"><section class="deck left"></section>
+<div class="group"><button id="install" hidden aria-label="Instalar Vigilio DJ" title="Instalación y acceso sin conexión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v6h16v-6M12 2v13m-5-5 5 5 5-5"/></svg></button><button id="lights" title="Iluminación y pads" aria-label="Iluminación y pads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button id="record">REC</button><button id="audio">Audio</button><button id="full" title="Pantalla completa">⛶</button></div></header>
+<main><nav class="deskJump" aria-label="Ir a la sección"><button data-help="jump" data-section="left">Deck 1 / 3</button><button data-help="jump" data-section="mixer">Mixer</button><button data-help="jump" data-section="right">Deck 2 / 4</button></nav><div class="desk"><section class="deck left"></section>
 <section class="mixer"><div class="row"><small>Mixer</small><button type="button" id="mixReset" aria-keyshortcuts="Enter Home" title="Restaurar el control seleccionado · Enter o Inicio"></button><output id="level">MASTER</output></div>
 <div class="row"><small>Master</small><input id="master" aria-label="Master" type="range" min="0" max="100" value="75" style="width:52%"><output id="volume">75%</output></div>
 <div class="channels"></div><div class="cross"><div class="row"><b>A</b><input id="cross" aria-label="Crossfader" type="range" min="-100" max="100" value="0"><b>B</b></div><div class="row"><small>Crossfader</small><button type="button" id="crossSpeed" aria-keyshortcuts="PageUp PageDown" title="Tiempo de A a B · Re Pág acelera, Av Pág frena"></button><output id="balance">Centro</output></div></div></section>
 <section class="deck right"></section></div>
-<footer><button id="foldAid" aria-controls="aid"></button><span id="status" role="status">Listo · Abre Teclado para ver los controles</span><span><kbd>F9</kbd> Biblioteca　 <kbd>F2</kbd> Atajos　 <kbd>Espacio</kbd> Centrar</span></footer><aside id="aid" aria-label="Info View"><div><strong id="aidTitle"></strong><kbd id="aidKey"></kbd><p id="aidText"></p></div><button id="detail" title="Alternar explicación básica y avanzada"></button></aside></main>
+<footer><button id="foldAid" title="Mostrar u ocultar las instrucciones de la mesa" aria-controls="aid"></button><span id="status" role="status">Listo · Abre Teclado para ver los controles</span><span><kbd>F9</kbd> Biblioteca　 <kbd>F2</kbd> Atajos　 <kbd>Espacio</kbd> Centrar</span></footer><aside id="aid" aria-label="Info View"><div><strong id="aidTitle"></strong><kbd id="aidKey"></kbd><p id="aidText"></p><span id="aidReset"></span></div><div class="aidButtons"><button hidden type="button" id="aidRestore"></button><button id="detail" title="Alternar explicación básica y avanzada"></button></div></aside></main>
 <dialog id="panel"><div class="row"><h2></h2><button id="close" aria-label="Cerrar">✕</button></div><div id="body"></div></dialog>
 <input type="file" hidden multiple id="files" accept="audio/*"><input type="file" hidden webkitdirectory multiple id="folder">
 <script>
@@ -642,7 +829,7 @@ function controlCode(e){
 document.addEventListener('keyup',e=>midiUp(controlCode(e)));
 for(const type of ['pointerup','pointercancel'])document.addEventListener(type,e=>midiUp(e.pointerId),true);
 const sides=[0,1], decks=[], modes=['Hot Cue','Beat Loop','Beat Jump','Pad FX','Sampler','Keyboard','Pad FX 2','Key Shift'],
- colors=['#ff506c','#ff9140','#ffcf39','#44ed92','#23ddea','#428dff','#ac73ff','#ff63bf'];
+ colors=['#139ffa','#56dc22','#b18af9','#47dff0','#35d6eb','#8359ff','#2bdef5','#0571ff'];
 const padColors=[...colors],lightModes=['studio','club','day','minimal','performance'];
 const palettes=[padColors,['#ffab32'],['#37ccff','#37ccff','#37ccff','#37ccff','#5b94ff','#5b94ff','#5b94ff','#5b94ff'],
   ['#bf7aff','#db83ff','#af81ff','#e58bff','#a986ff','#55d9ff','#55d9ff','#ff698b'],
@@ -881,12 +1068,95 @@ function colorFX(d,v){
   }
   return mode==='Filter'||mode==='Noise'?v:0
 }
+function makeRailDial(input){
+ // Keep the same native range, its value, keyboard behavior and MIDI/DSP handlers.
+ const cap=document.createElement('span');
+ cap.className='railDial';
+ input.before(cap);cap.append(input);
+ const paint=()=>{
+   cap.style.setProperty('--position',(+input.value*2.7-135)+'deg');
+   cap.dataset.read=input.value+'%';
+   input.setAttribute('aria-valuetext',cap.dataset.read)
+ };
+ input.addEventListener('input',paint);paint();
+ let pointer=null,lastY=0,level=0;
+ input.onpointerdown=e=>{
+   if(pointer!=null||e.button!==0)return;
+   e.preventDefault();input.focus({preventScroll:true});
+   pointer=e.pointerId;input.setPointerCapture(pointer);lastY=e.clientY;level=+input.value
+ };
+ input.onpointermove=e=>{
+   if(e.pointerId!==pointer)return;
+   level=clamp(level+(lastY-e.clientY)*(e.shiftKey?.16:.8),0,100);lastY=e.clientY;
+   if(+input.value!==Math.round(level)){
+     input.value=Math.round(level);
+     input.dispatchEvent(new Event('input',{bubbles:true}))
+   }
+ };
+ input.onlostpointercapture=()=>{pointer=null}
+}
+function setupRailControls(){
+ for(const el of all('.rail input[type=range]'))makeRailDial(el);
+ const color=$('#color'),bank=document.createElement('div');
+ bank.className='colorKeys';bank.setAttribute('role','group');bank.setAttribute('aria-label','Sound Color FX');
+ for(const [name,text] of [['Dub Echo','D.ECHO'],['Pitch','PITCH'],['Noise','NOISE'],['Filter','FILTER']]){
+  const b=document.createElement('button');b.textContent=text;b.title=name;b.dataset.color=name;b.dataset.help='color';
+  b.setAttribute('aria-label','Sound Color FX · '+name);
+  b.onclick=()=>{if(!external){color.value=name;color.dispatchEvent(new Event('change',{bubbles:true}))}};
+  bank.append(b)
+ }
+ color.after(bank);paintColors();
+ const screens=document.createElement('div');screens.className='peaks';
+ $('#peakL').before(screens);screens.append($('#peakL'),$('#peakR'));
+}
+function paintColors(){
+ for(const b of all('.colorKeys button'))b.setAttribute('aria-pressed',b.dataset.color===$('#color').value)
+}
+const sensitivity=[.48,1,1.65];
+function setJogFeel(d,i){
+ d.feel=i;
+ const b=view(d)?.querySelector('.jogAdjust');
+ if(!b)return;
+ b.textContent=['JOG −','JOG','JOG +'][i];
+ b.title='JOG ADJUST · '+['Preciso','Normal','Rápido'][i];
+ b.setAttribute('aria-label',b.title)
+}
+function fitPlatter(el,d){
+ const wheel=el.querySelector('.platter'),rim=document.createElement('div');
+ rim.className='rim';rim.setAttribute('aria-hidden','true');
+ for(let n=0;n<34;n++){
+  const pit=document.createElement('i');pit.style.transform='rotate('+n*360/34+'deg)';rim.append(pit)
+ }
+ wheel.prepend(rim);
+ const b=document.createElement('button');b.className='jogAdjust';b.dataset.help='jogAdjust';
+ el.querySelector('.rightRail').children[2].after(b);
+ setJogFeel(d,d.feel??1);
+ b.onclick=()=>setJogFeel(d,(d.feel+1)%3)
+}
+function micChannel(){
+ const bass=ctx.createBiquadFilter(),treble=ctx.createBiquadFilter();
+ bass.type='lowshelf';bass.frequency.value=140;bass.gain.value=0;
+ treble.type='highshelf';treble.frequency.value=4500;treble.gain.value=0;
+ bass.connect(treble);
+ return {gain:ctx.createGain(),stream:null,level:.12,bass,treble}
+}
+function micTone(m,i){
+ const box=document.createElement('div');box.className='micEq';
+ for(const [param,name] of [[m.bass.gain,'LOW'],[m.treble.gain,'HI']]){
+  const label=document.createElement('label'),s=document.createElement('input'),read=document.createElement('output');
+  label.append(name+' ',read,s);s.type='range';s.min=-12;s.max=12;s.step=.5;s.value=String(Math.round(param.value*2)/2);
+  s.setAttribute('aria-label','MIC '+(i+1)+' '+name);
+  const show=()=>{read.value=s.value+' dB';s.setAttribute('aria-valuetext',read.value)};
+  s.oninput=()=>{smooth(param,+s.value);show()};show();box.append(label)
+ }
+ return box
+}
 function rails(){
   const left=document.createElement('aside'),right=document.createElement('aside');
   left.className=right.className='rail';
   left.innerHTML='<button id="io">MIC · I/O</button><small>Sound<br>Color FX</small><select id="color"><option>Filter</option><option>Dub Echo</option><option>Pitch</option><option>Noise</option></select><small>Sampler</small><button id="sampleCue">CUE</button><label>LEVEL<input id="sampleLevel" type="range" value="68"></label><small>Phones</small><button id="masterCue">MST CUE</button><label>CUE / MST<input type="range" value="0" id="mixPhones"></label><label>LEVEL<input type="range" value="50" id="phoneVol"></label><button id="route">OUT</button><small>Curve</small><select id="curve"><option>Club</option><option>Blend</option><option>Cut</option></select>';
   right.innerHTML='<small>Master</small><output id="peakL">L —</output><output id="peakR">R —</output><small>Beat FX</small><select id="effect">'+fxNames.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select><small>Beat</small><select id="division">'+[.125,.25,.5,1,2,4].map((v,i)=>'<option value="'+v+'">'+['1/8','1/4','1/2',1,2,4][i]+'</option>').join('')+'</select><small>Assign</small><select id="target"><option value="-1">MST</option>'+[1,2,3,4].map(n=>'<option value="'+(n-1)+'">CH '+n+'</option>').join('')+'</select><label>DEPTH<input type="range" id="depth" value="40"></label><button id="fxOn">FX</button>';
-  $('.channels').prepend(left);$('.channels').append(right);
+  $('.channels').prepend(left);$('.channels').append(right);setupRailControls();
   $('#effect').insertAdjacentHTML('beforebegin','<output class="fxReadout" id="fxTime" aria-label="Beat FX">OFF</output>');
   $('#division').value='0.5';
   $('#effect').after(midiTools([['‹','Efecto anterior',()=>globalKey(0)],['›','Efecto siguiente',()=>globalKey(1)]]));
@@ -911,11 +1181,11 @@ function rails(){
     const mix=Number($('#mixPhones').value)/100;
     smooth(cueBus.gain,1-mix);smooth(phoneMaster.gain,$('#masterCue').classList.contains('lit')?1:mix)
   };
-  $('#color').onchange=()=>decks.forEach(d=>{
+  $('#color').onchange=()=>{paintColors();decks.forEach(d=>{
     setParam(d,'FILTER',0);
     const knob=d.strip.querySelector('.FILTER');
     knob.firstChild.textContent=$('#color').value==='Filter'?'FILTER':'COLOR'
-  });
+  })};
   $('#curve').onchange=()=>cross(+$('#cross').value);
   $('#fxOn').onclick=()=>fx?stopFX():startFX();
   for(const id of ['target','effect','division'])$('#'+id).onchange=()=>{
@@ -1242,8 +1512,9 @@ function mixer(){
       const key=k.textContent;setParam(d,key,mixDefaults[key]);
       k.onfocus=()=>focusDeck(d,key);
       k.onpointerdown=e=>{
+        if(e.button!==0||k.onpointermove)return;
         channelMove=null;focusDeck(d,key);k.setPointerCapture(e.pointerId);const y=e.clientY,v=d.values[key];
-        k.onpointermove=m=>setParam(d,key,v+(y-m.clientY)*(m.shiftKey?.1:key==='FILTER'?1:.4))
+        k.onpointermove=m=>m.pointerId===e.pointerId&&setParam(d,key,v+(y-m.clientY)*(m.shiftKey?.1:key==='FILTER'?1:.4))
       };
       k.onlostpointercapture=()=>k.onpointermove=null;
       k.ondblclick=()=>{focusDeck(d,key);resetChannel()}
@@ -1263,11 +1534,11 @@ function build(side){
   const button=(a,t)=>'<button data-action="'+a+'">'+t+'</button>';
   el.innerHTML='<div class="screen"><div class="midiDisplay"><strong>DECK 0'+(d.i+1)+' · MIDI OUT</strong><output></output><span>Consulta pista y tiempo en rekordbox</span></div><div class="song row"><strong></strong><time></time></div><canvas width="960" height="144" aria-label="Forma de onda"></canvas>'+
     '<div class="row tempo"><button title="BPM y tono"><strong></strong> BPM</button><span></span><output></output></div></div>'+
-    '<div class="deckbar">'+button('loopIn','IN · ½')+button('loopOut','OUT · 2')+button('loop','4 ↻')+button('quant','QNT')+button('slip','SLIP')+'<button class="load">＋ Cargar</button></div>'+
+    '<div class="deckbar">'+button('loopIn','IN ½×')+button('loopOut','OUT 2×')+button('loop','4 ↻')+button('quant','QNT')+button('slip','SLIP')+'<button class="load">＋ Cargar</button></div>'+
     '<div class="wheelbox"><div class="leftRail">'+button('reverse','S.REV')+
     [side,side+2].map(i=>'<button class="number" aria-pressed="'+(d.i===i)+'">'+(i+1)+'</button>').join('')+
     '<div></div>'+button('mark','SET')+button('memory','MEM')+button('recall','CALL')+'</div>'+
-    '<div class="platter" title="Jog"><div class="disc"></div><div class="center"><small>DECK 0'+(d.i+1)+'</small><b></b><canvas class="mini" width="200" height="36"></canvas><small class="clock"></small></div></div>'+
+    '<div class="platter" title="Jog"><div class="disc"></div><div class="center"><small>DECK 0'+(d.i+1)+'</small><b></b><canvas class="mini" data-help="jog" width="200" height="36"></canvas><small class="clock"></small></div></div>'+
     '<div class="rightRail">'+button('grid','GRID')+button('vinyl','VINYL')+button('reloop','RELOOP')+'<div></div>'+button('back4','−4')+button('next4','+4')+button('sync','SYNC')+'</div></div>'+
     '<div class="lower"><div class="transport"><button class="cue" data-action="cue">CUE</button><button class="play" data-action="play"></button></div>'+
     '<div class="bank"><div class="padTabs">'+[0,3,2,4].map((m,i)=>'<button data-mode="'+m+'">'+['HOT CUE','PAD FX','JUMP','SAMPLE'][i]+'</button>').join('')+button('page','A–H')+'</div>'+
@@ -1275,6 +1546,7 @@ function build(side){
     '<div class="padTabs">'+[5,6,1,7].map((m,i)=>'<button data-mode="'+m+'">'+['KEYS','FX 2','LOOP','KEY ±'][i]+'</button>').join('')+button('echo','ECHO')+'</div></div>'+
     '<div class="pitchpanel"><div>'+button('mt','MT')+button('range','±50')+button('keySync','KEY S')+button('keyReset','K 0')+button('reset','0 %')+'</div>'+
     '<input type="range" class="vertical" min="-50" max="50" step=".01" aria-label="Tempo"></div></div>';
+  fitPlatter(el,d);
   for(const b of el.querySelectorAll('[data-mode]'))b.onclick=()=>{d.mode=+b.dataset.mode;paint(d);explain(b)};
   el.querySelectorAll('.number').forEach(b=>b.onclick=()=>switchDeck(+b.textContent-1));
   el.querySelector('.midiDisplay span').replaceWith(midiTools([
@@ -1310,8 +1582,8 @@ function build(side){
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);canvas.onpointermove=m=>seek(d,clamp((m.clientX-canvas.getBoundingClientRect().left)/canvas.clientWidth,0,.99999)*d.duration);canvas.onpointermove(e)};
   canvas.onlostpointercapture=()=>canvas.onpointermove=null;
   wheel.onpointerdown=e=>{
+    if(e.button!==0||wheel.onpointermove)return;
     if(external){
-      if(e.button!==0||!e.isPrimary)return;
       const r=wheel.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
       const search=e.shiftKey||Math.hypot(e.clientX-x,e.clientY-y)<r.width*.4;
       wheel.classList.add('touched');
@@ -1322,11 +1594,12 @@ function build(side){
       const release=()=>{clearTimeout(timer);midiUp(e.pointerId);dir=0};
       wheel.setPointerCapture(e.pointerId);
       wheel.onpointermove=m=>{
+        if(m.pointerId!==e.pointerId)return;
         const a=angle(m),delta=a-last;last=a;
         const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
         d.hand=((d.hand||0)+turn*180/Math.PI)%360;
         disc.style.setProperty('--hand',d.hand+'deg');
-        arc+=turn;
+        arc+=turn*sensitivity[d.feel];
         if(Math.abs(arc)<.035)return;
         const sign=Math.sign(arc);arc=0;
         if(dir!==sign){
@@ -1347,18 +1620,28 @@ function build(side){
     const r=wheel.getBoundingClientRect(),angle=m=>Math.atan2(m.clientY-r.top-r.height/2,m.clientX-r.left-r.width/2);
     const rim=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>r.width*.425;
     let last=angle(e),resume=!!d.src,grain=0,origin=position(d),clock=ctx.currentTime;
+    const source=d.buffer;
+    const endGesture=finish=>{
+      wheel.cancelJog=wheel.onlostpointercapture=()=>{
+        wheel.onpointermove=wheel.onlostpointercapture=wheel.cancelJog=null;
+        wheel.classList.remove('touched');
+        if(source===d.buffer)finish()
+      }
+    };
+    wheel.classList.add('touched');
     if(resume&&(rim||!d.vinyl)){
-      wheel.onpointermove=m=>{const a=angle(m),v=a-last;last=a;speed(d,d.rate,clamp(Math.sin(v),-.18,.18),false)};
-      wheel.onlostpointercapture=()=>{wheel.onpointermove=null;speed(d,d.rate,0,false)};
+      wheel.onpointermove=m=>{if(m.pointerId!==e.pointerId)return;const a=angle(m),v=a-last;last=a;speed(d,d.rate,clamp(Math.sin(v)*sensitivity[d.feel],-.18,.18),false)};
+      endGesture(()=>speed(d,d.rate,0,false));
       return
     }
     halt(d);
     wheel.onpointermove=m=>{
+      if(m.pointerId!==e.pointerId)return;
       const a=angle(m),delta=a-last;last=a;
-      seek(d,d.pos+Math.atan2(Math.sin(delta),Math.cos(delta))*.2865);
+      seek(d,d.pos+Math.atan2(Math.sin(delta),Math.cos(delta))*.2865*sensitivity[d.feel]);
       if(ctx.currentTime-grain>.035){const rev=Math.sin(delta)<0&&d.pos>.06?reverseSlice(d,d.pos-.06,d.pos):null;if(rev)slice(d,0,.06,1,rev);else slice(d,d.pos,.06);grain=ctx.currentTime}
     };
-    wheel.onlostpointercapture=()=>{wheel.onpointermove=null;if(resume)play(d,d.slip?(origin+(ctx.currentTime-clock)*d.rate)%d.duration:d.pos);paint(d)}
+    endGesture(()=>{if(resume&&!d.src)play(d,d.slip?(origin+(ctx.currentTime-clock)*d.rate)%d.duration:d.pos);paint(d)})
   };
   paint(d);hints()
 }
@@ -1416,7 +1699,7 @@ function paint(d){
   }
   q('.platter').title=external?'Gira el borde para ajustar el ritmo o el centro para buscar · sin scratch':'Jog';
   if(external){
-    q('.center small').classList.remove('master');
+    q('.center small').classList.remove('master');q('.clock').classList.remove('looping');
     q('.center small').textContent='DECK 0'+(d.i+1);
     q('.disc').style.removeProperty('transform');
     Object.assign(q('input'),{min:0,max:127,step:1,value:d.midiTempo});
@@ -1441,7 +1724,9 @@ function draw(d){
   const t=position(d),left=(d.duration-t)/d.rate;
   el.querySelector('time').textContent='−'+Math.floor(left/60)+':'+(Math.floor(left%60*10)/10).toFixed(1).padStart(4,'0');
   el.querySelector('.disc').style.transform='rotate('+t*200+'deg)';
-  el.querySelector('.clock').textContent=el.querySelector('time').textContent;
+  const clock=el.querySelector('.clock');
+  clock.classList.toggle('looping',!!d.loop);
+  clock.textContent=d.loop?'↻ '+d.beats:el.querySelector('time').textContent;
   const c=el.querySelector('canvas').getContext('2d'),w=960;
   c.clearRect(0,0,w,144);
   c.fillStyle='#37414c';c.fillRect(0,72,w,2);if(!d.duration)return;
@@ -1467,7 +1752,9 @@ function draw(d){
   d.hot.forEach((v,k)=>{if(v!=null){c.fillStyle=padColors[k%8];c.fillRect(v*px,0,4,28)}});
   c.fillStyle='#ffd87b';c.fillRect(d.cue*px,122,4,22);
   c.fillStyle='white';c.fillRect(t*px,0,3,144);const mini=el.querySelector('.mini').getContext('2d');
-  mini.clearRect(0,0,200,36);mini.drawImage(c.canvas,0,0,200,36);mini.fillStyle='white';mini.fillRect(t*px*200/960,0,2,36)
+  mini.clearRect(0,0,200,36);mini.drawImage(c.canvas,0,0,200,36);
+  d.hot.forEach((v,k)=>{if(v!=null){mini.fillStyle=padColors[k%8];mini.fillRect(v*200/d.duration,0,4,10)}});
+  mini.fillStyle='white';mini.fillRect(t*200/d.duration,0,2,36)
 }
 function slice(d,t,len,rate=1,buffer=d.buffer,dest=d.input){
   if(external)return;
@@ -1782,16 +2069,16 @@ $('#library').onclick=()=>library();
 
 const booth=new Audio(), boothGain=ctx.createGain(),boothSink=ctx.createMediaStreamDestination();
 meter.connect(boothGain).connect(boothSink);booth.srcObject=boothSink.stream;boothGain.gain.value=.25;
-const mics=[0,1].map(()=>({gain:ctx.createGain(),stream:null,level:.12}));
+const mics=[0,1].map(micChannel);
 let talk=false,duckTimer;
 function stopMic(m){
   if(m.stream)m.stream.getTracks().forEach(t=>t.stop());
-  m.node?.disconnect();m.gain.disconnect();m.meter?.disconnect();m.stream=m.node=m.meter=null;
+  m.node?.disconnect();m.gain.disconnect();m.treble.disconnect();m.meter?.disconnect();m.stream=m.node=m.meter=null;
   if(!mics.some(o=>o.stream)){clearInterval(duckTimer);duckTimer=null;smooth(musicLevel.gain,1)}
   $('#io').classList.toggle('lit',mics.some(o=>o.stream))
 }
 function audioExtras(){
-  body.insertAdjacentHTML('beforeend','<hr><h3>Cabina · Booth</h3><div class="group"><select id="boothDevice" aria-label="Cabina"><option value="">Desconectada</option></select><button id="useBooth">Aplicar</button><label>Nivel <input type="range" value="'+Math.round(boothGain.gain.value*100)+'" id="boothLevel"></label></div><h3>Micrófonos · entrada al master y a la grabación</h3><p>Usa auriculares para evitar realimentación. El micrófono sigue activo al cerrar este panel. Pulsa Apagar para desconectarlo.</p><div id="micRows"></div><button id="duck">Talk Over</button><p id="ioStatus" role="status"></p>');
+  body.insertAdjacentHTML('beforeend','<hr><h3>Cabina · Booth</h3><div class="group"><select id="boothDevice" aria-label="Cabina"><option value="">Desconectada</option></select><button id="useBooth">Aplicar</button><label>Nivel <input type="range" value="'+Math.round(boothGain.gain.value*100)+'" id="boothLevel"></label></div><h3>Micrófonos · entrada al master y a la grabación</h3><p>Usa auriculares para evitar realimentación. El micrófono sigue activo al cerrar este panel. Pulsa Apagar para desconectarlo.</p><p class="resetTip">Ajusta LOW y HI por micrófono. Doble clic, clic derecho o Inicio restaura cada control. Los niveles iniciales son CUE 50 %, cabina 25 %, micros 12 % y EQ 0 dB.</p><div id="micRows"></div><button id="duck">Talk Over</button><p id="ioStatus" role="status"></p>');
   const sel=$('#boothDevice'),status=$('#ioStatus'),rows=$('#micRows'),duck=$('#duck');
   $('#boothLevel').oninput=e=>smooth(boothGain.gain,e.target.value/100);
   $('#useBooth').onclick=async()=>{
@@ -1805,6 +2092,7 @@ function audioExtras(){
     const row=document.createElement('p');row.className='group';rows.append(row);
     row.innerHTML='<b>MIC '+(i+1)+'</b><select aria-label="Micrófono '+(i+1)+'"><option value="">Predeterminado</option></select><input type="range" aria-label="Nivel MIC '+(i+1)+'" value="'+Math.round(m.level*100)+'"><button></button>';
     const pick=row.querySelector('select'),btn=row.querySelector('button');
+    rows.append(micTone(m,i));
     row.querySelector('input').oninput=e=>{m.level=e.target.value/100;smooth(m.gain.gain,m.level)};
     function state(){pick.disabled=!!m.stream;btn.textContent=m.stream?'Apagar':'Activar'}
     state();
@@ -1818,7 +2106,7 @@ function audioExtras(){
         const id=stream.getAudioTracks()[0].getSettings().deviceId;
         if(mics.some(o=>o!==m&&o.stream&&o.id===id))throw Error('Selecciona otro micrófono');
         m.id=id;m.node=ctx.createMediaStreamSource(stream);m.meter=ctx.createAnalyser();m.meter.fftSize=1024;
-        m.gain.gain.value=m.level;m.node.connect(m.meter).connect(m.gain).connect(main);
+        m.gain.gain.value=m.level;m.node.connect(m.meter).connect(m.bass);m.treble.connect(m.gain).connect(main);
         stream.getAudioTracks()[0].onended=()=>{stopMic(m);state()};
         $('#io').classList.add('lit');
         if(!duckTimer)duckTimer=setInterval(()=>{
@@ -1846,9 +2134,10 @@ function audioExtras(){
 }
 
 $('#audio').onclick=async()=>{
-  dialog('Audio y preescucha','<p>Master en la salida predeterminada · '+ctx.sampleRate+' Hz. CUE del mixer usa una segunda salida. Elige unos auriculares distintos al master y comprueba el ruteo antes de mezclar.</p><div class="group"><select aria-label="Auriculares"><option value="">Sin preescucha</option></select><button>Aplicar</button></div><p id="info"></p><label>Nivel CUE <input type="range" value="'+monitor.gain.value*100+'"></label>');
+  dialog('Audio y preescucha','<p>Master en la salida predeterminada · '+ctx.sampleRate+' Hz. CUE del mixer usa una segunda salida. Elige unos auriculares distintos al master y comprueba el ruteo antes de mezclar.</p><div class="group"><select aria-label="Auriculares"><option value="">Sin preescucha</option></select><button>Aplicar</button></div><p id="info"></p><label>Nivel CUE <input type="range" aria-label="Nivel CUE" id="cueOutputLevel" value="'+monitor.gain.value*100+'"></label>');
   const sel=$('#body select'),info=$('#info');audioExtras();
-  $('#body input').oninput=e=>{$('#phoneVol').value=e.target.value;smooth(monitor.gain,e.target.value/100)};
+  $('#cueOutputLevel').oninput=e=>{$('#phoneVol').value=e.target.value;$('#phoneVol').dispatchEvent(new Event('input',{bubbles:true}))};
+  setupAudioResets();
   $('#body button').onclick=async()=>{
     stopPreview();headphones.pause();cueEnabled=false;
     try{if(sel.value){await headphones.setSinkId(sel.value);await headphones.play();cueEnabled=true}info.textContent=cueEnabled?'Salida activa':'Salida desactivada'}
@@ -2075,7 +2364,7 @@ $('#keys').onclick=()=>{
   dialog('Teclado · controles físicos',`
     <section class="mixGuide"><strong>Crossfader · recorrido de A a B</strong>
       <div class="sweepOptions" role="group" aria-label="Tiempo de recorrido"></div>
-      <p>← → desliza · Mayús + flecha corta · Espacio centra · Re Pág acelera · Av Pág frena.</p>
+      <p>← → desliza · Mayús + flecha corta · Espacio centra · Re Pág acelera · Av Pág frena. Inicio restaura la velocidad con el botón A↔B enfocado.</p>
       <p><strong>Mezclador</strong> · T avanza y Mayús + T retrocede. Mantén T y pulsa 1–6 para elegir TRIM, HI, MID, LOW, FILTER o VOL. ↑ ↓ ajustan y Mayús multiplica el paso por cinco. Enter o Inicio restaura.</p>
     </section>
     <div class="group"><button id="hint">Mostrar teclas</button><button id="defaultKeys">Restablecer teclas</button></div>
@@ -2191,12 +2480,15 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{for(const code of held.keys())release(code)});
 window.addEventListener('keydown',e=>{
   if(e.isComposing||e.ctrlKey||e.metaKey)return;
+  if(!e.altKey&&e.target instanceof Element&&(e.code==='Home'||e.code==='Enter'&&e.target.matches('input[type=range]:not(.strip input)'))&&restoreInfo(e.target)){
+    e.preventDefault();if(!e.repeat)restoreControl(e.target);return
+  }
   if(controlCode(e)==='F1'){e.preventDefault();if(!panel.open)manual();return}
   if(panel.open){libraryKey?.(e);return}
   if(e.key==='Shift'&&!e.repeat)document.body.classList.add('shift');
   if(controlCode(e)==='Tab')return;
   if(controlCode(e)==='Escape'&&e.shiftKey){
-    e.preventDefault();releaseAll();stopFX();stopPreview();mics.forEach(stopMic);
+    e.preventDefault();for(const wheel of all('.platter'))wheel.cancelJog?.();releaseAll();stopFX();stopPreview();mics.forEach(stopMic);
     for(const d of decks){
       halt(d);d.echo=false;smooth(d.wet.gain,0);
       stopNoise(d)
@@ -2340,7 +2632,7 @@ function frame(now){
     if(d.src||d.rev)draw(d);
     channelMeter(d,now,elapsed)
   }
-  stereo.forEach((a,i)=>{const v=peak(a),o=$(i?'#peakR':'#peakL');o.textContent=(i?'R ':'L ')+(v<-80?'—':v.toFixed(1));o.style.color=v>=0?'#ff8271':'#7ee1ff'});
+  stereo.forEach((a,i)=>{const v=peak(a),o=$(i?'#peakR':'#peakL');o.textContent=(i?'R ':'L ')+(v<-80?'—':v.toFixed(1));o.style.color=v>=0?'#ff8271':'#7ee1ff';o.style.setProperty('--covered',clamp((-v+3)*100/39,0,100)+'%')});
   const db=peak(meter);$('#level').textContent=db<-80?'−∞ dB':db.toFixed(1)+' dB';
   $('#level').style.color=db>=0?'#ff806d':'#a9f5ce'
 }
@@ -2350,6 +2642,12 @@ function demo(d){
 }
 
 const lessons={
+  install:['Instalar Vigilio DJ','Abre la instalación o consulta cómo añadir la mesa al inicio.','Una vez lista, la caché permite abrir la consola y las demos sin red. Las canciones propias se abren desde tu dispositivo.'],
+  foldAid:['Ayuda en vivo','Muestra u oculta la información del control.','El modo avanzado incluye detalles técnicos. F1 abre la búsqueda.'],
+  jump:['Navegación rápida','Ve al deck izquierdo, al mezclador o al deck derecho.','Solo cambia la vista. Los decks mantienen la reproducción.'],
+  jogAdjust:['Jog Adjust','Pulsa para alternar entre preciso, normal y rápido. Cambia la sensibilidad al girar el plato.','El ajuste pertenece a este deck. No modifica el BPM base ni la resistencia física.'],
+  fxTime:['Tiempo de Beat FX','Muestra el intervalo del efecto en uso. OFF indica que está apagado.','Cambia el pulso con Beat. Los efectos temporales siguen al canal de referencia.'],
+  remoteLocked:['Control de rekordbox','Este ajuste se realiza en el programa conectado.','Vuelve al audio local para ajustar este control en la mesa.'],
  lights:['Iluminación y pads','Ajusta el brillo de los indicadores y los colores Hot Cue.','En MIDI, el destello al pulsar muestra tu gesto. Las luces de estado dependen del retorno de rekordbox.'],
  remoteFX:['Beat FX · unidad 1','‹ › cambia el efecto y − + modifica su división. CH alterna la asignación al canal seleccionado.','Alt + 1/2 cambia efecto, 3/4 cambia pulsos, 5 asigna el canal y 6 el master.'],
  remoteTools:['Control de rekordbox','Usa las flechas para navegar y Cargar para enviar la pista al deck.','Alt + flechas para navegar. F o J selecciona el canal y Alt + Enter carga el tema.'],
@@ -2401,7 +2699,7 @@ const lessons={
  fxOn:['Beat FX · encendido','Activa el efecto seleccionado o vuelve a la señal original.','El procesador se desconecta al apagarlo para liberar recursos.'],
 
  manual:['Manual interactivo','Busca por nombre, técnica o género y consulta las prácticas de mezcla.','Busca MIDI para ver los requisitos de rekordbox y el mapa de controles.','F1'],
- start:['Primeros pasos','Pasa el cursor por un control o usa Tab para descubrir qué hace. F1 abre el manual.','Prueba las dos demos con el master bajo. Los atajos se adaptan a tu configuración.','F1'],
+ start:['Primeros pasos','Pasa el cursor, toca un control o usa Tab. ↺ restaura un ajuste. F1 abre el manual.','Prueba las dos demos con el master bajo. Los atajos se adaptan a tu configuración.','F1'],
  library:['Biblioteca','Busca música local por nombre o carpeta y cárgala en el canal seleccionado.','Usa ↑ ↓ para elegir y Enter desde el buscador para cargar. Para preescuchar, asigna una segunda salida en Audio.','F9'],
  load:['Cargar pista','Abre la biblioteca para este deck o arrastra aquí un archivo de audio.','Al cargar otra pista se sustituyen el audio, el bucle y los puntos guardados del deck.'],
  keys:['Teclado','Consulta y reasigna las teclas de cada lado. F2 muestra etiquetas sobre la mesa.','Al repetir una asignación se intercambian las teclas. Los cambios se guardan en este navegador.','F3'],
@@ -2468,10 +2766,109 @@ for(const el of all('.rail select,.rail input,.rail button')){
   const name=lessons[el.id]?.[0]||el.id;
   el.setAttribute('aria-label',name);el.title=name
 }
+// Un solo procedimiento para Inicio, ratón y pantalla táctil. Cada cambio pasa por el manejador de audio/MIDI original.
+const railDefaults={sampleLevel:68,mixPhones:0,phoneVol:50,depth:40,boothLevel:25,curve:'Club',color:'Filter',effect:0,division:.5,target:-1};
+function restoreInfo(el){
+  if(!el?.isConnected||el.disabled||el.closest('[hidden]')||external&&['effect','target','division'].includes(el.id))return;
+  if(el.dataset.color)return restoreInfo($('#color'));
+  if(el.id==='master')return ['75 %',resetMaster];
+  if(el.id==='cross')return ['Centro',centerCross];
+  if(el.id==='crossSpeed')return ['0,5 s',()=>setSweepTime(500)];
+  const deck=el.closest('.deck');
+  if(deck){
+    const d=decks[sides[deck.classList.contains('right')?1:0]];
+    if(el.matches('.jogAdjust'))return ['Normal',()=>setJogFeel(d,1)];
+    if(el.matches('.pitchpanel input'))return ['0 %',()=>{if(external)act(d,'reset');else speed(d,1,0);paint(d)}]
+  }
+  const strip=el.closest('.strip'),channel=strip&&decks.find(d=>d.strip===strip);
+  if(channel&&el.matches('.knob,.strip input')){
+    const key=el.matches('input')?'VOL':mixKeys.find(k=>el.classList.contains(k));
+    return [mixValue(key,mixDefaults[key]),()=>{focusDeck(channel,key,false);resetChannel()}]
+  }
+  let value=railDefaults[el.id];
+  if(el.matches('#panel input[type=range]')&&value==null){
+    if(el.closest('.micEq'))value=0;
+    else if(el.closest('#micRows'))value=12;
+    else if(el.id==='cueOutputLevel')value=50
+  }
+  if(channel&&el.matches('select'))value=channel.i%2?'B':'A';
+  if(value==null)return;
+  const choice=el.matches('select');
+  const label=choice?Array.from(el.options).find(o=>o.value===String(value))?.textContent:value+(el.closest('.micEq')?' dB':' %');
+  return [label,()=>{
+    if(choice&&el.value===String(value))return;
+    el.value=value;
+    el.dispatchEvent(new Event(choice?'change':'input',{bubbles:true}))
+  }]
+}
+function restoreControl(el){
+  const r=restoreInfo(el);
+  if(!r)return;
+  r[1]();
+  if(!panel.open){explain(el);msg((lessons[current]?.[0]||'Control')+' · '+r[0])}
+}
+function setupAudioResets(){
+  for(const slider of panel.querySelectorAll('input[type=range]')){
+    const info=restoreInfo(slider);if(!info)continue;
+    const b=document.createElement('button');
+    b.className='resetLevel';b.type='button';b.textContent='↺ '+info[0];
+    b.title='Restaurar '+(slider.getAttribute('aria-label')||'nivel')+' · Inicio';
+    b.onclick=e=>{e.preventDefault();restoreControl(slider)};
+    slider.after(b)
+  }
+}
+document.addEventListener('contextmenu',e=>{
+  const el=e.target.closest('.knob,input[type=range],.jogAdjust,#crossSpeed');
+  if(el&&restoreInfo(el)){e.preventDefault();restoreControl(el)}
+});
+document.addEventListener('dblclick',e=>{
+  const el=e.target.closest('input[type=range]');
+  if(el&&!el.ondblclick)restoreControl(el)
+});
+for(const b of all('.deskJump button'))b.onclick=()=>{
+  const section=$('.desk .'+b.dataset.section);
+  section.scrollIntoView({block:'start'});
+  if(b.matches(':focus-visible'))section.querySelector('button')?.focus({preventScroll:true})
+};
+const returnTips={
+  play:'Pulsa de nuevo para pausar.',cue:'Suelta para volver a CUE. Play lo deja sonando.',
+  loop:'Pulsa el botón de bucle para salir.',loopIn:'Usa OUT para cerrar y el botón de bucle para salir.',
+  loopOut:'Pulsa el botón de bucle para salir.',reloop:'El botón de bucle sale del loop.',
+  grid:'Vuelve al inicio y marca GRID para fijar el origen allí.',mark:'Marca SET en otra posición para cambiar el CUE.',
+  memory:'Mayús + clic en MEM elimina la marca.',recall:'Vuelve a buscar en la onda si quieres cambiar de posición.',
+  jog:'Suelta el plato para recuperar el transporte.',wave:'Pulsa el extremo izquierdo para volver al inicio.',
+  back4:'Pulsa +4 para avanzar cuatro pulsos.',next4:'Pulsa −4 para retroceder cuatro pulsos.',
+  reverse:'Suelta para volver al sentido normal.',range:'Pulsa hasta volver a ±50 %. Usa 0 % para centrar.',
+  keySync:'K 0 quita la transposición.',keyReset:'El tono original corresponde a 0 semitonos.',
+  pad0:'Retroceso + pad o clic derecho elimina esa marca.',pad1:'Pulsa el botón de bucle para salir.',
+  pad2:'Elige el mismo salto en dirección contraria.',pad3:'OFF quita el efecto del pad.',
+  pad4:'Retroceso + pad o clic derecho libera ese slot.',pad5:'La nota se detiene al terminar el fragmento.',
+  pad6:'Usa OFF para apagar el efecto.',pad7:'K 0 restaura la tonalidad.',
+  page:'Pulsa de nuevo para volver al primer banco.',layer:'Elige el otro número para regresar al deck anterior.',
+  focus:'Pulsa el número de otro canal para seleccionarlo.',sync:'Pulsa SYNC de nuevo para desvincular y 0 % para recuperar el tempo.',
+  color:'Selecciona FILTER para volver al filtro. El cambio centra las cuatro perillas.',
+  fxTime:'Apaga FX para detener el efecto.',bpm:'Corrige los BPM y confirma. Esc cancela la edición.',
+  lights:'Usa los valores iniciales del panel de iluminación.',record:'Vuelve a pulsar REC para finalizar la toma.',
+  load:'Carga otra pista para sustituir la actual.',foldAid:'Pulsa Mostrar ayuda para recuperar el panel.',
+  remotejog:'Suelta el plato para finalizar el gesto.',remotetempo:'0 % envía el reinicio de tempo al programa.'
+};
+for(const key of ['quant','slip','vinyl','mt','echo','pfl','sampleCue','masterCue','fxOn'])returnTips[key]='Pulsa de nuevo para alternar el estado.';
+let aidControl=null;
+function showRestore(){
+  const b=$('#aidRestore'),r=restoreInfo(aidControl);
+  b.hidden=!r;
+  b.textContent=r?'↺ '+r[0]:'';
+  b.title=r?'Restaurar '+lessons[current][0]+' · '+r[0]:'';
+  const tip=external&&!['jogAdjust','crossSpeed','install','foldAid','jump','lights'].includes(current)
+    ?'MIDI · comprueba el resultado en rekordbox.':returnTips[current];
+  $('#aidReset').textContent=(r?(aidControl.matches('.knob,input[type=range]')?(aidControl.closest('.railDial')?'Arrastra ↑ ↓. ':'')+'Doble clic o Inicio. ':'Inicio para restaurar. '):'')+(tip||'')
+}
+$('#aidRestore').onclick=()=>restoreControl(aidControl);
 const aid=$('#aid'),fold=$('#foldAid'),detail=$('#detail');
 let current='start',shortcut='',expert=false;
 try{expert=localStorage.djExpert==='1';aid.hidden=localStorage.djFold==='1'}catch{}
 function refreshAid(){
+  showRestore();
   const [name,desc,tip,key]=lessons[current];
   $('#aidTitle').textContent=name;
   $('#aidKey').textContent=shortcut||key||'';
@@ -2495,11 +2892,15 @@ function binding(action,side){
   return i<0?'':prefix+label(map[i][side])
 }
 function explain(target){
-  const el=target.closest('button,input,select,canvas,.knob,.platter,#level,.rail output');
+  const el=target.closest('button,input,select,canvas,.knob,.platter,output');
   if(!el||panel.open||aid.contains(el))return;
   const strip=el.closest('.strip'),deck=el.closest('.deck');
   let key=el.id,side=deck?.classList.contains('right')?1:0,hot='';
-  if(el.dataset.help)key=el.dataset.help;
+  if(el.id==='volume')key='master';
+  else if(el.id==='balance')key='cross';
+  else if(el.matches('.tempo output'))key='tempo';
+  else if(el.matches('.midiDisplay output'))key='midi';
+  else if(el.dataset.help)key=el.dataset.help;
   else if(strip){
     const d=decks.find(d=>d.strip===strip);side=d.i%2;
     key=el.matches('.knob')?(el.classList.contains('FILTER')?'FILTER':el.textContent):el.matches('input')?'VOL':el.matches('.chan')?'focus':'pfl';
@@ -2514,16 +2915,19 @@ function explain(target){
   if(external&&el.closest('.midiTools'))key=el.closest('.rail')?'remoteFX':'remoteTools';
   else if(external&&['mark','grid','page','echo','jog','tempo','division','target','effect','load','range','sync','cue'].includes(key))key='remote'+key;
   if(key==='FILTER'&&!external&&$('#color').value!=='Filter')key='color';
-  if(!lessons[key]||current===key&&shortcut===hot)return;
+  if(external&&el.disabled)key='remoteLocked';
+  if(!lessons[key]||current===key&&shortcut===hot&&aidControl===el)return;
+  aidControl=el;
   current=key;shortcut=hot;refreshAid()
 }
-for(const name of ['pointerover','focusin','change'])document.addEventListener(name,e=>explain(e.target));
+for(const name of ['pointerover','pointerdown','focusin','change'])document.addEventListener(name,e=>explain(e.target));
 function manual(){
   dialog('Manual de Vigilio DJ','<p>Busca un control, una técnica o un género. Esc vuelve a la mesa.</p><input class="wide" aria-label="Buscar en el manual" placeholder="Buscar, por ejemplo, graves o rekordbox"><div class="group tabs"></div><div class="list articles"></div>');
   const search=$('#body input'),list=$('.articles'),tabs=$('.tabs');
   const groups=['Prácticas','Controles','Atajos'],clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   let page=0;
-  const catalog=[workshops,Object.values(lessons),pairs.map((r,i)=>[r[3],'Izquierda · '+label(map[i][0])+'     Derecha · '+label(map[i][1])]).concat([
+  const catalog=[workshops,Object.entries(lessons).map(([k,[name,desc,tech,hot]])=>[name,desc,tech+(returnTips[k]?' '+returnTips[k]:''),hot]),pairs.map((r,i)=>[r[3],'Izquierda · '+label(map[i][0])+'     Derecha · '+label(map[i][1])]).concat([
+    ['Restaurar controles','Inicio devuelve al valor inicial el control enfocado. Doble clic en una perilla o deslizador hace lo mismo. En pantalla táctil usa ↺ en la ayuda o junto al nivel de audio.','Los botones de función se desactivan con otra pulsación o al soltar. Las acciones de carga, borrado y grabación no se deshacen con Inicio.'],
     ['Funciones','F1 manual · F2 etiquetas · F3 reasignar · F4 grabar · F6 audio · F7 MIDI · F8 BPM · F9 biblioteca'],
     ['Crossfader','← → toca o mantén · Mayús + ← → corte directo · Espacio centro · Re Pág más rápido · Av Pág más lento'],
     ['Mezclador','T avanza · Mayús + T retrocede · T + 1–6 selecciona TRIM, HI, MID, LOW, FILTER o VOL · ↑ ↓ ajusta · Mayús ×5 · Enter o Inicio restaura · − / + master'],
@@ -2558,4 +2962,43 @@ if(winKey){
   window.addEventListener('pagehide',()=>output?.close().catch(()=>{}));
   window.addEventListener('pageshow',e=>{if(e.persisted)disconnectMidi('Vuelve a elegir la salida MIDI')})
 }
+
+// The localhost MIDI bridge injects a session key. It must never be cached or installed.
+function setupInstallation(){
+ const install=$('#install'),standalone=matchMedia('(display-mode: standalone)');
+ let prompt=null,state='Conectando…';
+ function status(text){
+  state=text;install.title='Vigilio DJ · '+state;
+  const line=$('#offlineStatus');if(line)line.textContent=state
+ }
+ function refresh(){
+  install.hidden=standalone.matches||!!navigator.standalone;
+  install.setAttribute('aria-label',prompt?'Instalar Vigilio DJ':'Instalación y acceso sin conexión')
+ }
+ if(winKey||location.protocol==='file:')return;
+ refresh();standalone.addEventListener?.('change',refresh);
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;refresh()});
+ window.addEventListener('appinstalled',()=>{prompt=null;install.hidden=true;msg('Vigilio DJ instalado')});
+ install.onclick=async()=>{
+  if(prompt){
+   const p=prompt;prompt=null;
+   try{await p.prompt();await p.userChoice;refresh();return}catch{refresh()}
+  }
+  dialog('Instalar Vigilio DJ','<p id="offlineStatus" role="status"></p><h3>Ordenador y Android</h3><p>Abre el menú de tu navegador y busca Instalar aplicación o Añadir a pantalla de inicio. Si ya la instalaste, ábrela desde tus aplicaciones.</p><h3>iPhone y iPad</h3><p>En Safari usa Compartir → Añadir a pantalla de inicio y confirma la apertura como app.</p><h3>Sin conexión</h3><p>Después de guardar la mesa puedes abrir la dirección principal sin internet. Incluye las dos demos. Tus pistas y grabaciones siguen en tu dispositivo. Para actualizar, cierra todas las ventanas de Vigilio DJ después de la sesión y vuelve a abrir la aplicación con conexión.</p>');
+  status(state)
+ };
+ if(!('serviceWorker' in navigator)||!isSecureContext){status('Este navegador necesita HTTPS y soporte de instalación.');return}
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+  const ready=()=>status('Mesa y demos disponibles sin conexión');
+  const check=()=>{
+   if(reg.waiting&&reg.active)status('Actualización lista para la próxima sesión');
+   else if(reg.active?.state==='activated')ready();
+   else if(!reg.installing&&!reg.active)status('No se pudo guardar la mesa. Revisa la conexión.');
+  };
+  const watch=()=>reg.installing?.addEventListener('statechange',check);
+  watch();reg.addEventListener('updatefound',watch);check();
+  navigator.serviceWorker.ready.then(check)
+ }).catch(()=>status('Sin caché local. Revisa la conexión o las opciones de privacidad.'))
+}
+setupInstallation();
 </script></html>

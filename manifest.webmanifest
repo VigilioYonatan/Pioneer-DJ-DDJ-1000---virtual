@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "name": "Vigilio DJ",
+  "short_name": "Vigilio DJ",
+  "lang": "es",
+  "description": "Consola DJ de cuatro canales, mezcla local y control MIDI.",
+  "display": "standalone",
+  "background_color": "#090a0c",
+  "theme_color": "#101318",
+  "categories": [
+    "music",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "assets/brand/icon-any-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/brand/icon-any-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/brand/icon-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

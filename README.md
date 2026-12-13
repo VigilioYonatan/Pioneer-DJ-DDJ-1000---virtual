@@ -20,6 +20,14 @@
 
 ![Vigilio DJ running Orbital Run and Neon Drift at 174 BPM with the four-channel mixer between the decks](media/console.png)
 
+## Install and practice offline
+
+Open [Vigilio DJ](https://vigilioyonatan.github.io/Pioneer-DJ-DDJ-1000---virtual/) online. Use the install button in the top bar or your browser’s install menu. On iPhone and iPad, open Safari’s Share menu and choose **Add to Home Screen**. After the first successful download, the console and both demo tracks work offline. Close all app windows after your set to let a pending update take over.
+
+Your music files, recordings and MIDI connection stay outside the app cache. Reopen local tracks from your device. The Windows bridge and a direct file launch run separately from the installed app.
+
+On small screens, use the **Deck 1 / 3**, **Mixer** and **Deck 2 / 4** shortcuts to jump between sections. The selected layers keep playing.
+
 ## First mix
 
 1. [Open the console](https://vigilioyonatan.github.io/Pioneer-DJ-DDJ-1000---virtual/) and keep the tab focused. The interface and built-in manual are in Spanish. Start with a comfortable listening level.
@@ -103,6 +111,19 @@ Hold **Shift** for the second row of pads. **F1** opens the manual, **F2** shows
 
 **Reset values.** Trim and EQ return to 0 dB, the filter to center and channel volume to 80%. Double-click the master slider to return it to 75%. The colored readout above the mixer identifies the channel and control. Clicking it resets that control.
 
+### Dials and live help
+
+Hover, tap or tab to a control to read the help strip. Use **F1** to search the manual. Drag a dial vertically and hold **Shift** for finer movements. Use **Home** on a focused dial, fader or selector. Double-click or right-click a dial or slider to restore its starting value. On a touch screen, tap **↺** in the help strip or next to an audio level. Momentary controls and toggles have their own release or off action.
+
+| Control | Starting point |
+| --- | --- |
+| Jog sensitivity, tempo, pitch | Normal, 0%, 0 semitones |
+| Color, channel volume, master | Filter at center, 80%, 75% |
+| Crossfader | Center, 0.5 s sweep, Club curve |
+| Beat FX | Low Echo, 1/2 beat, master, 40% depth, off |
+| Sampler, cue mix, phones | 68%, cue, 50% |
+| Booth, microphones | 25%, microphones off at 12% with flat EQ |
+
 ## rekordbox
 
 Vigilio DJ is an independent, DDJ-1000-inspired controller. Local playback and external MIDI are separate workflows. In **Solo MIDI**, rekordbox provides the audio, track positions, routing and effects. The mixer readouts show the commands sent by the console. Check actual levels in rekordbox.
@@ -116,7 +137,7 @@ The profile has 471 distinct input mappings and 32 feedback mappings. A brief fl
 
 ## Development
 
-The console is a single HTML file with embedded CSS, JavaScript and Web Audio processing. Documentation images and videos load separately from the application.
+The console runs from a single HTML file with embedded CSS, JavaScript and Web Audio processing. For installation and offline use, serve the directory over HTTPS or localhost with the manifest, service worker and app icons. Documentation images and videos load separately.
 
 For the browser tests, use Node.js and install the test dependency locally.
 
@@ -125,8 +146,9 @@ npm install --no-save --package-lock=false playwright-core@1.65.1
 npx playwright-core install chromium
 node test-mixer.cjs
 node test-midi.cjs
+node test-pwa.cjs
 ```
 
-The tests exercise keyboard timing, focus loss, reset values, the local audio graph, the CSV mapping, simulated MIDI feedback and responsive layout. They do not open physical MIDI ports. Check your actual port and rekordbox setup separately.
+The tests exercise keyboard timing, focus loss, reset values, the local audio graph, the CSV mapping, simulated MIDI feedback and responsive layout. The PWA test starts a temporary loopback server, checks the manifest and offline audio, exercises the onboard effects, injects a synthetic microphone tone and checks the control help and resets. The tests use simulated MIDI ports. Check your actual port and rekordbox setup separately.
 
 With FFmpeg and FFprobe on your path, run `node tools/record-demos.cjs` to regenerate the screenshots and videos from the included tracks.

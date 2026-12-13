@@ -145,7 +145,8 @@ async function test() {
     await page.waitForFunction(() => decks[0].fade.gain.value < 0.001 && decks[1].fade.gain.value > 0.999);
     await page.locator('#cross').dblclick();
     assert.equal(await at(), 0);
-    await page.selectOption('#color', 'Noise');
+    await page.locator('.colorKeys [data-color="Noise"]').click();
+    assert.equal(await page.inputValue('#color'), 'Noise');
     await key('KeyT+Digit5');
     await key('ArrowDown');
     await page.evaluate(() => window.source = decks[0].noise);
