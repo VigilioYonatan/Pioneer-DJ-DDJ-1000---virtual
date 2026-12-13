@@ -50,7 +50,7 @@ Open **Tutorial** beside Manual or press **Alt + U**. Drag the title to move the
 - **Aprender** explains the task and what to listen for. **Practicar** highlights the control. **Desafío** hides the steps until requested.
 - **Explorar** follows hover, keyboard focus and touches. Touching a control also operates it. Check the active deck and pad bank before performing.
 - A green status checks a local control state, not musical quality. Mark progress manually. Selected transitions open DJ Coach for review before playback. In external mode verify results in rekordbox.
-- Expand the YouTube section to load a privacy-enhanced player on demand. Closing it removes the player. Chapter links open separately if embedding is unavailable. Some videos demonstrate related techniques on other hardware. The written exercises work offline.
+- The **ES** and **EN** labels indicate the reference language. Spanish lessons take priority. For English references, the player requests Spanish captions where available. Expand the YouTube section to load a privacy-enhanced player on demand. Closing it removes the player. Chapter links open separately if embedding is unavailable. Some videos demonstrate related techniques on other hardware. The written exercises work offline.
 - Under **DJing · Bass Music**, select DnB, Dubstep, Neurofunk or Halftime. Each track has four drills. Follow the orange arrow in **Practicar** and use **Continuar** to move to the next gesture. A manual three-repetition counter is available under **Cómo dominarlo**.
 - Drag the triangular corner grip to resize with a mouse or touch. Focus it and use the arrow keys for small adjustments. Use ◐ to restore the default size.
 

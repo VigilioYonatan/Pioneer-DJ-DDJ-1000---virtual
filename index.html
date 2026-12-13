@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-9">
+<meta name="vigilio-dj-release" content="dj-10">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -3925,42 +3925,56 @@ bearer_token_env_var = "VIGILIO_DJ_AGENT_KEY"</pre><button id="aiSkill">Copiar S
  let prefs={};
  try{prefs=JSON.parse(localStorage.getItem(key))||{}}catch{}
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}};
+ // Chapter times are absolute. A blank end marks a video without a verified chapter boundary.
+ const cdj='lQthNwapL3w',monitor='Y9bKWXDV3C8',manualMix='lZasjsZ-5js',blend='gYhMCKl2odM',beatFx='A708IpCsRng';
  const videos={
- rec:['2a2mZ4A2xTI','1:19','2:16','Grabación en rekordbox'],
- sampler:['kL3-lZfkHIg','0:11','3:11','Sampler de rekordbox'],
- midi:['B-1yb6DFWeo','0:00','','Mapeo MIDI · inicio'],
- desk:['NxR6SdHP2jI','39:40','43:40','Conocer la mesa'],
- bpm:['NxR6SdHP2jI','22:55','26:55','BPM y cuadrícula'],
- tone:['NxR6SdHP2jI','28:49','32:49','Mezcla armónica'],
- cue:['NxR6SdHP2jI','1:06:33','1:11:11','Hot Cue y memoria'],
- phrase:['NxR6SdHP2jI','1:11:11','1:15:11','Contar frases'],
- align:['NxR6SdHP2jI','1:23:20','1:27:20','Alinear ritmos'],
- phones:['NxR6SdHP2jI','1:29:09','1:33:09','Auriculares'],
- eq:['NxR6SdHP2jI','1:35:56','1:39:40','Mezclar frecuencias'],
- mix:['NxR6SdHP2jI','1:39:40','1:44:30','Mezcla práctica'],
- ear:['NxR6SdHP2jI','1:45:55','1:49:55','Mezclar de oído'],
- sync:['NxR6SdHP2jI','1:53:30','1:57:30','Sync'],
- tempo:['NxR6SdHP2jI','1:58:37','2:01:58','Tempo'],
- exit:['NxR6SdHP2jI','2:01:58','2:05:58','Transición de emergencia'],
- mash:['NxR6SdHP2jI','2:08:41','2:12:41','Mashups'],
- gain:['B-ecqCckHuk','1:41','3:00','Ganancia'],
- bass:['PgwAtnE-2Ug','1:08','2:39','Bass swap'],
- color:['PgwAtnE-2Ug','2:39','4:00','Color FX'],
- loop:['PgwAtnE-2Ug','4:44','6:04','Cortes con loop'],
- jump:['_d1xMOSn738','22:37','23:44','Beat Jump'],
- pads:['_d1xMOSn738','23:44','24:16','Beat Loop'],
- keys:['_d1xMOSn738','24:16','25:16','Keyboard'],
- echo:['U7M_mTIPTq0','0:46','1:46','Echo'],
- drop:['-JrqutJBL_A','0:52','3:40','Doble drop'],
- double:['-JrqutJBL_A','3:40','5:50','Segundo ejemplo DnB'],
- three:['rABXY1a18Fk','0:00','','Tres decks · inicio'],
- scratch:['PgwAtnE-2Ug','6:42','','Scratch · inicio'],
- fx:['mk3WAHdH2n4','0:00','','DDJ-1000 Beat FX · inicio'],
- padfx:['6zzpP5J2-lY','0:00','','Pad FX · inicio']
+  rec:['2a2mZ4A2xTI','1:19','2:16','Grabación en rekordbox'],
+  sampler:['UyTvpUDUoPs','0:00','','Sampler de rekordbox'],
+  midi:['acH89m2OtJA','0:00','','Ejemplo de mapeo en rekordbox con Xone K2'],
+  desk:['khDUrG699KU','0:00','','Controles de una mesa DJ'],
+  bpm:['Ie5pmFr-Wbs','0:00','','Sincronización de BPM'],
+  tone:['1sdPqvzApwY','0:00','','Rueda de Camelot y mezcla armónica'],
+  cue:['zxIiveIVlFk','4:37','5:58','Asignar Hot Cues con controlador'],
+  phrase:['eIFHk3B30HE','0:00','','Pulsos, compases y frases'],
+  align:[manualMix,'1:30','5:00','Sincronización manual con vinilos'],
+  phones:[monitor,'3:11','4:48','Salida de audio y preescucha'],
+  eq:['1Ns8D30A7CQ','0:00','','Ecualización en una DDJ-SX2'],
+  mix:['_tEWhFMHWL8','0:00','','Mezcla y transiciones'],
+  ear:[manualMix,'3:00','5:00','Reconocer el bombo de oído'],
+  tempo:[manualMix,'5:00','8:00','Ajustar velocidad con pitch'],
+  exit:['NxR6SdHP2jI','2:01:58','2:05:58','Transición de emergencia','EN'],
+  mash:[blend,'1:03','2:51','Montar una voz sobre una base'],
+  gain:[monitor,'6:25','7:58','Niveles y volumen'],
+  bass:['rcXFmI6Uh3U','9:57','12:23','Cambio de bajos con fader · ejemplo en psytrance'],
+  color:[monitor,'9:38','10:50','Introducción a los efectos'],
+  loop:[blend,'1:28','1:53','Preparar un bucle de ocho tiempos'],
+  jump:['hFTGzE1a68c','0:00','','Saltos con Beat Jump en rekordbox'],
+  pads:[cdj,'4:30','5:30','Hot Cues y loops en CDJ'],
+  keys:['_d1xMOSn738','24:16','25:16','Modo Keyboard','EN'],
+  echo:['U7M_mTIPTq0','0:46','1:46','Echo'],
+  double:['my9n3W3uJDE','10:14','12:00','Entrada al drop','EN'],
+  three:['zxqXs7i2mzY','0:00','','Mezcla a tres decks'],
+  scratch:['_7B6_SL4dTI','0:00','','Primeros gestos de scratch'],
+  fx:[beatFx,'1:30','3:11','Ejemplos de Beat FX'],
+  padfx:['Gqlldh6Jikc','0:00','','Hot Cues, loops y Pad FX']
  };
- // Keep specialist chapters as external reading when their publishers restrict embedding.
- const alternatives={bass:['my9n3W3uJDE','7:03','10:14','Cambio de graves'],double:['my9n3W3uJDE','10:14','12:00','Entrada al drop'],drop:videos.align,loop:videos.pads,color:videos.fx,scratch:videos.desk};
- const embedded=id=>alternatives[id]||videos[id];
+ videos.sync=videos.bpm;videos.drop=videos.align;
+ const transport=[cdj,'2:50','3:50','Play, CUE y jog en CDJ'];
+ const grid=[cdj,'5:30','6:20','Slip y Quantize en CDJ'];
+ const chapters={
+  'Carga un tema':[cdj,'2:00','2:50','Navegar y cargar en CDJ'],
+  'Pon en marcha el izquierdo':transport,'Marca el inicio':transport,
+  'Fader del canal':[blend,'2:17','2:51','Contar tiempos con el fader'],
+  Crossfader:[monitor,'4:48','6:25','Posición del crossfader'],
+  'Cuadrícula y Quantize':grid,'Slip y retorno':grid,
+  'Master Tempo':[cdj,'3:50','4:30','Pitch y Master Tempo'],
+  'Slip Roll':[beatFx,'3:11','5:00','Slip Roll y Slip Loop'],
+  'Loop de enlace':videos.loop,'Prepara el doble':videos.jump,
+  'Separa sub y textura':videos.eq,'Regreso a velocidad DnB':videos.bass,
+  'Pregunta y respuesta':[blend,'2:17','2:51','Ritmo y fader'],
+  'Open format':videos.echo,'Echo':videos.echo
+ };
+ const embedded=row=>chapters[row.title]||videos[row.video];
  const levels=['Básico','Intermedio','Avanzado','Senior','Por género','Efectos','DnB','Dubstep','Neurofunk','Halftime'];
  const rows=[];
  const L=()=>decks[sides[0]],R=()=>decks[sides[1]];
@@ -4308,17 +4322,18 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  function foldAll(){stopVideo();for(const d of articles)d.open=false}
  function video(){
   stopVideo();
-  const v=embedded(rows[idx].video);
+  const v=embedded(rows[idx]);
   if(!v||!ui('Video').open||box.hidden||box.classList.contains('mini'))return;
   const [id,start,end,title]=v;
   const player=ui('Player');
   if(!navigator.onLine){player.textContent='Sin conexión. El ejercicio escrito sigue disponible.';return}
   if(location.protocol==='file:'){player.textContent='Para ver el video integrado abre la versión web o usa el enlace inferior.';return}
   const frame=document.createElement('iframe');
-  frame.title='YouTube · '+title;
+  frame.title='YouTube · '+title;frame.lang=(v[4]||'ES').toLowerCase();
   frame.allowFullscreen=true;frame.allow='encrypted-media; picture-in-picture';
   frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&start='+time(start)+(end?'&end='+time(end):'');
+  frame.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&hl=es&cc_lang_pref=es&start='+time(start)+(end?'&end='+time(end):'');
+  if(v[4]==='EN')frame.src+='&cc_load_policy=1';
   player.append(frame)
  }
  for(const d of articles)d.ontoggle=()=>{
@@ -4415,20 +4430,15 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
   ui('Find').textContent=challenge?'Ver pasos':'◎ Mostrar dónde';
   ui('Prev').disabled=!idx;ui('Next').disabled=idx===rows.length-1;
   ui('Done').textContent=done.has(r.title)?'↻ Repetir':'✓ Marcar lista';
-  const media=ui('Media'),v=embedded(r.video);media.replaceChildren();
+  const media=ui('Media'),v=embedded(r);media.replaceChildren();
   ui('Video').hidden=!v;
   if(v){
    const [id,start,end,title]=v,a=document.createElement('a');
    a.href='https://www.youtube.com/watch?v='+id+'&t='+time(start)+'s';a.target='_blank';a.rel='noopener noreferrer';
-   ui('Video').querySelector('summary').textContent='▶ YouTube · '+start+(end?' – '+end:'');
+   ui('Video').querySelector('summary').textContent='▶ YouTube · '+(v[4]||'ES')+' · '+start+(end?' – '+end:'');
    a.textContent='Abrir en YouTube ↗';
    media.append('Referencia · '+title+' · '+(end?'tramo sugerido':'duración sin confirmar'),document.createElement('br'),a);
-   if(alternatives[r.video]){
-    const [other,offset,,name]=videos[r.video],link=document.createElement('a');
-    link.href='https://www.youtube.com/watch?v='+other+'&t='+time(offset)+'s';
-    link.textContent='Extra externo · '+name+' · '+offset+' ↗';
-    link.target='_blank';link.rel='noopener noreferrer';media.append(document.createElement('br'),link)
-   }
+
   }
   highlight=mode.selectedIndex===1;
   prefs.idx=idx;save();tick();fit()
