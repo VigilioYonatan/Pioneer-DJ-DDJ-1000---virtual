@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await page.click('.left .play');await page.waitForSelector('#acCheck.met');
  await page.click('#acDone');await page.click('#acPrefs');
  await page.locator('#acAlpha').focus();await page.keyboard.press('ArrowLeft');
- assert.equal(await page.innerText('#acPct'),'89%');
+ assert.equal(await page.innerText('#acPct'),'96%');
  await page.click('#acPrefs');await page.click('#acMini');
  assert.ok(await page.isVisible('#acClose'));await page.click('#acMini');
  await page.selectOption('#acMode',{index:3});await page.hover('.left .cue');

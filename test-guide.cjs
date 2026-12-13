@@ -1,0 +1,70 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+ for(const mobile of [false,true]){
+ const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1320,height:820},hasTouch:mobile,serviceWorkers:'block'});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(4000);
+ await page.route('https://dj.test/**',route=>route.request().isNavigationRequest()?route.fulfill({contentType:'text/html',body:fs.readFileSync(__dirname+'/index.html')}):route.abort());
+ let embeds=0;
+ await page.route('https://www.youtube-nocookie.com/**',route=>{embeds++;route.fulfill({contentType:'text/html',body:'player fixture'})});
+ await page.goto('https://dj.test/');
+ await page.keyboard.press('Alt+u');
+ const bad=await page.evaluate(()=>{
+  const bad=[];$('#acMode').selectedIndex=1;
+  for(const l of $('#acLevel').options){
+   $('#acLevel').value=l.value;$('#acLevel').onchange();
+   for(const i of Array.from($('#acTopic').options,o=>o.value)){
+    $('#acTopic').value=i;$('#acTopic').onchange();
+    for(let n=0;n<10;n++){
+     if(!$('.acMark')||$('#acWhere').textContent.includes('undefined'))bad.push(i+' control '+n);
+     if($('#acWalk').hidden||$('#acForward').textContent.includes('Repetir'))break;
+     $('#acForward').click()
+    }
+    for(const id of ['Good','Bad','Where','Drill','Step'])if(!$('#ac'+id).textContent||$('#ac'+id).textContent.includes('undefined'))bad.push(i+' '+id)
+   }
+  }
+  return bad
+ });
+ assert.deepEqual(bad,[]);
+ await page.selectOption('#acLevel','0');await page.selectOption('#acTopic','3');
+ await page.selectOption('#acMode',{index:0});await page.click('#acFind');
+ assert.ok(await page.isVisible('.left .cue.acMark'));
+ await page.selectOption('#acMode',{index:1});
+ for(const el of ['.screen canvas','.cue','.play','.cue']){
+  assert.ok(await page.isVisible('.left '+el+'.acMark'),el);
+  await page.click('#acForward')
+ }
+ await page.click('#acFind');
+ await page.waitForSelector('#acArrow',{state:'visible'});
+ assert.ok(await page.isVisible('.left .screen canvas.acMark'));
+ if(await page.isVisible('#academy.mini'))await page.click('#acMini');
+ await page.click('#acPractice summary');
+ if(process.env.ACADEMY_CAPTURE)await page.locator('#academy').screenshot({path:'ac-'+mobile+'.png'});
+ assert.equal(embeds,0);
+ await page.click('#acVideo summary');
+ await page.waitForSelector('#acPlayer iframe');
+ const src=new URL(await page.getAttribute('#acPlayer iframe','src'));
+ assert.equal(src.searchParams.get('start'),'3993');assert.equal(src.searchParams.get('end'),'4271');
+ assert.equal(await page.isVisible('#acGood'),false);
+ await page.click('#acMini');await page.waitForSelector('iframe',{state:'detached'});await page.click('#acMini');
+ await page.click('#acChallenge summary');await page.click('#acRep');assert.match(await page.innerText('#acRep'),/1\/3/);
+ const grip=page.locator('#acGrip');await grip.scrollIntoViewIfNeeded();
+ const b=await grip.boundingBox(),start=await page.locator('#academy').boundingBox(),flip=await page.evaluate(()=>$('#academy').classList.contains('flip'));
+ const x=Math.round(b.x+16),y=Math.round(b.y+14),to=x+(flip?40:-40);
+ if(mobile){
+  const c=await page.context().newCDPSession(page);
+  for(const type of ['touchStart','touchMove','touchEnd'])await c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:type==='touchStart'?x:to,y:type==='touchStart'?y:y-60}]})
+ }else{
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(to,y-60,{steps:6});await page.mouse.up()
+ }
+ await page.waitForTimeout(180);
+ const end=await page.locator('#academy').boundingBox();
+ assert.ok(end.width<start.width-20&&end.height<start.height-20,JSON.stringify({start,end}));
+ await page.reload();await page.keyboard.press('Alt+u');
+ assert.equal((await page.locator('#academy').boundingBox()).width,end.width);
+ assert.deepEqual(errors,[]);console.log(mobile?'touch':'desktop','OK',embeds);
+ await page.close()
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
