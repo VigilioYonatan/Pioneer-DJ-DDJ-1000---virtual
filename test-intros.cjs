@@ -34,6 +34,6 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    if(!$('#acIntro').hidden)issues.push('Challenge revealed');
    return [meanings.size,issues];
   });
-  assert.deepEqual(result,[100,[]]);assert.deepEqual(errors,[]);console.log('DJ · 100 introductions, objectives, control tables and step sequences OK');
+  assert.deepEqual(result,[124,[]]);assert.deepEqual(errors,[]);console.log('DJ · 124 introductions, objectives, control tables and step sequences OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

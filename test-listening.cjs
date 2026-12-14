@@ -11,21 +11,31 @@ const {pathToFileURL}=require('node:url');
   const path=pathToFileURL(__dirname+'/index.html').href;
   const app=fs.readFileSync(__dirname+'/dj-academy.js','utf8');
   await page.route('**/dj-academy.js',route=>route.fulfill({contentType:'text/javascript',body:app.replace(' function checkpoint(){',`
-   window.qaLesson=()=>({rows,card,setupLab,renderListening,round,clips,playingClip,source,worker,token,progress});
+   window.qaLesson=()=>({rows,card,setupLab,listeningStyle,renderListening,round,clips,playingClip,source,worker,token,progress});
    function checkpoint(){`)}));
   await page.goto(path);
   await page.click('#tutorial');await page.waitForSelector('#acTopic');
   const before=()=>page.evaluate(()=>JSON.stringify([$('#cross').value,selected,external,decks.map(d=>[d.values,!!d.src,d.bpm,d.pos])]));
   const mix=await before();
   const results=await page.evaluate(()=>{
-   const {rows,card,renderListening}=qaLesson(),problems=[];
+   const {rows,card,listeningStyle,renderListening}=qaLesson(),problems=[];
    for(const [idx,r] of rows.entries()){
     $('#acLevel').value=r.level;$('#acLevel').onchange();
     $('#acTopic').value=idx;$('#acTopic').onchange();
     const [kind,a,b,desc]=card();
     if(!kind||!a||!b||a===b||desc.length<45||!$('#acMemory').textContent||!$('#acNextTry').textContent)problems.push([idx,'text']);
     const rate=44100,bpm=+$('#acMixPlay').dataset.bpm;
-    const [A,B]=renderListening({kind,bpm,rate,style:r.title},crossGain);
+    const [A,B]=renderListening({kind,bpm,rate,style:listeningStyle(r)},crossGain);
+    // Compare windows inside beats, away from attack/release ramps.
+    const differs=(from,to)=>A.subarray(Math.ceil(from*rate*60/bpm),Math.floor(to*rate*60/bpm))
+     .some((v,j)=>v!==B[j+Math.ceil(from*rate*60/bpm)]);
+    if(kind==='rescue'&&(differs(0,4)||!differs(4,8)))problems.push([r.title,'late layer should leave on beat five']);
+    if(kind==='gap'||kind==='halfGap'){
+     const start=kind==='gap'?3:3.5;
+     if(differs(0,start-.02)||!differs(start,4)||differs(4.02,8)||
+      B.subarray(Math.ceil(start*rate*60/bpm),Math.floor(4*rate*60/bpm)).some(v=>Math.abs(v)>1e-6))
+      problems.push([r.title,'unexpected silence timing'])
+    }
     let a2=0,b2=0,max=0,d=0;
     for(let i=0;i<A.length;i++){
      max=Math.max(max,Math.abs(A[i]),Math.abs(B[i]));a2+=A[i]**2;b2+=B[i]**2;d+=(A[i]-B[i])**2
@@ -34,7 +44,7 @@ const {pathToFileURL}=require('node:url');
    }
    return [rows.length,problems]
   });
-  assert.deepEqual(results,[100,[]]);
+  assert.deepEqual(results,[124,[]]);
   await page.selectOption('#acLevel','6');
   await page.click('#acLab summary');
   const click=k=>page.locator('#ac'+k).click();
@@ -77,6 +87,6 @@ const {pathToFileURL}=require('node:url');
    }
   }
   assert.deepEqual(errors,[]);
-  console.log('100 pairs, ABX, cancellation, notes, recall, mixer isolation and mobile layout OK')
+  console.log('124 pairs, ABX, cancellation, notes, recall, mixer isolation and mobile layout OK')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

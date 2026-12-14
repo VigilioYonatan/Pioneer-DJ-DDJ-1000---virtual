@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-16">
+<meta name="vigilio-dj-release" content="dj-17">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -2005,6 +2005,8 @@ function pad(d,k,clear){
 }
 function act(d,key,clear=false,token){
   const settingCue=key==='cue'&&!d.src&&!d.rev;
+  // IN/OUT in an active loop already emit half/double. Don't also count a new loop boundary.
+  const resizingLoop=!!d.loop&&(key==='loopIn'||key==='loopOut');
   let accepted=true;
   const surface=view(d);
   pressControl(key==='pfl'?d.cueBtn:surface?.querySelector('[data-action="'+key+'"]'),token);
@@ -2051,7 +2053,7 @@ function act(d,key,clear=false,token){
   }else if(key.startsWith('pad'))accepted=pad(d,k,clear)!==false;
   else extra(d,key,clear);
   if(['grid','mark','memory'].includes(key)||key.startsWith('pad')&&d.mode===0)saveTrack(d);
-  if(!clear&&accepted)training(settingCue?'cueSet':key,d)
+  if(!clear&&accepted&&!resizingLoop)training(settingCue?'cueSet':key,d)
   paint(d)
 }
 

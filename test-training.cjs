@@ -39,7 +39,7 @@ const {pathToFileURL}=require('node:url');
    }
    return count
   });
-  assert.equal(total,100);
+  assert.equal(total,124);
   await page.selectOption('#acLevel','9');
   assert.equal(await page.inputValue('#acTempo'),'87');
   await page.click('#acRhythm summary');

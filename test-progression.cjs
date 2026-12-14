@@ -21,7 +21,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{pathToFileURL}
   assert.deepEqual(await page.evaluate(()=>{const {step,progress}=courseQA(),p=progress[9];return [step,p.star,p.right,p.previousStep]}),[0,true,2,2]);
   const issues=await page.evaluate(()=>{
    const {rows,prerequisites}=courseQA(),pos=new Map(rows.map((r,i)=>[r.id,i])),errors=[];
-   if(pos.size!==100||prerequisites.length!==rows.length)errors.push('IDs');
+   if(pos.size!==124||prerequisites.length!==rows.length)errors.push('IDs');
    for(const [i,r] of rows.entries()){
     if(i&&!prerequisites[r.id]?.length)errors.push(r.title+' missing');
     for(const id of prerequisites[r.id])if(!(pos.get(id)<i))errors.push([r.title,id]);
@@ -98,6 +98,6 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{pathToFileURL}
   await page.evaluate(()=>act(decks[1],'play'));
   assert.ok(await page.evaluate(()=>courseQA().run.at(-1).check().length>0));
   assert.deepEqual(errors,[]);
-  console.log('100 prerequisites, progress, review, loading, timing and routing OK')
+  console.log('124 prerequisites, progress, review, loading, timing and routing OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

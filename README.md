@@ -47,7 +47,10 @@ Your music files, recordings and MIDI connection stay outside the app cache. Reo
 
 Open **Tutorial** beside Manual or press **Alt + U**. Drag the title to move the panel, use ◐ for opacity, pinning and click-through, or minimize it to a single bar. Use **Alt + Page Up / Page Down** to change lessons. Your last lesson and completion marks stay in this browser.
 
-- The course includes 100 lessons. The 20 basic lessons introduce deck selection, loading and playback before pulse, tempo, bars and phrasing. **Antes de empezar** links to earlier lessons. **Volver** takes you back to your original exercise.
+- The course includes 124 lessons. The 20 basic lessons introduce deck selection, loading and playback before pulse, tempo, bars and phrasing. **Antes de empezar** links to earlier lessons. **Volver** takes you back to your original exercise.
+- **Cabina profesional** adds 10 practical sessions on level checks, timing, monitoring, set planning, handovers and recovery. **Trucos de mezcla** adds 10 techniques including loop reductions, half-beat gaps, half-time counting and three-deck exits.
+- **Exámenes** offers four level checks. Each requires a correct blind A/B/X answer, a mixing decision and a guided performance. Their progress is saved separately. Written exercises count distinct lines. The app does not grade the musical quality of a plan or recording.
+- The live timing exercise compares playback positions against the decks’ beat grids. Keep both channels routed, tempo difference below 0.2 BPM and phase error within 0.12 beats throughout the indicated interval. Manual exercises also require SYNC off. An inaccurate grid can give misleading results. Verify the attacks and phrase by ear.
 - **Aprender** explains the task and what to listen for. **Practicar** highlights the control. **Desafío** hides the steps until requested.
 - **Explorar** follows hover, keyboard focus and touches. Touching a control also operates it. Check the active deck and pad bank before performing.
 - **Practicar** starts by default. Follow the arrow and perform the highlighted action on the indicated deck. Each verified step earns a check and advances automatically. Use **‹** to retry the previous step. Unfinished lessons resume at the saved step. When a step sequence changes, the revised practice starts over. Existing completion marks, notes, stars and listening scores stay with their lessons. Recheck the deck settings before continuing. Only lesson progress is restored. Use ↻ to restart the steps.
@@ -205,6 +208,13 @@ For the browser tests, use Node.js and install the test dependency locally.
 ```sh
 npm install --no-save --package-lock=false playwright-core@1.65.1
 npx playwright-core install chromium
+node test-intros.cjs
+node test-progression.cjs
+node test-training.cjs
+node test-guide.cjs
+node test-listening.cjs
+node test-academy.cjs
+node test-cabina.cjs
 node test-mixer.cjs
 node test-midi.cjs
 node test-pwa.cjs
