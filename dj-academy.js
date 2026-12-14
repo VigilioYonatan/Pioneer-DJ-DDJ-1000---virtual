@@ -1,4 +1,4 @@
-/* DJ Academy dj-14 */
+/* DJ Academy dj-15 */
 'use strict';
 (()=>{
  const style=document.createElement('style');
@@ -64,7 +64,14 @@ body .acMark{outline:2px solid #ffbe46!important;outline-offset:1px;box-shadow:0
 #academy #acCourse summary{cursor:pointer;line-height:1.4;padding:9px 0;font-weight:600;color:#d8e6f1}
 #academy #acCourse details[open] summary{color:#8ceacc}
 #acIntro{overflow-wrap:anywhere;line-height:1.55}#acIntro summary{color:#97ede0}#acIntro h4,#acIntro b{color:#b3d9ff}#acIntro h4{font-size:1em;margin:10px 0 4px}#acIntro dl{display:grid;grid-template-columns:minmax(0,32%) 1fr;gap:1px;margin:8px 0}#acIntro dt,#acIntro dd{padding:6px;background:#17293b;margin:0}#acIntro dt{font-weight:700;color:#99ede0}#acIntro ol{margin:5px 0 10px;padding-left:21px}#acIntro li{margin-bottom:5px}#acIntro li::marker{color:#8cd9fc;font-weight:700}#acIntro .memory{background:#14342f;padding:8px;border-left:3px solid #7ae6cc;color:#edfdf9}
-#acIntro{margin:9px 0}#acMeaning{margin:6px 0 10px;color:#edf6ff}#acAim{margin:3px 0 9px}#acGuide .memory{margin:8px 0}
+#acIntro{margin:9px 0}
+#academy #acHeading{margin:8px 0;font-size:16px;line-height:1.3;color:#f1f7ff}
+#acIntro>b{color:#99edda}
+#acIntro .acCase{margin:9px 0;padding:8px 10px;background:#193046;border-radius:6px;border-left:3px solid #84c7ff;color:#edf6ff}
+#academy #acExample{margin:2px 0}
+#academy #acStart{width:100%;margin-bottom:7px;border-color:#397e77;background:#154139;color:#caffef}
+#academy #acStep:focus-visible{outline:2px solid #87e7cd;outline-offset:2px}
+#acMeaning{margin:6px 0 10px;color:#edf6ff}#acAim{margin:3px 0 9px}#acGuide .memory{margin:8px 0}
 #acCourse details:last-of-type{margin-bottom:8px}
 #acWalk{display:flex;align-items:center;gap:6px;margin:6px 0 9px;color:#a4bdd1;font-size:12px}
 #acTrail{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
@@ -383,10 +390,15 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  <div id="acCourse">
  <select id="acTopic" aria-label="Lección"></select>
  <div class="acLine"><progress id="acProgress" aria-label="Progreso"></progress><small id="acCount"></small></div>
- <section id="acIntro"><p id="acMeaning"></p><details id="acGuide"><summary>Qué vas a aprender · paso a paso</summary>
- <b>Objetivo</b><p id="acAim"></p><dl id="acTerms"></dl><h4>En la mesa</h4><ol id="acHow"></ol>
+ <section id="acIntro" aria-labelledby="acHeading"><h3 id="acHeading"></h3>
+ <b>¿De qué trata?</b><p id="acMeaning"></p>
+ <div class="acCase"><b>Ejemplo</b><p id="acExample"></p></div>
+ <b>Qué aprenderás</b><p id="acAim"></p>
+ <button type="button" id="acStart">Ir a la práctica ↓</button>
+ <details id="acGuide"><summary>Controles y guía paso a paso</summary>
+ <dl id="acTerms"></dl><h4>En la mesa</h4><ol id="acHow"></ol>
  <div class="memory"><b>Recuerda</b> <span id="acRemember"></span></div></details></section>
- <div id="acTrail" aria-hidden="true"></div><div id="acWhere"></div><p id="acStep" aria-live="polite"></p>
+ <div id="acTrail" aria-hidden="true"></div><div id="acWhere"></div><p id="acStep" tabindex="-1" aria-live="polite"></p>
  <div id="acValue"></div><div id="acWalk" hidden><button id="acBack" aria-label="Paso anterior">‹</button><span id="acPart"></span><button id="acRestart" aria-label="Reiniciar pasos de la práctica" title="Reiniciar pasos">↻</button><button id="acForward">Continuar ›</button></div>
  <div class="acLine"><button id="acFind">◎ Mostrar dónde</button><button id="acDemo">Preparar plan</button></div>
  <div id="acCheck" role="status"></div>
@@ -1023,7 +1035,7 @@ Regreso a velocidad DnB|full|Pulso lento|Pulso doble|El número de ataques cambi
   const review=reviewList();if(!review.length)return;
   idx=review.find(n=>n>idx)??review[0];mode.selectedIndex=0;draw();ui('Guide').open=false;ui('Lab').open=true
  };
- ui('ToDeck').onclick=()=>{mode.selectedIndex=1;draw();if(!ui('Find').hidden)ui('Find').click()};
+ ui('ToDeck').onclick=()=>{mode.selectedIndex=1;draw();reachSteps();if(!ui('Find').hidden)ui('Find').click()};
  let worker,clips,source,gains,monitorGain,anim,token=0,playingClip='',round;
  const report=message=>ui('Result').textContent=message;
  function waveform(blind=false){
@@ -1288,97 +1300,111 @@ Regreso a velocidad DnB|full|Pulso lento|Pulso doble|El número de ataques cambi
   if(demo.textContent!==label)demo.textContent=label
  }
  const time=s=>s.split(':').reduce((a,b)=>a*60+Number(b),0);
- const explanations=new Map(`Conoce la mesa|Un deck es un reproductor. El mezclador del centro combina sus señales y cada lado de la mesa puede controlar dos reproductores.|Elegir qué deck vas a manejar sin interrumpir el que está sonando.
-Carga un tema|Cargar es preparar una canción en un reproductor. El audio empieza cuando lo lanzas.|Preparar dos canciones sin reemplazar la que está al aire.
-Pon en marcha el izquierdo|El transporte controla dónde empieza y se detiene la pista. Pausa conserva el punto actual.|Lanzar el tema y localizar su pulso.
-Marca el inicio|El CUE del deck guarda una posición a la que puedes regresar. Piensa en un marcador justo antes del primer golpe.|Repetir una entrada sin cortar el primer ataque.
-Cuenta una frase|Una frase agrupa compases que forman una idea. El primer pulso de cada compás vuelve muchas veces antes de que cambie la sección.|Reconocer el inicio de una idea nueva contando sobre el pulso.
-Tempo y BPM|El tempo es la velocidad del pulso y BPM cuenta pulsos por minuto. Dos temas pueden ir igual de rápido y estar desplazados.|Ajustar la velocidad y escuchar si los golpes se separan con el tiempo.
-Sincroniza los decks|Sync toma una referencia para acercar el tempo y, cuando hay una rejilla válida, alinear pulsos. La elección de frase sigue en tus manos.|Comprobar de oído si coinciden los golpes después de sincronizar.
-Iguala el nivel|Trim regula cuánto nivel entra al canal. Una canción ya masterizada puede entrar más fuerte que otra con los faders iguales.|Emparejar las canciones sin agotar el margen del mezclador.
-Fader del canal|El deslizador vertical dosifica cuánto aporta ese canal a la mezcla principal.|Introducir una pista poco a poco manteniendo la otra estable.
-Crossfader|El deslizador horizontal reparte la mezcla entre los lados A y B según la asignación de canales y la curva elegida.|Pasar de una canción a otra y reconocer qué canales quedan fuera del cruce.
-Ecualiza por bandas|La EQ permite cambiar por separado el peso de graves, medios y agudos de cada canción.|Dejar sitio a una segunda pista sin bajar todo el canal.
-Preescucha|El CUE del mezclador envía una señal al bus de escucha. Para oírla por separado necesitas una salida de monitoreo independiente configurada.|Preparar una entrada y distinguir lo que oyes tú de la salida principal.
-Primera transición|Una transición es el relevo entre dos temas. Puedes presentar el ritmo nuevo antes de entregar el protagonismo al segundo bajo.|Coordinar entrada, relevo de graves y salida durante una frase.
-Graba y revisa|Grabar la mezcla permite escuchar desde fuera las decisiones que tomaste mientras operabas la mesa.|Encontrar el instante de un fallo y repetir solo ese tramo.
-Cuadrícula y Quantize|La cuadrícula estima dónde caen los pulsos. Quantize acerca ciertas acciones a esas líneas y hereda sus errores.|Comprobar el primer golpe antes de confiar en el ajuste a rejilla.
-Beatmatching manual|Cuadrar de oído consiste en igualar velocidad y posición. Un desfase constante pide una corrección distinta de uno que aumenta.|Elegir entre empujar el jog un instante y corregir el tempo.
-Hot Cue y Memory|Un Hot Cue permite saltar directamente a una marca desde un pad. Memory guarda puntos que puedes recorrer y recuperar.|Preparar una entrada y una salida y volver a encontrarlas.
-Loop automático|Un loop repite un fragmento. El automático calcula su longitud en pulsos a partir del tempo.|Ganar tiempo sin perder la cuenta de la frase.
-Loop manual|En un loop manual eliges tanto el instante de entrada como el de vuelta al inicio.|Cerrar el ciclo sin duplicar ni comerte un golpe.
-Beat Jump|Beat Jump mueve la posición una cantidad de pulsos hacia delante o atrás. La duración musical del salto depende del tempo.|Corregir la posición de una frase conservando el pulso.
-Slip y retorno|Slip mantiene una posición virtual que avanza mientras haces una intervención temporal compatible.|Predecir en qué punto volverá el tema al terminar el gesto.
-Master Tempo|Master Tempo intenta conservar la altura musical al variar la velocidad. Los cambios grandes pueden producir artefactos.|Distinguir aceleración de cambio de afinación.
-Armonía y Camelot|Camelot representa tonalidades con números y letras. Las posiciones cercanas sugieren combinaciones para probar de oído.|Comprobar si una voz y un acorde sostenido encajan durante el cruce.
-Intercambio de graves|Es entregar el peso del bombo y del bajo de un canal al otro en un momento escogido.|Evitar tanto dos graves compitiendo como un hueco demasiado largo.
-Salida con filtro|Un filtro retira progresivamente una zona del espectro. Puede hacer que un tema se aleje sin bajar todo de golpe.|Despejar espacio para la entrada y devolver el mando al centro.
-Salida con eco|El eco repite una parte de la señal y puede prolongar la despedida de una frase.|Escoger qué golpe dejar repetir y comprobar cuándo termina la cola.
-Double drop|Un doble drop hace coincidir las llegadas fuertes de dos canciones. Mezclar sus partes requiere elegir quién domina cada zona.|Alinear las dos llegadas sin perder definición de los graves.
-Triple drop y capas|Una mezcla de tres capas reparte funciones entre tres reproductores, por ejemplo grave, percusión y respuesta.|Incorporar una tercera parte y comprobar si realmente se distingue.
-Cuatro decks|La mesa permite tener cuatro reproductores y cambiar qué pareja manejas desde los laterales.|Cambiar de capa sin ajustar el canal equivocado.
-Drop swap y amago|En un drop swap preparas la llegada con un tema y la resuelves con otro. El amago deja entrever una llegada distinta.|Sustituir el golpe esperado sin perder la referencia rítmica.
-Voz sobre instrumental|Una voz y una base pueden compartir tiempo si sus frases y alturas se apoyan y dejan espacio en medios.|Colocar el inicio de la voz y comprobar el encaje en las notas largas.
-Pads y sampler|Cada pad puede disparar un sonido corto del sampler. Su volumen puede competir con la canción aunque dure poco.|Añadir una respuesta corta y controlar su nivel.
-Teclado de pads|El modo teclado permite interpretar un fragmento con distintas alturas desde los pads.|Reconocer la nota de partida y volver a ella después de una variación.
-Scratch de entrada|El scratch cambia la posición y dirección del audio con el plato. Al liberar el gesto decides dónde retomar el pulso.|Preparar un ataque y soltarlo sobre el golpe elegido.
-Cambio 87 ↔ 174|A 174 BPM caben dos pulsos en el tiempo de uno a 87. Esa relación permite cambiar la sensación de velocidad.|Encontrar qué golpes coinciden sin duplicar la velocidad del audio.
-Margen y fase|Al sumar señales similares sus ondas pueden reforzarse o cancelarse. El margen es el espacio que queda antes del límite de salida.|Distinguir entre exceso de nivel y un grave que desaparece al sumar.
-Energía del set|La energía percibida depende de la densidad, los acentos y el contraste entre temas además del nivel de salida.|Planear una subida y un descanso manteniendo un volumen coherente.
-Recupera la mezcla|Recuperar una mezcla es proteger la pista estable mientras corriges la que se ha separado del pulso.|Sacar de primer plano el canal problemático, cuadrarlo y recuperarlo.
-MIDI y rekordbox|MIDI envía mensajes de control. El programa receptor necesita un puerto y una asignación para interpretar cada mensaje.|Distinguir enviar una orden de comprobar su efecto en el programa externo.
-Ensayo guiado con MCP|MCP conecta un asistente con las funciones autorizadas de la mesa. Una propuesta de transición aún necesita revisión.|Diferenciar la consulta de estado de una acción que cambia la mezcla.
-DnB|Una transición de Drum & Bass puede apoyarse en frases compartidas mientras cambia el bajo que sostiene la batería rápida.|Contar la frase y entregar el grave al entrar el nuevo bloque.
-Neurofunk|En Neurofunk, los cambios de textura del bajo pueden funcionar como frases. Dos respuestas simultáneas pueden esconderse entre sí.|Alternar los gestos de bajo sobre una referencia de caja estable.
-Dancefloor|En esta mezcla la subida conduce al gancho del tema entrante. Su efecto depende de cuándo revelas la melodía.|Preparar una llegada clara sin superponer dos protagonistas.
-Liquid DnB|Un cruce largo deja expuestas las armonías y las colas. Una nota que choca puede distraer durante toda la transición.|Elegir una melodía principal y sostener la mezcla por varias frases.
-Halftime|Halftime coloca acentos que sugieren la mitad de velocidad sobre una base que puede seguir rápida.|Contar un pulso por cada dos y alinear las cajas.
-Dubstep|Aquí aprovechas la pausa previa al bajo para sustituir la llegada original por otra.|Cortar en el momento que deja entrar completo el nuevo ataque.
-Riddim|La repetición de motivos cortos permite alternar dos loops como una conversación rítmica.|Elegir qué golpes de cada tema pasan a la mezcla.
-Colour Bass|Un bajo con altura y acordes definidos puede chocar con la armonía del otro tema aunque los golpes coincidan.|Comprobar primero el acorde y después decidir el punto de relevo.
-House|Un bombo regular en cada pulso permite presentar la percusión de otro tema antes de cambiar la base.|Incorporar agudos y reservar un solo bombo dominante.
-Techno|Las capas repetitivas permiten construir una variación larga introduciendo o retirando pequeños elementos.|Sumar una tercera percusión sin perder el rumbo de la frase.
-Reguetón|El dembow es un patrón rítmico reconocible de bombo y caja. La voz suele ofrecer huecos útiles para el relevo.|Usar el final de una frase vocal para presentar el nuevo ritmo.
-Cumbia|La güira puede revelar subdivisiones que ayudan a seguir un tempo tocado por músicos y con pequeñas variaciones.|Corregir desajustes locales de oído sin perseguir cada adorno.
-Open format|Una sesión abierta combina estilos con pulsos diferentes. Una pausa o cola puede separar dos referencias de tempo.|Presentar claramente el nuevo pulso cuando un cruce largo no conviene.
-Low Echo|Un eco filtrado repite sonido con menos graves para que el bajo original conserve su sitio.|Escuchar qué parte del cuerpo se retira de la repetición.
-Echo|Un eco devuelve copias progresivamente más suaves mediante realimentación.|Dejar una respuesta a una sílaba sin tapar la siguiente.
-Delay|Un retardo devuelve una copia del ataque más tarde. La división elegida decide dónde vuelve a caer.|Comparar la separación de las repeticiones sobre una caja.
-Spiral|Spiral crea una cola cuyo movimiento da sensación de giro. El laboratorio lo ilustra acercando las repeticiones.|Escuchar cuándo el efecto empieza a competir con el ritmo.
-Reverb|La reverberación reúne muchas reflexiones breves en una cola que sugiere un espacio.|Crear sensación de distancia y recuperar un ataque nítido.
-Trans|Trans abre y cierra el paso del audio siguiendo un patrón rítmico.|Contar los cortes que aparecen dentro de una nota larga.
-Jet|Jet mezcla una copia muy próxima con retorno para producir un barrido metálico marcado.|Reconocer el recorrido y retirar el efecto antes de la llegada.
-Flanger|Un flanger suma una copia con un retraso corto y cambiante. Algunas frecuencias se refuerzan y otras se debilitan.|Identificar el barrido en los platos sin perder la caja.
-Phaser|Un phaser cambia relaciones de fase y al mezclar genera huecos móviles en el espectro.|Seguir la variación de color en una nota larga.
-Pitch|Pitch modifica la altura del sonido. Un semitono equivale al paso entre dos teclas contiguas.|Reconocer una subida o bajada tonal comparándola con la señal directa.
-Slip Roll|Un roll renovado cambia el fragmento que se repite mientras avanza el material.|Escuchar cuándo una sílaba nueva sustituye a la anterior.
-Roll|Roll captura un fragmento y lo repite como una figura rítmica temporal.|Escoger la longitud de repetición y salir en un pulso claro.
-Saw|El barrido de sierra se mueve en una sola dirección y vuelve bruscamente al inicio.|Distinguir el reinicio de cada ciclo.
-Triangle|El barrido triangular va y vuelve en lugar de saltar directamente al punto de partida.|Reconocer el instante en que el movimiento cambia de dirección.
-Filter · Color|El filtro de canal recorta agudos hacia un lado y graves hacia el otro.|Usar COLOR para retirar una zona y recuperar el sonido al centrarlo.
-Dub Echo · Color|Un eco dub genera una respuesta que se va apagando detrás de la señal principal.|Aplicar eco a una frase desde el canal y devolver el mando al centro.
-Pitch · Color|El desplazamiento tonal de canal cambia la altura de la música mediante el mando COLOR.|Escuchar la dirección del cambio y recuperar la afinación inicial.
-Noise · Color|Noise añade ruido a la mezcla. Esa textura puede seguir presente durante las pausas del tema.|Controlar su entrada y comprobar que no queda ruido al centrar el mando.
-Pad FX|Un pad de efecto permite aplicar un proceso como gesto rítmico mientras tocas la mesa.|Activar y liberar un efecto en un punto de frase.
-Localiza el uno|El uno es el primer pulso del compás. El que abre una frase suele coincidir con un cambio de instrumento o patrón.|Marcar la entrada de frase y regresar a ella con precisión.
-Prepara el doble|Preparar un doble consiste en medir el recorrido desde cada punto de lanzamiento hasta su drop.|Determinar cuántos pulsos necesita el segundo tema para llegar junto al primero.
-Double drop a 174|En un doble a 174 BPM cada negra dura cerca de 345 ms. Un pequeño desfase puede convertir una caja en dos golpes.|Hacer coincidir los ataques y alternar el peso de los bajos.
-Corrige una entrada tardía|Entrar tarde deja los golpes detrás de la referencia. Si la distancia crece, también hay diferencia de tempo.|Corregir primero la posición y después comprobar la velocidad.
-Lee el pulso a 140 o 70|Un mismo fragmento puede contarse a dos velocidades relacionadas. Dos pulsos a 140 ocupan el tiempo de uno a 70.|Mantener la referencia de caja al cambiar de forma de contar.
-Corte al primer impacto|Un corte entrega el primer plano de golpe en vez de superponer dos frases largas.|Dejar pasar el primer ataque del tema entrante completo.
-Amago de un pulso|Un amago enseña por un instante la llegada y regresa al tema de partida.|Contar un solo pulso de sorpresa y volver sin perder el compás.
-Rescate con eco corto|Un eco corto conserva una pista del ritmo mientras retiras la fuente que está fallando.|Salir de un cruce incómodo dejando libre la próxima entrada.
-Separa sub y textura|El sub sostiene el peso más grave. La textura del bajo se identifica también en los medios.|Combinar un solo apoyo grave con el movimiento del otro bajo.
-Pregunta y respuesta|Una frase de bajo deja una pregunta y otra pista contesta en el hueco.|Alternar protagonismo sin encimar los dos finales.
-Break de tercer deck|Un tercer reproductor puede prestar una breve frase de percusión mientras los dos primeros mantienen la mezcla.|Introducir un detalle y retirarlo sin cambiar la base.
-Recupera definición|La claridad se pierde cuando varias capas ocupan a la vez la misma zona y esconden sus ataques.|Retirar la capa que estorba y recuperar la caja de referencia.
-Encuentra el pulso lento|En una base rápida puedes agrupar los golpes de dos en dos para sentir un pulso más amplio.|Contar a 87 con una referencia a 174 y encontrar el primer tiempo común.
-Puente de ocho compases|Un puente mantiene un elemento reconocible mientras cambia la sensación de velocidad. Ocho compases de 4/4 contienen 32 negras.|Contar el enlace y entregar el protagonismo al pulso lento.
-Loop de enlace|Un bucle de enlace sostiene un patrón común mientras preparas la nueva velocidad de lectura.|Salir del bucle al iniciar la siguiente frase.
-Regreso a velocidad DnB|Volver de 87 a 174 recupera subdivisiones rápidas mientras se mantiene una referencia común cada dos pulsos.|Reintroducir la batería rápida y transferir el grave sin un salto de nivel.`.split('\n').map(line=>{
-  const [title,meaning,aim]=line.split('|');return [title,{meaning,aim}];
+ const explanations=new Map(`Conoce la mesa|Un deck es un reproductor. El mezclador del centro combina sus señales y cada lado de la mesa puede controlar dos reproductores.|Elegir qué deck vas a manejar sin interrumpir el que está sonando.|El deck 1 reproduce la canción principal. Al seleccionar el 3 en ese mismo lado, el plato pasa a controlar el 3 y el 1 puede seguir sonando.
+Carga un tema|Cargar es preparar una canción en un reproductor. El audio empieza cuando lo lanzas.|Preparar dos canciones sin reemplazar la que está al aire.|Con el 1 al aire, la canción siguiente queda en el 2 con su fader abajo. Así puedes preparar la entrada antes de abrir el canal.
+Pon en marcha el izquierdo|El transporte controla dónde empieza y se detiene la pista. Pausa conserva el punto actual.|Lanzar el tema y localizar su pulso.|Si pausas después de dos golpes y vuelves a pulsar Play, la pista continúa desde esa posición.
+Marca el inicio|El CUE del deck guarda una posición a la que puedes regresar. Piensa en un marcador justo antes del primer golpe.|Repetir una entrada sin cortar el primer ataque.|Un CUE un poco tarde deja fuera el ataque del bombo. Colocarlo justo antes conserva el golpe entero al volver.
+Cuenta una frase|Una frase agrupa compases que forman una idea. El primer pulso de cada compás vuelve muchas veces antes de que cambie la sección.|Reconocer el inicio de una idea nueva contando sobre el pulso.|En una intro de ocho compases en 4/4 hay 32 pulsos. El «uno» siguiente puede coincidir con la entrada del bajo.
+Tempo y BPM|El tempo es la velocidad del pulso y BPM cuenta pulsos por minuto. Dos temas pueden ir igual de rápido y estar desplazados.|Ajustar la velocidad y escuchar si los golpes se separan con el tiempo.|Dos canciones arrancan juntas a 120 y 121 BPM. En un minuto, la segunda habrá acumulado un pulso de ventaja.
+Sincroniza los decks|Sync toma una referencia para acercar el tempo y, cuando hay una rejilla válida, alinear pulsos. La elección de frase sigue en tus manos.|Comprobar de oído si coinciden los golpes después de sincronizar.|Dos bombos pueden coincidir tras activar Sync y, aun así, el estribillo entrar cuatro compases antes de lo esperado.
+Iguala el nivel|Trim regula cuánto nivel entra al canal. Una canción ya masterizada puede entrar más fuerte que otra con los faders iguales.|Emparejar las canciones sin agotar el margen del mezclador.|El tema B hace subir más el medidor aunque ambos faders estén iguales. Reducir su entrada permite cruzarlos sin ese salto.
+Fader del canal|El deslizador vertical dosifica cuánto aporta ese canal a la mezcla principal.|Introducir una pista poco a poco manteniendo la otra estable.|Con A al frente, B puede aparecer poco a poco debajo de la melodía. Al bajar B, A conserva su nivel.
+Crossfader|El deslizador horizontal reparte la mezcla entre los lados A y B según la asignación de canales y la curva elegida.|Pasar de una canción a otra y reconocer qué canales quedan fuera del cruce.|Si el 1 está asignado a A, el 2 a B y el 3 a THRU, cruzar del todo hacia B retira el 1 y deja pasar el 3.
+Ecualiza por bandas|La EQ permite cambiar por separado el peso de graves, medios y agudos de cada canción.|Dejar sitio a una segunda pista sin bajar todo el canal.|Con menos LOW en el tema entrante puedes presentar sus platos y mantener el bombo del tema saliente.
+Preescucha|El CUE del mezclador envía una señal al bus de escucha. Para oírla por separado necesitas una salida de monitoreo independiente configurada.|Preparar una entrada y distinguir lo que oyes tú de la salida principal.|Con el fader de B cerrado, el CUE de su canal permite buscar el primer golpe en auriculares si hay una salida de escucha configurada.
+Primera transición|Una transición es el relevo entre dos temas. Puedes presentar el ritmo nuevo antes de entregar el protagonismo al segundo bajo.|Coordinar entrada, relevo de graves y salida durante una frase.|La intro de B entra bajo el cierre de A. Al empezar la frase siguiente, B toma el grave y A se retira.
+Graba y revisa|Grabar la mezcla permite escuchar desde fuera las decisiones que tomaste mientras operabas la mesa.|Encontrar el instante de un fallo y repetir solo ese tramo.|Una grabación de dos temas revela un salto de volumen justo en el cruce que pasó inadvertido al manejar la mesa.
+Cuadrícula y Quantize|La cuadrícula estima dónde caen los pulsos. Quantize acerca ciertas acciones a esas líneas y hereda sus errores.|Comprobar el primer golpe antes de confiar en el ajuste a rejilla.|Si la rejilla cae después del bombo, una entrada cuantizada puede quedar tarde aunque pulses a tiempo.
+Beatmatching manual|Cuadrar de oído consiste en igualar velocidad y posición. Un desfase constante pide una corrección distinta de uno que aumenta.|Elegir entre empujar el jog un instante y corregir el tempo.|Dos cajas coinciden al inicio pero se separan cada cuatro compases. Corregir solo con el plato obliga a repetir el mismo empujón.
+Hot Cue y Memory|Un Hot Cue permite saltar directamente a una marca desde un pad. Memory guarda puntos que puedes recorrer y recuperar.|Preparar una entrada y una salida y volver a encontrarlas.|Un Hot Cue en el drop permite saltar a él. Una memoria ocho compases antes sirve para preparar la llegada.
+Loop automático|Un loop repite un fragmento. El automático calcula su longitud en pulsos a partir del tempo.|Ganar tiempo sin perder la cuenta de la frase.|Un bucle de cuatro pulsos en 4/4 repite un compás. Reducirlo a dos repite solo la mitad.
+Loop manual|En un loop manual eliges tanto el instante de entrada como el de vuelta al inicio.|Cerrar el ciclo sin duplicar ni comerte un golpe.|Un OUT colocado antes del cuarto golpe acorta cada vuelta. Tras varias vueltas la diferencia resulta evidente.
+Beat Jump|Beat Jump mueve la posición una cantidad de pulsos hacia delante o atrás. La duración musical del salto depende del tempo.|Corregir la posición de una frase conservando el pulso.|Un salto de 16 pulsos en 4/4 avanza cuatro compases. Puedes quitar una repetición manteniendo el mismo lugar del compás.
+Slip y retorno|Slip mantiene una posición virtual que avanza mientras haces una intervención temporal compatible.|Predecir en qué punto volverá el tema al terminar el gesto.|Durante un gesto de cuatro pulsos con Slip activo, el tema avanza por debajo. Al soltarlo reaparece donde habría llegado.
+Master Tempo|Master Tempo intenta conservar la altura musical al variar la velocidad. Los cambios grandes pueden producir artefactos.|Distinguir aceleración de cambio de afinación.|Al acelerar una voz sin conservar el tono, también se vuelve más aguda. Master Tempo intenta mantener la nota original.
+Armonía y Camelot|Camelot representa tonalidades con números y letras. Las posiciones cercanas sugieren combinaciones para probar de oído.|Comprobar si una voz y un acorde sostenido encajan durante el cruce.|8A y 9A son vecinas en Camelot. Una voz sostenida sobre el nuevo acorde permite comprobar si la combinación funciona.
+Intercambio de graves|Es entregar el peso del bombo y del bajo de un canal al otro en un momento escogido.|Evitar tanto dos graves compitiendo como un hueco demasiado largo.|La pista A lleva el sub y B entra con el grave reducido. Al cambiar la frase, A cede esa zona a B.
+Salida con filtro|Un filtro retira progresivamente una zona del espectro. Puede hacer que un tema se aleje sin bajar todo de golpe.|Despejar espacio para la entrada y devolver el mando al centro.|La canción saliente pierde cuerpo al filtrar los graves y deja sitio al nuevo bombo. Al preparar el siguiente tema, el control vuelve al centro.
+Salida con eco|El eco repite una parte de la señal y puede prolongar la despedida de una frase.|Escoger qué golpe dejar repetir y comprobar cuándo termina la cola.|La última palabra de A se repite sobre la pausa de B. Una cola demasiado larga invade el inicio del verso nuevo.
+Double drop|Un doble drop hace coincidir las llegadas fuertes de dos canciones. Mezclar sus partes requiere elegir quién domina cada zona.|Alinear las dos llegadas sin perder definición de los graves.|Si a A le faltan ocho compases y a B cuatro para el drop, lanzar B cuatro compases después puede alinear ambos impactos.
+Triple drop y capas|Una mezcla de tres capas reparte funciones entre tres reproductores, por ejemplo grave, percusión y respuesta.|Incorporar una tercera parte y comprobar si realmente se distingue.|A aporta el bajo, B la percusión y C una respuesta vocal. Si entra también el bajo de C, el centro puede volverse confuso.
+Cuatro decks|La mesa permite tener cuatro reproductores y cambiar qué pareja manejas desde los laterales.|Cambiar de capa sin ajustar el canal equivocado.|Con los decks 1 y 2 mezclando, el 3 puede guardar una voz y el 4 un loop de percusión. El selector decide cuál responde al plato.
+Drop swap y amago|En un drop swap preparas la llegada con un tema y la resuelves con otro. El amago deja entrever una llegada distinta.|Sustituir el golpe esperado sin perder la referencia rítmica.|La subida de A promete su propio bajo. En el primer golpe aparece el de B mientras A deja de ocupar el centro.
+Voz sobre instrumental|Una voz y una base pueden compartir tiempo si sus frases y alturas se apoyan y dejan espacio en medios.|Colocar el inicio de la voz y comprobar el encaje en las notas largas.|Una frase vocal de cuatro compases empieza en el descanso instrumental y termina antes de que regrese la voz principal.
+Pads y sampler|Cada pad puede disparar un sonido corto del sampler. Su volumen puede competir con la canción aunque dure poco.|Añadir una respuesta corta y controlar su nivel.|Un pad lanza una respuesta de percusión sobre el cuarto tiempo. La canción del deck sigue avanzando debajo.
+Teclado de pads|El modo teclado permite interpretar un fragmento con distintas alturas desde los pads.|Reconocer la nota de partida y volver a ella después de una variación.|Una sola sílaba guardada en un cue puede repetirse a distintas alturas para formar una respuesta de tres notas.
+Scratch de entrada|El scratch cambia la posición y dirección del audio con el plato. Al liberar el gesto decides dónde retomar el pulso.|Preparar un ataque y soltarlo sobre el golpe elegido.|El primer golpe va hacia delante y hacia atrás sobre el plato. Liberarlo al llegar el «uno» permite arrancar la frase.
+Cambio 87 ↔ 174|A 174 BPM caben dos pulsos en el tiempo de uno a 87. Esa relación permite cambiar la sensación de velocidad.|Encontrar qué golpes coinciden sin duplicar la velocidad del audio.|Ocho pulsos a 174 ocupan lo mismo que cuatro a 87. Las dos cuentas pueden aterrizar en el mismo inicio de compás.
+Margen y fase|Al sumar señales similares sus ondas pueden reforzarse o cancelarse. El margen es el espacio que queda antes del límite de salida.|Distinguir entre exceso de nivel y un grave que desaparece al sumar.|Si dos bajos suenan fuertes por separado y juntos pierden cuerpo, puede haber cancelación. Si el medidor llega al límite, falta margen.
+Energía del set|La energía percibida depende de la densidad, los acentos y el contraste entre temas además del nivel de salida.|Planear una subida y un descanso manteniendo un volumen coherente.|Después de dos drops densos, ocho compases con menos percusión pueden hacer que el siguiente golpe parezca mayor al mismo nivel.
+Recupera la mezcla|Recuperar una mezcla es proteger la pista estable mientras corriges la que se ha separado del pulso.|Sacar de primer plano el canal problemático, cuadrarlo y recuperarlo.|Si B se escapa, A puede sostener la pista mientras B vuelve a auriculares para corregir la entrada.
+MIDI y rekordbox|MIDI envía mensajes de control. El programa receptor necesita un puerto y una asignación para interpretar cada mensaje.|Distinguir enviar una orden de comprobar su efecto en el programa externo.|El indicador de envío puede mostrar actividad sin que Play responda. El puerto y el control asignado en el receptor son comprobaciones distintas.
+Ensayo guiado con MCP|MCP conecta un asistente con las funciones autorizadas de la mesa. Una propuesta de transición aún necesita revisión.|Diferenciar la consulta de estado de una acción que cambia la mezcla.|Consultar qué deck está activo deja la mezcla intacta. Un plan para mover el crossfader requiere revisar destino y duración antes de aplicarlo.
+DnB|Una transición de Drum & Bass puede apoyarse en frases compartidas mientras cambia el bajo que sostiene la batería rápida.|Contar la frase y entregar el grave al entrar el nuevo bloque.|A 174 BPM una frase de 16 compases en 4/4 dura unos 22 segundos. Una intro de esa longitud puede llegar al drop con la otra pista.
+Neurofunk|En Neurofunk, los cambios de textura del bajo pueden funcionar como frases. Dos respuestas simultáneas pueden esconderse entre sí.|Alternar los gestos de bajo sobre una referencia de caja estable.|Dos respuestas de bajo muy densas se tapan. Alternarlas cada dos compases permite distinguir cómo cambia cada timbre.
+Dancefloor|En esta mezcla la subida conduce al gancho del tema entrante. Su efecto depende de cuándo revelas la melodía.|Preparar una llegada clara sin superponer dos protagonistas.|Una subida melódica se reconoce mejor si la melodía anterior se retira antes de la nota más alta.
+Liquid DnB|Un cruce largo deja expuestas las armonías y las colas. Una nota que choca puede distraer durante toda la transición.|Elegir una melodía principal y sostener la mezcla por varias frases.|Una voz larga de A puede flotar sobre los acordes de B si las notas encajan y la segunda voz todavía no ha entrado.
+Halftime|Halftime coloca acentos que sugieren la mitad de velocidad sobre una base que puede seguir rápida.|Contar un pulso por cada dos y alinear las cajas.|La batería rápida puede conservar sus hats mientras una caja más espaciada cambia la sensación del pulso.
+Dubstep|Aquí aprovechas la pausa previa al bajo para sustituir la llegada original por otra.|Cortar en el momento que deja entrar completo el nuevo ataque.|Un tema a 140 puede sentirse a 70. Una caja espaciada ofrece una referencia para introducir el siguiente bajo.
+Riddim|La repetición de motivos cortos permite alternar dos loops como una conversación rítmica.|Elegir qué golpes de cada tema pasan a la mezcla.|Una figura de bajo de un compás puede alternar con otra sin añadir golpes encima de la caja.
+Colour Bass|Un bajo con altura y acordes definidos puede chocar con la armonía del otro tema aunque los golpes coincidan.|Comprobar primero el acorde y después decidir el punto de relevo.|Un acorde brillante de B sobre el bajo de A puede sonar áspero. Dejar una sola capa armónica aclara el cambio.
+House|Un bombo regular en cada pulso permite presentar la percusión de otro tema antes de cambiar la base.|Incorporar agudos y reservar un solo bombo dominante.|Un bombo a negras mantiene la referencia mientras los hats de B reemplazan gradualmente a los de A.
+Techno|Las capas repetitivas permiten construir una variación larga introduciendo o retirando pequeños elementos.|Sumar una tercera percusión sin perder el rumbo de la frase.|Un loop de percusión puede permanecer varios compases sobre otra base si cambia poco a poco su presencia.
+Reguetón|El dembow es un patrón rítmico reconocible de bombo y caja. La voz suele ofrecer huecos útiles para el relevo.|Usar el final de una frase vocal para presentar el nuevo ritmo.|Los acentos del dembow pueden quedar desplazados aunque coincidan los tempos. La caja ayuda a comprobar el inicio del ciclo.
+Cumbia|La güira puede revelar subdivisiones que ayudan a seguir un tempo tocado por músicos y con pequeñas variaciones.|Corregir desajustes locales de oído sin perseguir cada adorno.|Un punteo de guitarra puede responder a la voz saliente mientras la percusión conserva el balanceo.
+Open format|Una sesión abierta combina estilos con pulsos diferentes. Una pausa o cola puede separar dos referencias de tempo.|Presentar claramente el nuevo pulso cuando un cruce largo no conviene.|Una última palabra y su eco pueden enlazar una canción rápida con otra más lenta sin superponer las dos baterías.
+Low Echo|Un eco filtrado repite sonido con menos graves para que el bajo original conserve su sitio.|Escuchar qué parte del cuerpo se retira de la repetición.|En una pausa de bombo, la repetición filtrada de la voz deja espacio para que el sub de la pista nueva se distinga.
+Echo|Un eco devuelve copias progresivamente más suaves mediante realimentación.|Dejar una respuesta a una sílaba sin tapar la siguiente.|A 120 BPM, un eco de un pulso devuelve la sílaba medio segundo después. Cada repetición pierde presencia.
+Delay|Un retardo devuelve una copia del ataque más tarde. La división elegida decide dónde vuelve a caer.|Comparar la separación de las repeticiones sobre una caja.|Una copia a medio pulso cae entre dos bombos a negras y puede sonar como una respuesta de percusión.
+Spiral|Spiral crea una cola cuyo movimiento da sensación de giro. El laboratorio lo ilustra acercando las repeticiones.|Escuchar cuándo el efecto empieza a competir con el ritmo.|Una palabra sostenida se prolonga con una cola que cambia de altura. El efecto se distingue mejor en el hueco posterior.
+Reverb|La reverberación reúne muchas reflexiones breves en una cola que sugiere un espacio.|Crear sensación de distancia y recuperar un ataque nítido.|Una caja seca termina de golpe. Con una cola larga parece sonar dentro de una sala y puede cubrir la caja siguiente.
+Trans|Trans abre y cierra el paso del audio siguiendo un patrón rítmico.|Contar los cortes que aparecen dentro de una nota larga.|Una nota continua se convierte en golpes separados al abrir y cerrar rítmicamente el paso del sonido.
+Jet|Jet mezcla una copia muy próxima con retorno para producir un barrido metálico marcado.|Reconocer el recorrido y retirar el efecto antes de la llegada.|Un plato largo adquiere un barrido parecido al paso de un avión. Sobre una mezcla llena puede ocultar la voz.
+Flanger|Un flanger suma una copia con un retraso corto y cambiante. Algunas frecuencias se refuerzan y otras se debilitan.|Identificar el barrido en los platos sin perder la caja.|En un hi-hat sostenido se oye un brillo metálico que va y vuelve aunque el ritmo permanezca igual.
+Phaser|Un phaser cambia relaciones de fase y al mezclar genera huecos móviles en el espectro.|Seguir la variación de color en una nota larga.|En una nota de teclado sostenida aparecen zonas del timbre que se vacían y regresan sin interrumpir la nota.
+Pitch|Pitch modifica la altura del sonido. Un semitono equivale al paso entre dos teclas contiguas.|Reconocer una subida o bajada tonal comparándola con la señal directa.|Una voz desplazada un semitono hacia arriba puede dejar de encajar con el acorde que la acompaña.
+Slip Roll|Un roll renovado cambia el fragmento que se repite mientras avanza el material.|Escuchar cuándo una sílaba nueva sustituye a la anterior.|Sobre «uno, dos, tres», la repetición puede ir tomando sílabas nuevas a medida que la pista avanza.
+Roll|Roll captura un fragmento y lo repite como una figura rítmica temporal.|Escoger la longitud de repetición y salir en un pulso claro.|Una fracción del primer golpe queda atrapada y se repite mientras el efecto sigue activo.
+Saw|El barrido de sierra se mueve en una sola dirección y vuelve bruscamente al inicio.|Distinguir el reinicio de cada ciclo.|Un barrido ascendente se reinicia abajo de golpe en cada vuelta y marca el comienzo del ciclo.
+Triangle|El barrido triangular va y vuelve en lugar de saltar directamente al punto de partida.|Reconocer el instante en que el movimiento cambia de dirección.|El tono del barrido llega a un extremo y vuelve por el mismo camino, sin el salto de la sierra.
+Filter · Color|El filtro de canal recorta agudos hacia un lado y graves hacia el otro.|Usar COLOR para retirar una zona y recuperar el sonido al centrarlo.|En un sentido desaparece el cuerpo del bombo y en el otro se apagan los platos. El centro recupera el equilibrio.
+Dub Echo · Color|Un eco dub genera una respuesta que se va apagando detrás de la señal principal.|Aplicar eco a una frase desde el canal y devolver el mando al centro.|La última caja deja ecos suaves al girar COLOR. Al volver al centro dejas de alimentar el efecto.
+Pitch · Color|El desplazamiento tonal de canal cambia la altura de la música mediante el mando COLOR.|Escuchar la dirección del cambio y recuperar la afinación inicial.|Una sílaba se vuelve más grave o más aguda según el giro del mando. El centro recupera la altura inicial.
+Noise · Color|Noise añade ruido a la mezcla. Esa textura puede seguir presente durante las pausas del tema.|Controlar su entrada y comprobar que no queda ruido al centrar el mando.|Un soplido crece durante la subida. Al regresar el control al centro queda libre la entrada del drop.
+Pad FX|Un pad de efecto permite aplicar un proceso como gesto rítmico mientras tocas la mesa.|Activar y liberar un efecto en un punto de frase.|Un golpe de efecto en el último tiempo puede acentuar la transición. Al soltar el pad se retira el gesto momentáneo.
+Localiza el uno|El uno es el primer pulso del compás. El que abre una frase suele coincidir con un cambio de instrumento o patrón.|Marcar la entrada de frase y regresar a ella con precisión.|Un plato anuncia la nueva sección justo después de un redoble. Ese golpe es el «uno» desde el que cuentas la frase siguiente.
+Prepara el doble|Preparar un doble consiste en medir el recorrido desde cada punto de lanzamiento hasta su drop.|Determinar cuántos pulsos necesita el segundo tema para llegar junto al primero.|A necesita ocho compases para llegar al drop. Una marca ocho compases antes del drop de B deja preparadas dos entradas equivalentes.
+Double drop a 174|En un doble a 174 BPM cada negra dura cerca de 345 ms. Un pequeño desfase puede convertir una caja en dos golpes.|Hacer coincidir los ataques y alternar el peso de los bajos.|Con ambas bases a 174, dos drops pueden caer juntos. Si solo uno aporta el sub, sus ataques se distinguen mejor.
+Corrige una entrada tardía|Entrar tarde deja los golpes detrás de la referencia. Si la distancia crece, también hay diferencia de tempo.|Corregir primero la posición y después comprobar la velocidad.|Si B entra un poco tarde y el retraso permanece igual, basta ajustar la posición. Si el desfase crece hay que revisar el tempo.
+Lee el pulso a 140 o 70|Un mismo fragmento puede contarse a dos velocidades relacionadas. Dos pulsos a 140 ocupan el tiempo de uno a 70.|Mantener la referencia de caja al cambiar de forma de contar.|En el tiempo que cuentas «uno, dos, tres, cuatro» a 140 puedes sentir dos golpes amplios a 70.
+Corte al primer impacto|Un corte entrega el primer plano de golpe en vez de superponer dos frases largas.|Dejar pasar el primer ataque del tema entrante completo.|El último golpe de A termina justo antes de la entrada de B. Si el fader de B abre tarde, se pierde el ataque que da peso al cambio.
+Amago de un pulso|Un amago enseña por un instante la llegada y regresa al tema de partida.|Contar un solo pulso de sorpresa y volver sin perder el compás.|Un pulso vacío antes del bajo hace que el público espere el golpe. La entrada siguiente debe conservar la cuenta.
+Rescate con eco corto|Un eco corto conserva una pista del ritmo mientras retiras la fuente que está fallando.|Salir de un cruce incómodo dejando libre la próxima entrada.|Una última sílaba repetida a medio pulso da tiempo para retirar el canal que se desajustó sin dejar un corte seco.
+Separa sub y textura|El sub sostiene el peso más grave. La textura del bajo se identifica también en los medios.|Combinar un solo apoyo grave con el movimiento del otro bajo.|A conserva la nota subgrave y B aporta el movimiento áspero de la capa media. El bombo queda más claro con un solo fundamento.
+Pregunta y respuesta|Una frase de bajo deja una pregunta y otra pista contesta en el hueco.|Alternar protagonismo sin encimar los dos finales.|Una llamada de dos pulsos deja los otros dos libres para que responda el segundo bajo.
+Break de tercer deck|Un tercer reproductor puede prestar una breve frase de percusión mientras los dos primeros mantienen la mezcla.|Introducir un detalle y retirarlo sin cambiar la base.|El deck 3 lanza un break breve al final de la frase. Sale antes de que vuelva el bombo principal.
+Recupera definición|La claridad se pierde cuando varias capas ocupan a la vez la misma zona y esconden sus ataques.|Retirar la capa que estorba y recuperar la caja de referencia.|Si la caja desaparece al sumar otro break, retirar esa capa un compás permite comprobar si estaba cubriendo su ataque.
+Encuentra el pulso lento|En una base rápida puedes agrupar los golpes de dos en dos para sentir un pulso más amplio.|Contar a 87 con una referencia a 174 y encontrar el primer tiempo común.|Contar solo uno de cada dos pulsos de 174 da 87. El primer golpe compartido sirve de ancla para la transición.
+Puente de ocho compases|Un puente mantiene un elemento reconocible mientras cambia la sensación de velocidad. Ocho compases de 4/4 contienen 32 negras.|Contar el enlace y entregar el protagonismo al pulso lento.|Ocho compases en 4/4 a 174 duran lo mismo que cuatro a 87. Puedes mantener la misma textura durante todo el enlace.
+Loop de enlace|Un bucle de enlace sostiene un patrón común mientras preparas la nueva velocidad de lectura.|Salir del bucle al iniciar la siguiente frase.|Un loop de ocho pulsos rápidos sostiene cuatro pulsos lentos. Salir al empezar la frase evita repetir el primer golpe.
+Regreso a velocidad DnB|Volver de 87 a 174 recupera subdivisiones rápidas mientras se mantiene una referencia común cada dos pulsos.|Reintroducir la batería rápida y transferir el grave sin un salto de nivel.|Los hats rápidos pueden volver antes de cambiar el bajo. El primer golpe compartido permite entregar el grave al tema de DnB.`.split('\n').map(line=>{
+  const [title,meaning,aim,example]=line.split('|');return [title,{meaning,aim,example}];
  }));
  const roles=[
+  [/^Carga un tema$/i,'Biblioteca · canciones disponibles|Deck · reproductor que recibirá la canción|Fader · nivel que saldrá de ese canal'],
+  [/Pon en marcha/i,'Play · inicia o reanuda|Pausa · conserva la posición|CUE · regresa al punto preparado'],
+  [/Hot Cue/i,'Hot Cue · acceso directo a una posición|Memory · punto guardado para preparar la entrada|Pad · botón que lanza el punto'],
+  [/^Slip y/i,'Slip · deja avanzar el tiempo de fondo|Retorno · posición al terminar el gesto'],
+  [/Master Tempo/i,'Tempo · velocidad de los pulsos|Master Tempo · intenta conservar la altura al variar la velocidad'],
+  [/^Scratch/i,'Plato · mueve la posición del audio|Vinyl · modo para arrastrar el sonido|Suelta · momento en que vuelve a avanzar'],
+  [/^Margen y fase/i,'Margen · distancia al límite de salida|Fase · posición relativa de dos oscilaciones|LOW · control de graves por canal'],
+  [/Drop|prepara el doble|Corte al primer|amago/i,'Drop · entrada de la sección de impacto|Frase · bloque que conduce al cambio|LOW · control del grave que vas a entregar'],
+  [/^Energía|^Open format/i,'Contraste · salto entre dos secciones|Densidad · cantidad de elementos simultáneos|Enlace · gesto que une dos temas'],
+  [/^Voz sobre|^Pregunta y respuesta|^Cumbia/i,'Primer plano · voz o frase que debe destacar|Hueco · tiempo disponible para la respuesta'],
+  [/^Break de tercer/i,'Deck 3 · reproductor de apoyo|Break · fragmento rítmico|Fader · entrada y retirada de la capa'],
+  [/^DnB$|^Neurofunk|^Dancefloor|^Riddim|^Dubstep|^Halftime/i,'Pulso · referencia para cuadrar golpes|Frase · bloque de compases que vas a alinear|Sub · parte más grave del bajo'],
+  [/^Reguetón|^Techno|^House/i,'Bombo · golpe grave de referencia|Acento · golpe que sobresale|Ciclo · figura que vuelve a empezar'],
+
   [/\bcue\b|marca el inicio|preescucha|localiza el uno/i,'CUE del deck · punto de regreso|CUE del canal · señal para auriculares|Play · salida desde la posición actual'],
   [/crossfader|transición|fader|capas|cuatro decks|mesa/i,'Deck · reproductor que controlas|Fader · nivel de un canal|A / THRU / B · lado del cruce o paso independiente'],
   [/nivel|margen|definición|banda|grave|sub y textura/i,'Trim · nivel que entra al canal|Low · peso del grave|Medidor · nivel de la señal'],
@@ -1396,7 +1422,9 @@ Regreso a velocidad DnB|Volver de 87 a 174 recupera subdivisiones rápidas mient
   const info=explanations.get(r.title),panel=ui('Intro');
   panel.hidden=challenge;
   if(challenge)return;
+  ui('Heading').textContent=r.title;
   ui('Meaning').textContent=info?.meaning||r.listen;
+  ui('Example').textContent=info?.example||r.tip;
   ui('Aim').textContent=info?.aim||r.tip;
   const points=(roles.find(([re])=>re.test(r.title))?.[1]||
    (r.level===5?'FX · elige el efecto|Depth · cuánto interviene':'Pulso · latido que cuentas|Compás · grupo de pulsos|Frase · idea formada por varios compases')).split('|');
@@ -1459,6 +1487,15 @@ Regreso a velocidad DnB|Volver de 87 a 174 recupera subdivisiones rápidas mient
   idx=rows.findIndex(r=>r.level===+level.value);
   draw()
  };
+ function reachSteps(){
+  const stepText=ui('Step');
+  stepText.focus({preventScroll:true});
+  const target=ui('Trail').hidden?stepText:ui('Trail');
+  box.scrollTop+=target.getBoundingClientRect().top-box.querySelector('.acHead').getBoundingClientRect().bottom-10
+ }
+ ui('Start').onclick=()=>{
+  mode.selectedIndex=1;draw();reachSteps()
+ };
  mode.onchange=draw;topic.onchange=()=>{idx=+topic.value;draw()};
  ui('Next').title='Siguiente · Alt + Av Pág';ui('Prev').title='Anterior · Alt + Re Pág';
  ui('Explore').firstElementChild.textContent='Pasa el cursor, enfoca o toca un control de la mesa. Al tocar también lo accionas.';
@@ -1467,7 +1504,7 @@ Regreso a velocidad DnB|Volver de 87 a 174 recupera subdivisiones rápidas mient
  ui('Done').onclick=()=>{if(practicing()){if(complete)draw();return}const name=rows[idx].title;if(done.has(name))done.delete(name);else done.add(name);prefs.done=[...done];draw()};
  ui('Find').onclick=()=>{
   stopLesson();
-  if(mode.selectedIndex===2){mode.selectedIndex=1;draw();if(!run[step].selector)return}
+  if(mode.selectedIndex===2){mode.selectedIndex=1;draw();reachSteps();if(!run[step].selector)return}
   highlight=true;showStep();tick();
   const el=target();if(!el)return;
   if(!el.getClientRects().length&&el.closest('header'))$('#showTools').click();
