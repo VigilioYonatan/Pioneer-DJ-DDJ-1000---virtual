@@ -30,11 +30,11 @@ const {pathToFileURL}=require('node:url');
     for(let i=0;i<A.length;i++){
      max=Math.max(max,Math.abs(A[i]),Math.abs(B[i]));a2+=A[i]**2;b2+=B[i]**2;d+=(A[i]-B[i])**2
     }
-    if(!(max<=.321&&Math.min(a2,b2)/A.length>1e-6&&d/Math.max(a2,b2)>.001&&Math.abs(A.length/rate-480/bpm)<.001))problems.push([r.title,max,a2,b2,d]);
+    if(!(max<=.321&&Math.min(a2,b2)/A.length>1e-6&&d/Math.max(a2,b2)>.001&&Math.abs(A.length/rate-(kind==='phrase32'?1920:480)/bpm)<.001))problems.push([r.title,max,a2,b2,d]);
    }
    return [rows.length,problems]
   });
-  assert.deepEqual(results,[88,[]]);
+  assert.deepEqual(results,[100,[]]);
   await page.selectOption('#acLevel','6');
   await page.click('#acLab summary');
   const click=k=>page.locator('#ac'+k).click();
@@ -77,6 +77,6 @@ const {pathToFileURL}=require('node:url');
    }
   }
   assert.deepEqual(errors,[]);
-  console.log('88 pairs, ABX, cancellation, notes, recall, mixer isolation and mobile layout OK')
+  console.log('100 pairs, ABX, cancellation, notes, recall, mixer isolation and mobile layout OK')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

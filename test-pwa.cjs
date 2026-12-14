@@ -39,7 +39,7 @@ async function test(){
   await c.setOffline(true);
   assert.equal((await page.reload()).fromServiceWorker(),true);
   await page.keyboard.press('Alt+u');
-  await page.click('#acLab summary');
+  await page.selectOption('#acTopic','2');await page.click('#acLab summary');
   await page.click('#acListenA');
   await page.waitForFunction(()=>document.querySelectorAll('#acChart path').length===3);
   assert.equal(await page.evaluate(()=>decks.some(d=>!!d.src)),false);

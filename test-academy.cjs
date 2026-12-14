@@ -26,36 +26,44 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   await page.locator('.'+side+' .number').filter({hasText:String(n)}).evaluate(el=>el.click())
  }
  assert.equal(await page.textContent('#acPart'),'✓ 4/4');
- await page.selectOption('#acTopic','9');
+ await page.selectOption('#acTopic','13');
+  await page.evaluate(()=>cross(-100));
+  assert.equal(await page.textContent('#acPart'),'Paso 1 de 4');
+  await page.evaluate(()=>{cross(0);act(decks[0],'play');act(decks[1],'play')});
  await page.evaluate(async()=>{
   for(const value of [-50,-100,0,100,0]){cross(value);await Promise.resolve()}
  });
  assert.equal(await page.textContent('#acPart'),'✓ 4/4');
- await page.selectOption('#acTopic','10');
+ await page.evaluate(()=>{act(decks[0],'play');act(decks[1],'play')});
+ await page.selectOption('#acTopic','17');
+ await page.evaluate(()=>act(decks[0],'play'));
  await page.evaluate(async()=>{
   for(const key of ['LOW','MID','HI']){
    setParam(decks[0],key,-4);await Promise.resolve();
-   if($('#acTrail .now').textContent%2===0)throw Error('threshold');
+   if($('#acTrail .now').textContent%2!==0)throw Error('threshold');
    setParam(decks[0],key,-15);await Promise.resolve();
    setParam(decks[0],key,0);await Promise.resolve()
   }
  });
- assert.equal(await page.textContent('#acPart'),'✓ 6/6');
+ assert.equal(await page.textContent('#acPart'),'✓ 7/7');
+ await page.evaluate(()=>act(decks[0],'play'));
  await page.selectOption('#acLevel','5');
  await page.selectOption('#acTopic',{label:await page.locator('#acTopic option').filter({hasText:/· Echo$/}).first().textContent()});
- await page.selectOption('#effect','1');await page.selectOption('#target','0');
+ await page.evaluate(()=>act(decks[0],'play'));
+ await page.selectOption('#effect','1');await page.selectOption('#target','0');await page.selectOption('#division','0.5');
  await page.locator('#depth').evaluate(el=>{el.value=20;el.dispatchEvent(new Event('input',{bubbles:true}))});
  for(let i=0;i<2;i++)await page.locator('#fxOn').evaluate(el=>el.click());
- assert.equal(await page.textContent('#acPart'),'Paso 6 de 6');
+ assert.equal(await page.textContent('#acPart'),'Paso 8 de 8');
  await page.click('#acForward');
- assert.equal(await page.textContent('#acPart'),'✓ 6/6');
+ assert.equal(await page.textContent('#acPart'),'✓ 8/8');
+ await page.evaluate(()=>act(decks[0],'play'));
  await page.selectOption('#acLevel','0');
  await page.selectOption('#acTopic','2');
  await page.click('.left .play');await page.waitForSelector('#acCheck.met');
  assert.ok(await page.isDisabled('#acDone'));
  await page.click('.left .play');await page.click('.left .play');
  await page.waitForFunction(()=>document.querySelectorAll('#acTrail .passed').length===3);
- assert.equal(await page.textContent('#acCount'),'4 / 14 listas');
+ assert.equal(await page.textContent('#acCount'),'4 / 20 listas');
  await page.click('#acDone');await page.click('#acPrefs');
  await page.locator('#acAlpha').focus();await page.keyboard.press('ArrowLeft');
  assert.equal(await page.innerText('#acPct'),'96%');
@@ -65,7 +73,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await page.waitForFunction(()=>/cue/i.test(document.querySelector('#acExplore b').textContent));
  if(process.env.ACADEMY_CAPTURE)await page.screenshot({path:process.env.ACADEMY_CAPTURE});
  await page.reload();await page.keyboard.press('Alt+u');
- assert.equal(await page.inputValue('#acTopic'),'2');assert.equal(await page.textContent('#acCount'),'4 / 14 listas');
+ assert.equal(await page.inputValue('#acTopic'),'2');assert.equal(await page.textContent('#acCount'),'4 / 20 listas');
  for(const [width,height] of [[320,568],[844,390],[1024,768],[390,844]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(200);
   assert.ok(await page.evaluate(()=>{const b=$('#academy'),r=b.getBoundingClientRect();return r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&b.scrollWidth<=b.clientWidth+1}))

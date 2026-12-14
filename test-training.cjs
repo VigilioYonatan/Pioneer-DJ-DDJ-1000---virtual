@@ -10,7 +10,10 @@ const {pathToFileURL}=require('node:url');
   await page.goto(pathToFileURL(__dirname+'/index.html').href);
   if(!await page.isVisible('#tutorial'))await page.tap('#showTools');
   await page.tap('#tutorial');
-  await page.selectOption('#acTopic','9');
+  await page.selectOption('#acTopic','13');
+  await page.evaluate(()=>cross(-100));
+  assert.equal(await page.textContent('#acPart'),'Paso 1 de 4');
+  await page.evaluate(()=>{cross(0);act(decks[0],'play');act(decks[1],'play')});
   await page.evaluate(()=>cross(-100));
   await page.waitForFunction(()=>$('#acPart').textContent==='Paso 2 de 4');
   await page.reload();if(!await page.isVisible('#tutorial'))await page.tap('#showTools');
@@ -36,7 +39,7 @@ const {pathToFileURL}=require('node:url');
    }
    return count
   });
-  assert.equal(total,88);
+  assert.equal(total,100);
   await page.selectOption('#acLevel','9');
   assert.equal(await page.inputValue('#acTempo'),'87');
   await page.click('#acRhythm summary');

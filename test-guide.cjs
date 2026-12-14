@@ -34,7 +34,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   return {bad,counts}
  });
  console.log(bad.counts);assert.deepEqual(bad.bad,[]);
- await page.selectOption('#acLevel','0');await page.selectOption('#acTopic','3');
+ await page.selectOption('#acLevel','0');await page.selectOption('#acTopic','9');
  await page.selectOption('#acMode',{index:0});await page.click('#acFind');
  assert.ok(await page.isVisible('.left .cue.acMark'));
  await page.selectOption('#acMode',{index:1});
