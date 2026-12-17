@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-19">
+<meta name="vigilio-dj-release" content="dj-20">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -734,9 +734,37 @@ body.fit{
   header .group #showKeys svg{display:none}
 }
 #tutorial[aria-busy=true]{cursor:progress;opacity:.75}
-</style>
+/* Reset status is independent of the transport LEDs and keyboard badges. */
+#deskReset{display:inline-flex;align-items:center;gap:5px;min-height:34px}
+#deskReset svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+#deskReset b{font:700 11px ui-monospace,monospace;color:#89ffce}
+#deskReset b:empty{display:none}
+#deskReset.pending b,#deskReset.pending svg{color:#ffb358}
+#topTools .group{flex-wrap:wrap;justify-content:center}
+@media(max-width:1160px){#topTools{flex-wrap:wrap;justify-content:center}#topTools button{padding-inline:7px}#topTools #deskReset span{display:none}}
+.desk [data-delta]{--delta:#73efb8}
+.desk [data-delta="sent"]{--delta:#ffb358}
+.desk .strip .knob[data-delta]::before{border-color:var(--delta);box-shadow:0 0 0 1px var(--delta)}
+.desk .strip .knob[data-delta] span{color:var(--delta)}
+.desk :is(button,select,.railDial,input)[data-delta]{outline:1px solid var(--delta);outline-offset:1px;accent-color:var(--delta)}
+.desk [data-delta]:focus-visible{outline:2px solid white;outline-offset:3px}
+.resetBox{line-height:1.45}
+.resetBox .resetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.resetBox .resetGrid button{white-space:normal;text-align:left;padding:10px;min-height:62px}
+.resetBox .resetGrid button small{display:block;font-size:11px;text-transform:none;letter-spacing:0;font-weight:400;color:#b3c3d3;margin-top:3px}
+.resetBox .resetGrid button[aria-pressed=true]{background:#102d28;border-color:#57d9ac;color:#92f7ce}
+.resetBox .resetGrid button[aria-pressed=true] small{color:#c4dece}
+.resetBox .resetNote{background:#10161d;border:1px solid #323c46;border-radius:8px;padding:10px;margin:10px 0}
+.resetBox :is(#resetSafety,#resetAccess){color:#ffca89}
+.resetBox summary{cursor:pointer;padding-block:6px}
+.resetBox .group button{white-space:normal}
+.resetBox #applyReset{background:#a9f5ce;color:#08221b;border-color:#a9f5ce}
+.resetBox button:disabled{opacity:.5;cursor:default}
+.resetBox #resetChanges{max-height:19vh;overflow:auto;font:12px/1.7 ui-monospace,monospace}
+@media(max-width:440px){.resetBox .resetGrid button{padding:7px}.resetBox .resetGrid{gap:5px}}
+.resetBox #resetChanges{white-space:pre-line}\n</style>
 <header id="topTools"><div class="group"><img src="data:image/png;base64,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" alt=""><strong>Vigilio <em>DJ</em></strong></div>
-<div class="group"><button id="library" aria-label="Biblioteca">♬ <span>Biblioteca</span></button><button id="keys" aria-label="Teclado">⌨ <span>Teclado</span></button><button id="showKeys" type="button" aria-pressed="false" aria-keyshortcuts="F2" title="Mostrar atajos en la mesa · F2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 9h2m3 0h2m3 0h2M6 12h2m3 0h2m3 0h2M8 16h8"/></svg>Atajos</button><button id="manual">? Manual</button><button id="tutorial" title="Tutorial · Alt + U" aria-label="Tutorial" aria-controls="academy" aria-expanded="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8"/></svg><span>Tutorial</span></button><button id="aiDJ" aria-label="Agent Studio DJ" title="Agent Studio · F10"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 7V3H9M8 12v4m8-4v4"/></svg></button><button id="midi">MIDI</button></div>
+<div class="group"><button id="library" aria-label="Biblioteca">♬ <span>Biblioteca</span></button><button id="keys" aria-label="Teclado">⌨ <span>Teclado</span></button><button id="showKeys" type="button" aria-pressed="false" aria-keyshortcuts="F2" title="Mostrar atajos en la mesa · F2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 9h2m3 0h2m3 0h2M6 12h2m3 0h2m3 0h2M8 16h8"/></svg>Atajos</button><button id="manual">? Manual</button><button id="tutorial" title="Tutorial · Alt + U" aria-label="Tutorial" aria-controls="academy" aria-expanded="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8"/></svg><span>Tutorial</span></button><button id="aiDJ" aria-label="Agent Studio DJ" title="Agent Studio · F10"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 7V3H9M8 12v4m8-4v4"/></svg></button><button id="midi">MIDI</button><button id="deskReset" type="button" aria-haspopup="dialog" title="Restaurar la mesa" aria-label="Reset · Restaurar la mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg><span>Reset</span><b></b></button></div>
 <div class="group"><button id="install" hidden aria-label="Instalar Vigilio DJ" title="Instalación y acceso sin conexión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v6h16v-6M12 2v13m-5-5 5 5 5-5"/></svg></button><button id="lights" title="Iluminación y pads" aria-label="Iluminación y pads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button id="record">REC</button><button id="audio">Audio</button><button id="full" title="Pantalla completa">⛶</button></div></header>
 <main>
 <nav class="deskJump" aria-label="Vista de la mesa">
@@ -889,9 +917,10 @@ function makeDemo(deckIndex) {
 
 
 
+let deskReset, sampleUntil=0;
 let agentLocal=0,agentPaint=false,practiceEvent=null;
 function training(key,deck,value){
- if(!practiceEvent||agentLocal||agentPaint||external)return;
+ if(deskReset?.applying||!practiceEvent||agentLocal||agentPaint||external)return;
  const notify=practiceEvent;
  queueMicrotask(()=>{if(notify===practiceEvent)notify({key,deck,value})})
 }
@@ -900,7 +929,7 @@ const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAl
   meter=ctx.createAnalyser(), monitor=ctx.createGain(), phones=ctx.createMediaStreamDestination(),
   recording=ctx.createMediaStreamDestination(), panel=$('#panel'), body=$('#body'),
   clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), msg=s=>$('#status').textContent=s,
-  smooth=(param,v)=>!agentPaint&&param.setTargetAtTime(v,ctx.currentTime,.007);
+  smooth=(param,v)=>!agentPaint&&param.setTargetAtTime(v,ctx.currentTime,deskReset?.applying ? .025 : .007);
 main.gain.value=.75; limiter.threshold.value=-4; limiter.knee.value=3; limiter.ratio.value=15;
 const localOut=ctx.createGain(),cueOutput=ctx.createGain();
 main.connect(limiter).connect(localOut).connect(meter).connect(ctx.destination);meter.connect(recording);
@@ -910,6 +939,7 @@ document.addEventListener('pointerdown',unlock,true);
 document.addEventListener('keydown',unlock,true);
 let external=false, output=null, selected=0, parameter='VOL', cueEnabled=false;
 function routeExternal(on){
+  deskReset?.touch();
   window.djReleasePlan?.();
   for(const el of document.querySelectorAll('.platter'))el.cancelJog?.();
   releaseAll();
@@ -961,6 +991,7 @@ function feedback(status,id,value){
   const i=(status&15)-4;
   if(i<0||i>3||!Object.hasOwn(ledActions,id)||![128,144].includes(status&240))return;
   const d=decks[i],on=status>=144&&value>0;
+  deskReset?.received(i,id);
   if(d.leds[id]===on)return;
   d.leds[id]=on;
   // The Play LED also blinks in standby. Only a sustained light indicates motion.
@@ -1008,6 +1039,7 @@ function send(i,id,v=127,cc=false){
   const status=(cc?176:144)+i,value=clamp(Math.round(v),0,127);
   try{
     output.send([status,id,value]);
+    if(value||cc)deskReset?.sent(i,id,cc);
     if(value||cc){
       lastMidi=(status*256+id).toString(16).toUpperCase()+' · '+value;
       if(panel.open&&$('#lastMidi'))$('#lastMidi').textContent=lastMidi
@@ -1261,6 +1293,7 @@ async function updatePitch(d){
   }catch(e){d.mt=false;d.semitones=d.colorPitch=0;paint(d);msg('Tono no disponible · '+e.message)}
 }
 function renderFX(){
+  deskReset?.touch();
   const out=$('#fxTime');
   if(!out)return;
   out.classList.toggle('active',!external&&!!fx);
@@ -1396,6 +1429,7 @@ function paintColors(){
 }
 const sensitivity=[.48,1,1.65];
 function setJogFeel(d,i){
+ deskReset?.touch();
  d.feel=i;
  const b=view(d)?.querySelector('.jogAdjust');
  if(!b)return;
@@ -1661,6 +1695,7 @@ function seek(d,t){
   d.pos=clamp(t,0,d.duration);if(d.src)play(d,d.pos);paint(d)
 }
 function setMidiTempo(d,value){
+  deskReset?.touch();
   d.midiTempo=clamp(value,0,127);send(d.i,16,d.midiTempo,true);
   const el=view(d);if(el)el.querySelector('input').value=d.midiTempo
 }
@@ -1716,6 +1751,7 @@ function showMixValue(d,key){
   reset.setAttribute('aria-label','Restaurar canal '+label+' a '+mixValue(key,mixDefaults[key]))
 }
 function setParam(d,key,value){
+  deskReset?.touch();
   if(!Number.isFinite(value))return;
   let [a,b]=params[key],v=d.values[key]=clamp(Math.round(value),a,b);
   if(key==='VOL'){smooth(d.volume.gain,v/100);d.strip.querySelector('input').value=v}
@@ -1738,6 +1774,7 @@ function crossGain(d,v,curve){
     return d.assign==='THRU'?1:curve==='Cut'?clamp((1-t)*16,0,1):curve==='Blend'?Math.cos((1+t)*Math.PI/4):Math.cos(Math.max(0,t)*Math.PI/2)
 }
 function cross(v,heldMove=false){
+  deskReset?.touch();
   const slider=$('#cross'),curve=$('#curve').value,previous=+slider.value;
   v=clamp(v,-100,100);slider.value=v;
   $('#balance').textContent=v?(v<0?'A ':'B ')+Math.abs(v)+'%':'Centro';
@@ -1955,6 +1992,7 @@ function build(side){
   paint(d);hints()
 }
 function paint(d){
+  deskReset?.touch();
   d.cueBtn.setAttribute('aria-pressed',external?!!d.leds[7]:!!d.pflOn);
   if(!external)for(const i of sides){
     const label=view(decks[i])?.querySelector('.center small');
@@ -2068,6 +2106,7 @@ function draw(d){
 }
 function slice(d,t,len,rate=1,buffer=d.buffer,dest=d.input){
   if(external)return;
+  sampleUntil=Math.max(sampleUntil,ctx.currentTime+len/rate);
   until=performance.now()+5000;
   const s=ctx.createBufferSource(),env=ctx.createGain(),now=ctx.currentTime;
   s.buffer=buffer;s.playbackRate.value=rate;s.connect(env).connect(dest);env.gain.setValueAtTime(0,now);
@@ -2534,6 +2573,7 @@ function windowsMidi(){
   return {outputs:new Map([[port.id,port]])}
 }
 function disconnectMidi(reason){
+  deskReset?.disconnect();
   ++midiSerial;
   if(ledInput){
     ledInput.removeEventListener('midimessage',readLight);
@@ -2744,7 +2784,7 @@ function modeHint(el,d){
 }
 function refreshHints(){
   if(!document.body.classList.contains('hint'))return;
-  for(const [id,key] of Object.entries({library:'F9',keys:'F3',showKeys:'F2',manual:'F1',tutorial:'Alt U',aiDJ:'F10',midi:'F7',audio:'F6',record:external?'':'F4',foldAid:'⇧F1',quickAid:'⇧F1',mixReset:'Enter',crossSpeed:'Pg↑↓'})){
+  for(const [id,key] of Object.entries({library:'F9',keys:'F3',showKeys:'F2',manual:'F1',deskReset:'Ins ⇧↵',tutorial:'Alt U',aiDJ:'F10',midi:'F7',audio:'F6',record:external?'':'F4',foldAid:'⇧F1',quickAid:'⇧F1',mixReset:'Enter',crossSpeed:'Pg↑↓'})){
     badge($('#'+id),key)
   }
   badge($('#master').parentElement,'− +');
@@ -2796,6 +2836,7 @@ $('#keys').onclick=()=>{
       <label><input id="protectKeys" type="checkbox"> <strong>Proteger atajos de la mesa</strong></label>
       <p>Evita navegar por el historial con Alt + ← → y recargar con F5 o Ctrl + R mientras mezclas. También protege buscar, guardar, abrir e imprimir. Los paneles y campos de texto conservan sus atajos.</p>
       <p><strong>¿Se abre una extensión?</strong> Mantén <kbd>Ins</kbd> o la tecla a la izquierda del <kbd>1</kbd> en lugar de Alt para los decks y FX. En Solo MIDI usa las flechas para navegar y Enter para cargar. F2 muestra la tecla alternativa como DJ.</p>
+      <p><strong>Reset</strong> · Mayús + Enter restaura el canal. Ins + Inicio restaura el mixer. Ins + Mayús + Enter abre Reset para toda la mesa. Ins + Enter carga en Solo MIDI y restaura el mixer en local.</p>
       <p><strong>SEARCH</strong> · Mantén Ins y usa las teclas de frenar o acelerar para buscar dentro de la pista. Por defecto Z/X a la izquierda y N/M a la derecha. Sin Ins, ajustan el ritmo.</p>
     </section>
     <section class="mixGuide"><strong>Crossfader · recorrido de A a B</strong>
@@ -2862,6 +2903,7 @@ function changeSpeed(step,cycle=false){
   setSweepTime(sweepTimes[cycle?(index+sweepTimes.length)%sweepTimes.length:clamp(index,0,sweepTimes.length-1)])
 }
 function setSweepTime(next){
+  deskReset?.touch();
   if(sweepMs!==next){
     sweepMs=next;showSpeed();
     try{localStorage.setItem('vigilioDJSweepMs',String(sweepMs))}catch{}
@@ -2931,6 +2973,16 @@ window.addEventListener('keydown',e=>{
     return
   }
   const djAlt=e.altKey||!!djHeld;
+  if(!panel.open&&!e.altKey){
+    const enter=code==='Enter'||code==='NumpadEnter';
+    const scope=djHeld&&enter&&e.shiftKey?'all':djHeld&&(code==='Home'||enter&&!external)?'mixer':
+      !djHeld&&e.shiftKey&&enter&&!e.target.closest('select,a,#academy')?'channel':null;
+    if(scope){
+      e.preventDefault();
+      if(!e.repeat)deskReset.open(scope,true);
+      return
+    }
+  }
   if(!djAlt&&e.target instanceof Element&&(code==='Home'||code==='Enter'&&e.target.matches('input[type=range]:not(.strip input)'))&&restoreInfo(e.target)){
     e.preventDefault();if(!e.repeat)restoreControl(e.target);return
   }
@@ -3087,6 +3139,7 @@ function frame(now){
   requestAnimationFrame(frame);
   if(crossMove||channelMove)tickMixer(now);
   if(!external&&searches.size)tickSearch(now);
+  deskReset?.refresh();
   if(external||now-last<32)return;
   const elapsed=now-last;
   last=now;
@@ -3101,12 +3154,361 @@ function frame(now){
   const db=peak(meter);$('#level').textContent=db<-80?'−∞ dB':db.toFixed(1)+' dB';
   $('#level').style.color=db>=0?'#ff806d':'#a9f5ce'
 }
+// One registry drives scope, initial values, change indicators and local snapshots.
+// Track data, play position, ports, recording and input devices never enter a preset.
+function setupResetDesk(){
+  const button=$('#deskReset'),counter=button.querySelector('b'),storage='vigilioDJ.mix.v1';
+  const fields=[],pending=new Set(),receipts=new Map(),marks=new Map();
+  let undo=null,profile=null,dirty=true,applying=false,changed=0;
+  const globalCC={cross:20,master:21,sampleLevel:22,mixPhones:23,phoneVol:24,depth:25};
+  const add=(key,group,base,get,set,node,options={})=>{
+    fields.push({key,group,base,get,set,node,...options})
+  };
+  const setInput=(input,v)=>{input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))};
+  const recentMs=10000;
+  for(const d of decks){
+    const i=d.i;
+    const field=(name,group,base,get,set,node,options={})=>
+      add((i+1)+' · '+name,group,base,get,set,node,{i,...options});
+    const action=a=>()=>view(d)?.querySelector('[data-action="'+a+'"]');
+    for(const k of mixKeys){
+      const node=channelControl(d,k);
+      field(k,'channel',mixDefaults[k],()=>d.values[k],v=>setParam(d,k,v),()=>node,
+        {param:k,bounds:params[k],preset:true,cc:10+mixKeys.indexOf(k),level:k==='TRIM'||k==='VOL',color:k==='FILTER'})
+    }
+    const assign=d.strip.querySelector('select');
+    field('A/B','channel',i%2?'B':'A',()=>d.assign,v=>{assign.value=d.assign=v},()=>assign,
+      {preset:true,route:true,local:true,choices:['A','B','THRU']});
+    // Local toggles are absolute assignments. External toggles require recent lamp feedback.
+    function toggle(label,group,k,id,def=false){
+      field(label,group,def,()=>external?d.leds[id]:!!d[k],v=>{
+        if(external)return;
+        d[k]=v;
+        if(k==='pflOn')smooth(d.pfl.gain,v?1:0);
+        if(k==='slip'&&!v)d.shadow=null
+      },id===7?()=>d.cueBtn:action(ledActions[id]),{led:id})
+    }
+    toggle('PFL','channel','pflOn',7);
+    toggle('QNT','deck','quant',10);
+    toggle('SLIP','deck','slip',11);
+    toggle('VINYL','deck','vinyl',13,true);
+    toggle('MT','deck','mt',14);
+    field('SYNC','deck',null,()=>external?(d.leds[3]===undefined?undefined:d.leds[3]?true:null):d.leader?.i??null,
+      v=>{if(!external)d.leader=decks[v]||null},action('sync'),{led:3});
+    field('LOOP','deck',null,()=>external?(d.leds[4]===undefined?undefined:d.leds[4]?true:null):d.loop||null,
+      v=>{
+        if(external)return;
+        if(!v&&d.loop){
+          // Keep the playhead at the audible position, including in Slip mode.
+          const t=position(d);d.loop=d.shadow=null;
+          if(d.src)play(d,t);else d.pos=t
+        }else if(v){
+          d.loop=v;
+          if(d.src)play(d,position(d))
+        }
+      },action('loop'),{led:4});
+    field('REV','deck',false,()=>!!d.rev,()=>stopReverse(d),action('reverse'),{local:true,transient:true});
+    field('IN','deck',null,()=>d.inPoint??null,v=>d.inPoint=v,action('loopIn'),{local:true});
+    field('Beats','deck',4,()=>d.beats,v=>d.beats=v,action('loop'),{local:true});
+    field('Rango','deck',50,()=>d.range,v=>d.range=v,action('range'),{local:true});
+    field('Tono','deck',0,()=>external?0:d.semitones,v=>{if(!external)d.semitones=v},action('keyReset'),{note:15});
+    field('Tempo','deck',1,()=>external?d.midiTempo/64:d.rate,v=>{
+      d.midiTempo=64;
+      if(!external){d.correction=0;speed(d,v,0,false)}
+    },()=>view(d)?.querySelector('.pitchpanel input'),{note:9});
+    field('Jog','deck',1,()=>d.feel??1,v=>setJogFeel(d,v),()=>view(d)?.querySelector('.jogAdjust'),{preset:true,bounds:[0,2]});
+    field('Pads','deck',0,()=>d.mode,v=>d.mode=v,()=>view(d)?.querySelector('[data-mode="'+d.mode+'"]'));
+    field('Página','deck',0,()=>d.page,v=>d.page=v,action('page'));
+    field('Banco','deck',0,()=>d.bank||0,v=>d.bank=v,action('page'));
+    field('Echo','echo',false,()=>!!d.echo,v=>{d.echo=v;smooth(d.wet.gain,v ? .48 : 0)},action('echo'),{local:true});
+    field('Echo beat','echo',.5,()=>d.echoBeats,v=>{
+      d.echoBeats=v;smooth(d.delay.delayTime,Math.min(6,60*v/(d.bpm*d.rate)))
+    },action('echo'),{local:true})
+  }
+  for(const [name,cc] of Object.entries(globalCC)){
+    const input=$('#'+name);
+    add(name,name==='depth'?'fx':'mixer',railDefaults[name]??+input.defaultValue,()=>+input.value,
+      v=>setInput(input,v),()=>input.closest('.railDial')||input,
+      {preset:true,bounds:[+input.min||0,+input.max||100],cc,level:['master','phoneVol','sampleLevel'].includes(name),route:['cross','mixPhones'].includes(name)})
+  }
+  for(const name of ['color','curve','effect','division','target']){
+    const input=$('#'+name);
+    add(name,name==='curve'?'mixer':'fx',String(railDefaults[name]),()=>input.value,v=>{
+      input.value=v;
+      if(name==='color'){
+        paintColors();
+        for(const d of decks)d.strip.querySelector('.FILTER span').textContent=v==='Filter'?'FILTER':'COLOR'
+      }
+    },()=>name==='color'?$('.colorKeys [aria-pressed=true]'):input,
+      {local:true,preset:true,route:name==='curve',choices:[...input.options].map(o=>o.value)})
+  }
+  for(const name of ['masterCue','sampleCue']){
+    const el=$('#'+name);
+    add(name,'mixer',false,()=>el.classList.contains('lit'),v=>{
+      if(v!==el.classList.contains('lit'))el.onclick({target:el})
+    },()=>el,{local:true,route:true})
+  }
+  add('Beat FX','fx',false,()=>!!fx,()=>{},()=>$('#fxOn'),{local:true});
+  add('A ↔ B','mixer',500,()=>sweepMs,setSweepTime,()=>$('#crossSpeed'),{preset:true,choices:sweepTimes});
+  const presetFields=fields.filter(f=>f.preset);
+  function valid(p){
+    return p&&presetFields.every(f=>{
+      const v=p[f.key];
+      if(f.choices)return f.choices.includes(v);
+      const [lo,hi]=f.bounds;
+      return Number.isInteger(v)&&v>=lo&&v<=hi
+    })
+  }
+  try{const p=JSON.parse(localStorage.getItem(storage));if(valid(p))profile=p}catch{}
+  const snapshot=list=>Object.fromEntries(list.map(f=>[f.key,f.get()]));
+  const allowed=f=>!external||!f.local;
+  const differs=f=>allowed(f)&&f.get()!==undefined&&f.get()!==f.base;
+  for(const f of fields)f.message=(f.i??0)+':'+(f.cc!=null?'c'+f.cc:'n'+(f.led??f.note));
+  const tracked=new Set(fields.filter(f=>f.cc!=null||f.led!=null||f.note!=null).map(f=>f.message));
+  function sent(i,id,cc){
+    // The tempo fader (CC 16) and Tempo Reset (note 9) share one indicator.
+    const key=i+':'+(cc&&id===16?'n9':(cc?'c':'n')+id);
+    if(!tracked.has(key))return;
+    pending.add(key);receipts.delete(key);dirty=true
+  }
+  function received(i,id){
+    if(!id)return;
+    const key=i+':n'+id;
+    pending.delete(key);receipts.set(key,performance.now());dirty=true
+  }
+  function refresh(){
+    if(!dirty)return;
+    dirty=false;changed=0;
+    const next=new Map();
+    for(const f of fields){
+      const delta=differs(f),waiting=!!output&&pending.has(f.message);
+      if(delta)changed++;
+      if(!delta&&!waiting)continue;
+      const node=f.node();
+      if(node&&(waiting||!next.has(node)))next.set(node,waiting?'sent':'changed')
+    }
+    for(const el of marks.keys())if(!next.has(el)){delete el.dataset.delta;marks.delete(el)}
+    for(const [el,state] of next)if(marks.get(el)!==state){marks.set(el,state);el.dataset.delta=state}
+    const wait=output?pending.size:0;
+    deckLabel(counter,changed?String(changed):wait?'•':'');
+    button.classList.toggle('pending',!!wait);
+    const title='Reset · '+changed+' cambios frente a fábrica'+(wait?' · '+wait+' envíos MIDI sin confirmar':'');
+    if(title===button.title)return;
+    button.title=title;
+    button.setAttribute('aria-label',button.title)
+  }
+  const groups={
+    channel:['Canal','Trim, EQ, filtro, fader y CUE'],
+    deck:['Deck','Canal, tempo, tono, pads y bucle'],
+    mixer:['Mixer','4 canales, master y auriculares'],
+    fx:['FX','Beat FX, Color y ecos'],
+    all:['Todo','4 decks, mixer y FX'],
+    undo:['Deshacer','Último reset local']
+  };
+  const scoped=(f,scope,i)=>allowed(f)&&(
+    scope==='all'||scope==='fx'&&(f.color||['echo','fx'].includes(f.group))||
+    scope==='mixer'&&['channel','mixer'].includes(f.group)||
+    scope==='deck'&&f.i===i||scope==='channel'&&f.i===i&&f.group==='channel'
+  );
+  const live=()=>decks.some(d=>d.src||d.rev||d.noise)||mics.some(m=>m.stream)||
+    rec?.state==='recording'||ctx.currentTime<sampleUntil;
+  const eligibleUndo=()=>undo&&!output&&undo.tickets.every((n,i)=>decks[i].ticket===n);
+  const names=(scope,i)=>groups[scope][0]+(['deck','channel'].includes(scope)?' '+(i+1):'');
+  const display=(f,v)=>{
+    if(v===undefined)return 'sin retorno';
+    if(f.param)return mixValue(f.param,v);
+    if(f.led===3)return v===null?'OFF':v===true?'ON':'Deck '+(v+1);
+    if(f.led===4)return v?'ON':'OFF';
+    if(f.note===9)return ((v-1)*100).toFixed(1)+'%';
+    if(typeof v==='boolean')return v?'ON':'OFF';
+    if(f.key==='A ↔ B')return speedLabel(v);
+    if(f.key==='effect')return fxNames[v];
+    if(f.key==='target')return v==='-1'?'Master':'CH '+(+v+1);
+    return v??'—'
+  };
+  function plan(scope,i,custom,unlocked){
+    const restoring=scope==='undo',active=live()||!!output&&decks.some(d=>d.spinning);
+    const locked=active||!!output&&!unlocked;
+    const steps=[],skipped=[];
+    const saved=restoring?undo?.before:custom?profile:null;
+    for(const f of fields){
+      if(restoring?(!eligibleUndo()||!Object.hasOwn(saved,f.key)):!scoped(f,scope,i))continue;
+      const v=saved&&Object.hasOwn(saved,f.key)?saved[f.key]:f.base;
+      const curr=f.get();
+      if(restoring&&curr!==undo.after[f.key]){skipped.push(f.key);continue}
+      // An open port is not evidence of silence or of the receiver's fader positions.
+      const sendAbsolute=output&&(f.cc!=null||f.note!=null);
+      if(!sendAbsolute&&curr===v)continue;
+      if(locked&&(f.route||f.level&&(output||v>curr)||f.key==='depth'&&output)){
+        skipped.push(f.key);continue
+      }
+      if(f.led!=null&&external){
+        const time=receipts.get(f.message);
+        if(curr===undefined||time==null||performance.now()-time>recentMs){skipped.push(f.key);continue}
+      }
+      if(f.note===9&&!external&&scope==='deck'&&decks.some(d=>d.leader===decks[i])&&curr!==v){
+        skipped.push(f.key);continue
+      }
+      steps.push({f,v,curr})
+    }
+    return {steps,skipped,active}
+  }
+  function apply(scope,i,custom,unlocked){
+    if(scope==='undo'&&!eligibleUndo())return msg('Deshacer no disponible para esta sesión');
+    window.djReleasePlan?.();
+    stopMixerMoves();
+    const {steps,skipped}=plan(scope,i,custom,unlocked);
+    const port=output,wasExternal=external;
+    const before=snapshot(fields),affected=new Set(steps.map(s=>s.f.i).filter(n=>n!=null));
+    const has=k=>steps.some(({f})=>f.key===k);
+    const fxReset=!external&&(scope==='all'||scope==='fx'||has('Beat FX')||has('effect')||has('target')||has('division'));
+    const enableFx=steps.find(s=>s.f.key==='Beat FX')?.v??(scope==='undo'&&!!fx);
+    const routeChange=has('curve')||steps.some(({f})=>f.key.endsWith('A/B'));
+    applying=true;
+    try{
+      if(fxReset)stopFX();
+      // Select the color algorithm before its knobs, without firing the UI's "zero all" shortcut.
+      const color=steps.find(s=>s.f.key==='color');
+      if(color)color.f.set(color.v);
+      if(!external){
+        for(const {f,v} of steps)if(f.led===3)f.set(v);
+        for(const n of affected)view(decks[n])?.querySelector('.platter')?.cancelJog?.()
+      }
+      for(const {f,v} of steps){
+        if(port!==output)break;
+        if(f.key==='color'||f.led===3&&!external)continue;
+        if(external&&f.led!=null){pulse(f.i,f.led);continue}
+        f.set(v);
+        if(f.note!=null&&port&&port===output)pulse(f.i,f.note)
+      }
+      if(port===output){
+        if(routeChange){
+          for(const d of decks)smooth(d.fade.gain,crossGain(d,+$('#cross').value,$('#curve').value))
+        }
+        for(const d of decks){
+          if(color&&!has((d.i+1)+' · FILTER'))setParam(d,'FILTER',d.values.FILTER);
+          if(affected.has(d.i)){
+            if(has((d.i+1)+' · LOW'))d.bass=0;
+            if(!external)updatePitch(d);
+            paint(d)
+          }
+        }
+        if(fxReset&&enableFx)startFX()
+      }
+    }finally{applying=false;dirty=true;refresh()}
+    if(port!==output||wasExternal!==external){undo=null;return msg('Envío interrumpido · comprueba el puerto y los controles en rekordbox')}
+    if(!port&&scope!=='undo'&&steps.length){
+      const keys=fields.filter(f=>!f.transient&&before[f.key]!==f.get());
+      undo=keys.length?{before:Object.fromEntries(keys.map(f=>[f.key,before[f.key]])),
+        after:snapshot(keys),tickets:decks.map(d=>d.ticket)}:null
+    }else if(port||scope==='undo')undo=null;
+    msg(names(scope,i)+' · '+(steps.length?steps.length+' ajustes':'Sin cambios')+
+      (port?' · MIDI enviado sin verificar · revisa FX y luces':'')+
+      (skipped.length?' · '+skipped.length+' omitidos':'')+(eligibleUndo()?' · Reset → Deshacer':''))
+  }
+  function open(scope='all',shortcut=false){
+    const i=selected,port=output,remote=external;
+    if(shortcut&&!port&&!live()&&scope!=='all')return apply(scope,i,false,false);
+    const grid=Object.entries(groups).map(([k,[,hint]])=>
+      '<button type="button" data-scope="'+k+'">'+names(k,i)+'<small>'+hint+'</small></button>').join('');
+    dialog('Reset · Mesa DJ',`<section class="resetBox">
+      <div class="group"><label for="resetSource">Volver a</label><select id="resetSource"><option value="factory">Fábrica</option><option value="user">Mi inicio</option></select>
+      <button id="saveStart">Guardar mi inicio</button></div>
+      <div id="resetAccess" role="status"></div>
+      <div class="resetGrid">${grid}</div>
+      <div class="resetNote"><strong id="resetSummary"></strong><div id="resetSafety"></div>
+        ${port?'<label><input type="checkbox" id="resetLevels"> Confirmo que rekordbox está en pausa. Incluir niveles, crossfader y Depth.</label><p>En Solo MIDI se alternan solo botones con retorno de los últimos 10 s. Comprueba Beat FX, CUE de master y sampler en rekordbox. El mapa carece de retorno para esos botones.</p>':''}
+        <details><summary>Ver controles y estado MIDI</summary><div id="resetChanges"></div></details>
+      </div>
+      <p>Conservas pistas, reproducción, Hot Cues, memoria, muestras y conexiones. El verde indica cambios frente a fábrica. El naranja indica un envío MIDI sin confirmar.</p>
+      <div class="group"><button id="cancelReset">Cancelar</button><button id="applyReset"></button></div>
+      <details><summary>Mi inicio, protección y atajos</summary>
+        <p>Mi inicio guarda las posiciones del mixer, asignaciones, velocidad del crossfader, ajustes de FX y sensibilidad del jog en este navegador. Selecciónalo para recuperarlo. El transporte vuelve a sus valores de fábrica. FX siempre apaga los efectos locales y centra Color.</p>
+        <p>Mayús + Enter · canal. Ins + Inicio · mixer. Ins + Mayús + Enter · todo. En Solo MIDI, Ins + Enter carga una pista. Deshacer recupera ajustes locales que no hayas vuelto a mover. No rebobina ni reactiva el reverso.</p>
+      </details>
+    </section>`);
+    const source=$('#resetSource'),save=$('#saveStart'),confirm=$('#applyReset'),levels=$('#resetLevels');
+    const access=$('#resetAccess');
+    const undoBtn=$('[data-scope="undo"]');
+    undoBtn.disabled=!eligibleUndo();
+    if(port)undoBtn.querySelector('small').textContent='Solo sin salida MIDI';
+    if(remote){
+      $('[data-scope="fx"] small').textContent='Centrar Color · revisar FX 1';
+      $('[data-scope="deck"] small').textContent='Canal, tempo, tono y luces';
+    }
+    function render(){
+      if(!panel.open||!confirm.isConnected)return;
+      if(port!==output||remote!==external){
+        confirm.disabled=true;access.textContent='Cambió la conexión. Vuelve a abrir Reset.';return
+      }
+      source.options[1].disabled=!profile;
+      source.disabled=scope==='undo'||scope==='fx';
+      if(source.disabled)source.value='factory';
+      const custom=source.value==='user';
+      const {steps,skipped,active}=plan(scope,i,custom,levels?.checked);
+      for(const el of all('[data-scope]'))if(el.getAttribute('aria-pressed')!==String(el.dataset.scope===scope))el.setAttribute('aria-pressed',el.dataset.scope===scope);
+      if(levels){levels.disabled=active;if(active)levels.checked=false}
+      deckLabel($('#resetSummary'),names(scope,i)+' · '+steps.length+' ajustes'+(port?' · MIDI conectado':' · Local'));
+      deckLabel($('#resetSafety'),(active?'Posible audio activo. Se protegen las subidas de nivel y el ruteo. EQ, filtro y FX pueden cambiar el nivel percibido. ':'')+
+        (skipped.length?skipped.length+' protegidos o sin confirmar. ':'')+
+        (port?'Cada valor MIDI enviado debe verificarse en rekordbox.':'')+
+        (steps.some(s=>s.f.color&&s.v!==0)&&((steps.find(s=>s.f.key==='color')?.v??$('#color').value)==='Noise')?' El ajuste Noise puede generar sonido incluso en pausa.':''));
+      const rows=steps.map(({f,curr,v})=>{
+        const midi=port&&(f.cc!=null||f.note!=null);
+        const state=remote&&f.led!=null?' · luz recibida':midi?' · enviar MIDI':' · local';
+        return f.key+'   '+(midi?'':display(f,curr)+' → ')+display(f,v)+state
+      });
+      if(skipped.length)rows.push('Sin tocar · '+skipped.join(', '));
+      if(port){
+        const waiting=fields.filter(f=>pending.has(f.message)).map(f=>f.key);
+        const confirmed=fields.filter(f=>performance.now()-receipts.get(f.message)<=recentMs)
+          .map(f=>f.key+' '+(decks[f.i].leds[f.led]?'ON':'OFF'));
+        if(confirmed.length)rows.push('✓ Retorno reciente · '+confirmed.join(', '));
+        if(waiting.length)rows.push('● Enviados sin confirmar · '+waiting.join(', '))
+      }
+      deckLabel($('#resetChanges'),rows.join('\n')||'Todo en su valor inicial');
+      deckLabel(confirm,scope==='undo'?'Deshacer reset':'Restaurar '+names(scope,i).toLowerCase());
+      confirm.disabled=!steps.length||scope==='undo'&&!eligibleUndo()
+    }
+    for(const el of all('[data-scope]'))el.onclick=()=>{scope=el.dataset.scope;render()};
+    source.onchange=render;
+    if(levels)levels.onchange=render;
+    save.disabled=external;
+    if(external)save.title='Guarda tu configuración desde el mixer local';
+    save.onclick=()=>{
+      if(profile&&save.dataset.ready!=='yes'){
+        save.dataset.ready='yes';access.textContent='Pulsa de nuevo para reemplazar Mi inicio.';return
+      }
+      const p=snapshot(presetFields);
+      try{
+        if(!valid(p))throw Error();
+        localStorage.setItem(storage,JSON.stringify(p));profile=p;
+        save.dataset.ready='';access.textContent='Mi inicio guardado en este navegador.';
+        if(!source.disabled)source.value='user';render()
+      }catch{access.textContent='No se pudo guardar Mi inicio en este navegador.'}
+    };
+    $('#cancelReset').onclick=()=>panel.close();
+    confirm.onclick=()=>{
+      if(port!==output||remote!==external||scope==='undo'&&!eligibleUndo())return render();
+      panel.close();apply(scope,i,source.value==='user',levels?.checked)
+    };
+    render();
+    $('#cancelReset').focus({preventScroll:true});
+    // Update only while visible. A sustained Play lamp locks levels, silence is never assumed.
+    const timer=setInterval(()=>{if(!panel.open||!confirm.isConnected)clearInterval(timer);else render()},600)
+  }
+  button.onclick=()=>open();
+  return {open,refresh,sent,received,touch(){dirty=true},get applying(){return applying},
+    disconnect(){undo=null;pending.clear();receipts.clear();dirty=true}}
+}
+
 function demo(d){
   const pcm=makeDemo(d.i%2),b=ctx.createBuffer(1,pcm.length,24000);
   b.copyToChannel(pcm,0);prepare(d,b,d.i%2?'02 · Neon Drift':'01 · Orbital Run',174,true)
 }
 
 const lessons={
+ deskReset:['Reset · Restaurar la mesa','Elige canal, deck, mixer, FX o todo. El número cuenta cambios frente a fábrica.','Verde indica un cambio. Naranja indica envío MIDI sin confirmar. Guarda Mi inicio para recuperar tu mezcla. Ins + Inicio restaura el mixer.','Ins + Mayús + Enter'],
  tutorial:['Tutorial · DJ Academy','Abre la guía flotante sin parar la mezcla.','Elige Explorar para identificar controles. Arrastra el título y ajusta la opacidad con ◐.','Alt + U'],
  aiDJ:['Agent Studio · F10','Conecta un cliente MCP o practica transiciones locales.','Empieza con Solo lectura. Toca la mesa para cancelar una transición.'],
  aiCancel:['Tomar control','Cancela la automatización y conserva la posición actual.','La música en curso continúa.'],
@@ -3623,6 +4025,8 @@ $('#manual').onclick=manual;
 const appIcon=document.createElement('link');
 appIcon.rel='icon';appIcon.href=$('header img').src;document.head.append(appIcon);
 rails();mixer();build(0);build(1);focusDeck(decks[0],'VOL',false);showSpeed();
+deskReset=setupResetDesk();
+for(const type of ['input','change','click'])$('.desk').addEventListener(type,()=>deskReset.touch());
 demo(decks[0]);demo(decks[1]);setupDeskView();requestAnimationFrame(frame);
 if(winKey){
   midiAccess=windowsMidi();

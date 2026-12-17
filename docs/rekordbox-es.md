@@ -141,6 +141,19 @@ Un destello breve confirma que pulsaste el control. En Solo MIDI, las luces de e
 
 En modo local, los pads vacíos se ven tenues. Los medidores muestran picos de muestra y mantienen el máximo durante 700 ms. El indicador de Beat FX muestra el intervalo configurado en milisegundos. En Solo MIDI consulta los niveles y el tiempo del efecto en rekordbox.
 
+## Reset con rekordbox
+
+1. Selecciona el canal con F o J y abre **↺ Reset** junto a MIDI. En horizontal, abre primero **☰** si la barra está oculta.
+2. Selecciona **Canal**, **Deck**, **Mixer**, **FX** o **Todo**. Abre **Ver controles y estado MIDI** para consultar los envíos previstos, el retorno reciente y los controles protegidos.
+3. Deja la protección activa durante una mezcla. Para incluir niveles, Trim, mezcla de auriculares, crossfader y Depth, pausa primero rekordbox, baja la escucha y marca la casilla. Comprueba el resultado antes de pulsar Play. La EQ y el filtro pueden cambiar mucho el nivel percibido.
+4. Si ves naranja, Vigilio envió una orden y no tiene confirmación. El perfil actual no devuelve las posiciones de las perillas. Verifica los valores en rekordbox. El verde marca diferencias frente a fábrica en la consola.
+
+**Mayús + Enter** restaura el canal, **Ins + Inicio** el mixer e **Ins + Mayús + Enter** abre la revisión completa. **Ins + Enter** sigue cargando la pista en Solo MIDI.
+
+Con el mapa incluido, Tempo Reset y Key Reset tienen órdenes propias. En Solo MIDI, Vigilio solo alterna Sync, PFL, Loop, Quantize, Slip, Vinyl y Master Tempo si recibió su luz durante los últimos diez segundos y el estado difiere del objetivo. Después de enviar la orden espera otro retorno antes de repetirla.
+
+**FX** centra los controles Color en los cuatro canales. Comprueba el botón FX 1, Master Cue y Sampler Cue en rekordbox porque carecen de retorno en este mapa. Depth controla el parámetro asignado en tu perfil. En modo local con salida MIDI abierta también se envían valores absolutos, mientras que los botones de estado se restauran localmente. **Deshacer** solo está disponible sin salida MIDI. El reset conserva los puntos de cue, los temas cargados y el puerto.
+
 ## Alcance
 
 Consulta títulos, formas de onda, porcentajes y valores de mezcla en rekordbox. Elige allí la curva y asignación del crossfader y el tipo de Color FX. La preescucha separada requiere configurar salidas distintas para Master y auriculares en las preferencias de audio de rekordbox. MIDI solo transporta órdenes e indicadores.

@@ -167,6 +167,23 @@ The two **SEARCH** buttons above CUE move within the current track. Tap to move 
 
 **Reset values.** Trim and EQ return to 0 dB, the filter to center and channel volume to 80%. Double-click the master slider to return it to 75%. The colored readout above the mixer identifies the channel and control. Clicking it resets that control.
 
+### Reset a channel, deck or the desk
+
+Open **↺ Reset** beside **MIDI**. On small screens, open the tools menu first. Select **Canal**, **Deck**, **Mixer**, **FX** or **Todo**, check the affected controls and confirm. The badge counts changes from factory values across all four decks. Green marks a change. Amber marks a MIDI send with no confirmation.
+
+| Shortcut | Action |
+|---|---|
+| Shift + Enter | Reset the selected mixer channel |
+| Insert + Home | Reset the mixer in either mode |
+| Insert + Shift + Enter | Review the full reset |
+| Insert + Enter | Reset the local mixer or load a track in MIDI-only mode |
+
+Channel and mixer shortcuts apply immediately when local audio is idle and MIDI is disconnected. While playing, check the preview. It protects routing and prevents automatic increases in trim, master, channel, headphone and sampler levels. EQ, filters and effects can still change perceived loudness. A deck leading another synced deck keeps its tempo during a single-deck reset.
+
+**Guardar mi inicio** saves mixer positions, assignments, crossfader speed, FX controls and jog sensitivity in this browser. Select **Mi inicio** to recall those settings. **FX** always uses neutral settings. **Deshacer** restores the last local reset for unchanged controls while the same tracks remain loaded. It does not rewind audio or restart reverse playback. Cue points, samples, routing devices, keyboard bindings and library files stay intact.
+
+With MIDI connected, confirm that playback is paused before including levels and crossfader. Only mapped absolute messages and supported switches with recent feedback can be reset remotely. Check FX and levels in rekordbox. See the [Spanish MIDI guide](docs/rekordbox-es.md#reset-con-rekordbox).
+
 ### Dials and live help
 
 Hover, tap or tab to a control to read the help strip. Use **F1** to search the manual. Drag a dial vertically and hold **Shift** for finer movements. Use **Home** on a focused dial, fader or selector. Double-click or right-click a dial or slider to restore its starting value. On a touch screen, tap **↺** in the help strip or next to an audio level. Momentary controls and toggles have their own release or off action.
@@ -235,6 +252,7 @@ node test-listening.cjs
 node test-academy.cjs
 node test-cabina.cjs
 node test-mixer.cjs
+node test-reset.cjs
 node test-midi.cjs
 node test-pwa.cjs
 node test-touch.cjs
