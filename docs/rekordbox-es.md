@@ -2,14 +2,83 @@
 
 [Volver a Vigilio DJ](../README.md) · [Abrir la mesa web](https://vigilioyonatan.github.io/Pioneer-DJ-DDJ-1000---virtual/)
 
-Para practicar con las dos pistas de demostración basta la versión web. Para usar el puente de Windows, descarga el [ZIP del proyecto](https://github.com/VigilioYonatan/Pioneer-DJ-DDJ-1000---virtual/archive/refs/heads/main.zip), descomprímelo y conserva juntos los archivos. La página de GitHub Pages no ejecuta el puente de Python.
+**Objetivo** — Pulsa **Q** en Vigilio DJ y comprueba que avanza la pista del Deck 1 **en rekordbox**. Pulsa otra vez para pausarla. El sonido sale por el dispositivo elegido en rekordbox.
 
-## Para tocar
+[Descargar Vigilio-DJ.csv](https://raw.githubusercontent.com/VigilioYonatan/Pioneer-DJ-DDJ-1000---virtual/main/Vigilio-DJ.csv) · [Diagnóstico](#diagnóstico) · [Atajos](#atajos-de-los-decks) · [Puente para Windows](#alternativa-con-python-en-windows)
 
-1. Mantén abierto loopMIDI con el puerto **loopMIDI Port**. La herramienta local de Windows busca ese nombre exacto.
-2. En rekordbox abre **Performance**, carga una canción y cierra Ajuste MIDI con **LEARN** desactivado.
-3. Ejecuta [Vigilio DJ MIDI.cmd](../Vigilio%20DJ%20MIDI.cmd). Requiere Python 3.10 o posterior disponible como `python`. El puente local sirve [la mesa](http://127.0.0.1:18739/) y comprueba el retorno del puerto. Deja la consola abierta.
-4. Con **MIDI OUT** visible, haz clic dentro de la mesa y cierra los paneles. Pulsa **Q** o **P**. Repite para pausar. La canción, el reloj y la salida de audio están en rekordbox.
+Si ya importaste el perfil y ves las asignaciones, abre loopMIDI, inicia rekordbox en **PERFORMANCE** y ve directamente al [paso 3](#3-conectar-la-mesa-web).
+
+## 1. Preparar Windows
+
+1. Instala [rekordbox](https://rekordbox.com/en/download/). Comprueba que tienes acceso al control MIDI en **PERFORMANCE**. En rekordbox 7 consulta [los planes con MIDI LEARN](https://rekordbox.com/en/plan/) o [los equipos Hardware Unlock compatibles con esa función](https://rekordbox.com/en/support/faq/v7/#faq-q700017). Vigilio DJ y loopMIDI por sí solos no desbloquean funciones.
+2. Descarga [loopMIDI de Tobias Erichsen](https://www.tobias-erichsen.de/software/loopmidi.html), instálalo y ábrelo. Si **loopMIDI Port** ya está en la lista, úsalo. Si falta, escribe ese nombre en **New port-name** y pulsa **+**. Déjalo ejecutándose, aunque esté minimizado en la bandeja de Windows.
+3. Guarda el [perfil del repositorio](../Vigilio-DJ.csv) con **Download raw file**. Si el enlace directo muestra texto, usa **Ctrl + S** y comprueba que el archivo termina en `.csv`. Evita abrirlo y volverlo a guardar en Excel, porque puede alterar los códigos y separadores.
+
+La vía web usa [Web MIDI](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API) en el mismo equipo que rekordbox. Prueba Chrome o Edge de escritorio. Python solo hace falta para la alternativa local.
+
+## 2. Importar el perfil en rekordbox
+
+1. Abre rekordbox después de crear el puerto, elige **PERFORMANCE** y carga una pista local en el Deck 1. A volumen bajo, prueba Play y pausa en el propio rekordbox. Así verificas el audio antes de conectar el controlador.
+2. Abre **MIDI → Ajuste MIDI** y elige **loopMIDI Port** en **Connected device**. Si también aparece **Vigilio DJ**, son puertos distintos. Elige el mismo en ambos programas. El puente de Windows requiere el nombre exacto **loopMIDI Port**.
+3. **Guarda una copia con EXPORT antes de importar.** IMPORT reemplaza el mapa del dispositivo seleccionado. Si ya tienes este perfil y funciona, conserva tus ajustes. Para instalarlo, pulsa **IMPORT**, selecciona `Vigilio-DJ.csv` y acepta. Para volver atrás, importa la copia guardada. Consulta las secciones 3.6 y 3.7 de la [guía oficial de MIDI Learn](https://cdn.rekordbox.com/files/20241203210623/rekordbox7.0.5_midi_learn_operation_guide_EN.pdf#page=8).
+4. Busca **PlayPause** en DECK y **ChannelFader** y **CrossFader** en MIXER. Desactiva **LEARN** y cierra Ajuste MIDI. Si el panel está vacío, comprueba el puerto antes de volver a importar.
+
+## 3. Conectar la mesa web
+
+1. Abre [Vigilio DJ](https://vigilioyonatan.github.io/Pioneer-DJ-DDJ-1000---virtual/) en una sola pestaña. Pulsa **F7** o **MIDI**. Si la barra está oculta, abre **Mostrar herramientas**. Autoriza el acceso MIDI del sitio.
+2. En **Salida del controlador** selecciona **loopMIDI Port**. Activa **Solo MIDI** para que la mesa deje de reproducir sus demos y controle rekordbox. Hazlo antes de empezar la sesión porque detiene el audio local.
+3. Con **LEARN** apagado, pulsa **Probar retorno**. El mensaje «Retorno confirmado · prueba Play en rekordbox» indica que el mensaje de prueba volvió por el puerto virtual. Todavía falta comprobar el deck.
+4. Cierra con **Esc** o **×**. **F7 abre el panel**. Con el panel abierto se bloquean los atajos de interpretación. Haz clic en una zona libre de la mesa para devolverle el foco.
+
+## 4. Comprobar el recorrido completo
+
+Pulsa **Q** con el Deck 1 visible. Mira el contador en rekordbox y vuelve a pulsar **Q** para pausar. Con otra pista en el Deck 2 repite con **P**. Si has reasignado teclas, consulta **Atajos** o **F2**.
+
+| Qué observas | Qué confirma | Qué comprobar después |
+| --- | --- | --- |
+| Retorno confirmado | Funciona el recorrido de prueba por loopMIDI, CC 119 del canal 16 | Cierra el panel y pulsa Play |
+| **F7 → Último control enviado** muestra `9000 · 127` | Vigilio envió Play/Pausa del Deck 1 | Comprueba que el contador se mueve en rekordbox |
+| El contador avanza y se detiene con Q | rekordbox responde al control | Revisa el audio y prueba un fader a volumen bajo |
+| **MIDI IN/OUT** y punto verde en la pantalla del deck | Llegó al menos un mensaje de luces para ese deck | Verifica Play y pausa en rekordbox, ya que un indicador puede parpadear en espera |
+
+El botón superior puede seguir mostrando **MIDI OUT** aunque el deck ya reciba luces. El perfil incluye **471 asignaciones de entrada** y **32 de retorno**. Las órdenes usan los canales 1–4 y los indicadores usan 5–8.
+
+| Deck | Tecla inicial | PlayPause MIDI IN | Luz MIDI OUT |
+| --- | --- | --- | --- |
+| 1 | Q | `9000` | `9400` |
+| 2 | P | `9100` | `9500` |
+| 3 | 5 para cambiar de capa y luego Q | `9200` | `9600` |
+| 4 | 6 para cambiar de capa y luego P | `9300` | `9700` |
+
+## Diagnóstico
+
+| Síntoma | Qué hacer |
+| --- | --- |
+| Falta el puerto | Comprueba que loopMIDI sigue abierto y que el puerto aparece en su lista. Vuelve a abrir rekordbox y recarga la mesa después de crear el puerto. |
+| F7 no ofrece salidas | Revisa el permiso MIDI del sitio en el navegador. Usa la página HTTPS en Chrome o Edge. Si Web MIDI sigue indisponible, prueba el puente. |
+| Hay retorno y sale `9000`, pero el deck no arranca | Verifica PERFORMANCE, el puerto, la fila PlayPause del Deck 1 y que la pista esté cargada y fuera del final. Cierra los dos paneles MIDI con LEARN apagado. |
+| Se mueve el deck equivocado | Mira los números de capa. **5** alterna 1/3 y **6** alterna 2/4. |
+| Funciona Play, pero faltan luces | Comprueba la columna MIDI OUT del perfil y que la entrada y salida del puerto tengan el mismo nombre. Una asignación manual de Play puede carecer del retorno esperado. |
+| El reloj avanza en silencio | En rekordbox revisa dispositivo de audio, salida Master, trim, fader de canal y crossfader. Para auriculares configura una salida independiente. |
+| Oyes también la demo o recibes órdenes duplicadas | Activa Solo MIDI y deja una sola mesa conectada. Evita ejecutar el puente y la pestaña web al mismo tiempo. |
+| Quieres volver al audio local | En **F7** elige **Desconectado**. Apagar solo **Solo MIDI** permite que sigan saliendo órdenes MIDI. |
+
+### Diagnosticar una sola tecla con LEARN
+
+Hazlo únicamente si necesitas comprobar una asignación y ya guardaste tu perfil. En rekordbox elige **DECK → PlayPause → Deck 1**. Activa **LEARN**. Cierra el panel de Vigilio y pulsa **Play** en el deck izquierdo con el 1 visible. Comprueba `9000` en MIDI IN, desactiva **LEARN** y cierra Ajuste MIDI. Evita **Probar retorno** durante el aprendizaje para no asignar por error el mensaje de prueba.
+
+## Alternativa con Python en Windows
+
+El puente usa WinMM en el equipo local. Conserva los pasos 1 y 2. Sustituye la conexión web del paso 3 por lo siguiente.
+
+1. Desconecta la pestaña web. Instala [Python para Windows](https://www.python.org/downloads/windows/) 3.10 o posterior y comprueba en PowerShell que `python --version` funciona. El puente utiliza la biblioteca estándar.
+2. [Descarga el ZIP del proyecto](https://github.com/VigilioYonatan/Pioneer-DJ-DDJ-1000---virtual/archive/refs/heads/main.zip) y extrae la carpeta completa. Conserva juntos [Vigilio DJ MIDI.cmd](../Vigilio%20DJ%20MIDI.cmd), [midi_windows.py](../midi_windows.py) e [index.html](../index.html).
+3. Con **loopMIDI Port** abierto, ejecuta **Vigilio DJ MIDI.cmd**. También puedes abrir PowerShell en la carpeta extraída y ejecutar `python -B midi_windows.py`. Si tienes el lanzador de Windows disponible como `py`, usa `py -3 -B midi_windows.py`.
+4. Espera **retorno OK** y utiliza la pestaña [local](http://127.0.0.1:18739/) que abre el puente. Mantén abierta la consola. La mesa elige el puerto y activa Solo MIDI automáticamente. Repite el paso 4 de comprobación con **Q**.
+
+Si aparece «Sin retorno», revisa el nombre del puerto y vuelve a ejecutar el lanzador. El puente escucha en `127.0.0.1:18739` y termina tras dos minutos sin solicitudes de la página. Para cerrarlo al terminar, desconecta la mesa, cierra la pestaña local y pulsa **Ctrl + C** en su consola. GitHub Pages sirve la mesa web y no ejecuta Python.
+
+## Atajos de los decks
 
 | Acción | Izquierda | Derecha |
 | --- | --- | --- |
@@ -42,14 +111,6 @@ Usa Mayús con los pads para acceder a los cuatro siguientes. **F2** muestra los
 
 Si estás editando un campo o usando otro deslizador, sus flechas pueden controlar ese elemento. Pulsa F o J para volver al mezclador. El navegador guarda la velocidad por sitio. La página publicada y el puente local guardan sus ajustes por separado.
 
-## Perfil y recuperación
-
-El perfil se importa una vez por puerto. En otro equipo, abre **MIDI** en rekordbox, selecciona **loopMIDI Port**, exporta cualquier mapeo que quieras conservar y usa **IMPORT** con [Vigilio-DJ.csv](../Vigilio-DJ.csv). El perfil contiene 471 asignaciones de entrada y 32 de salida. Las luces usan exclusivamente los canales 5–8, separados de los mensajes de control de los canales 1–4. Si necesitas volver a la configuración anterior, importa la copia que exportaste antes de cambiar de perfil.
-
-- **Q debe mostrar 9000** en el Deck 1 y **P debe mostrar 9100** en el Deck 2. Si ves 9200 o 9300, cambia de capa con 5 o 6. Si el tema llegó al final, vuelve al inicio en rekordbox antes de probar.
-- **F7 → Probar retorno** comprueba el recorrido por loopMIDI con un mensaje de prueba en el canal 16. Desactiva LEARN antes de probarlo. Verifica después que avanza el reloj del deck.
-- Si el puente se cierra, vuelve a ejecutar el lanzador y usa la pestaña nueva. El puente escucha solo en el equipo local y termina tras dos minutos sin actividad de la página.
-
 ## Solo MIDI · perfil v2
 
 - **Biblioteca**. Selecciona el deck con F o J. Alt + ↑ o ↓ recorre las pistas, Alt + ← o → cambia de carpeta y Alt + Enter carga la selección. AREA cambia de panel.
@@ -70,5 +131,3 @@ En modo local, los pads vacíos se ven tenues. Los medidores muestran picos de m
 ## Alcance
 
 Consulta títulos, formas de onda, porcentajes y valores de mezcla en rekordbox. Elige allí la curva y asignación del crossfader y el tipo de Color FX. La preescucha separada requiere configurar salidas distintas para Master y auriculares en las preferencias de audio de rekordbox. MIDI solo transporta órdenes e indicadores.
-
-Para mezclar en el navegador sin enviar datos a rekordbox, elige **F7 → Desconectado** o abre [index.html](../index.html) directamente. Desactivar solo el botón **Solo MIDI** permite usar audio local y seguir enviando MIDI.

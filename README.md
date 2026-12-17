@@ -15,7 +15,7 @@
   · <a href="#demos">Demos</a>
   · <a href="#keyboard-guide">Shortcuts</a>
   · <a href="#rekordbox">rekordbox</a>
-  · <a href="docs/rekordbox-es.md">Guía en español</a>
+  · <a href="docs/rekordbox-es.md">Instalar y conectar rekordbox (ES)</a>
 </p>
 
 ![Vigilio DJ running Orbital Run and Neon Drift at 174 BPM with the four-channel mixer between the decks](media/console.png)
@@ -177,7 +177,7 @@ Vigilio DJ is an independent, DDJ-1000-inspired controller. Local playback and e
 
 1. Create a virtual MIDI port. For the included Windows bridge, name it **loopMIDI Port**.
 2. In a rekordbox setup with MIDI mapping available, back up your mapping first. Select the port and import [Vigilio-DJ.csv](Vigilio-DJ.csv). Turn off LEARN and close the MIDI settings.
-3. Choose a connection. In a browser with Web MIDI, open **F7** and select your virtual port. For the Windows bridge, [download the ZIP](https://github.com/VigilioYonatan/Pioneer-DJ-DDJ-1000---virtual/archive/refs/heads/main.zip), extract it and run **Vigilio DJ MIDI.cmd** with Python 3.10+ installed as `python`. Use the local tab opened by the launcher. GitHub Pages serves the web console only.
+3. Choose one connection. In a browser with Web MIDI, press **F7**, allow MIDI access, select the same port and enable **Solo MIDI**. Close the panel with **Esc**. Alternatively, for the Windows bridge, [download the ZIP](https://github.com/VigilioYonatan/Pioneer-DJ-DDJ-1000---virtual/archive/refs/heads/main.zip), extract it and run **Vigilio DJ MIDI.cmd** with Python 3.10+ installed as `python`. Use the local tab opened by the launcher. GitHub Pages serves the web console only.
 4. Load a track in rekordbox. Focus the console and press **Q** for deck 1. Verify playback on the rekordbox clock. To browse from the console, use **F** or **J**, **Alt + arrows**, then **Alt + Enter** to load.
 
 The profile has 471 distinct input mappings and 32 feedback mappings. A brief flash acknowledges a key press. Persistent MIDI indicators require feedback from rekordbox. For port checks, recovery and limitations, see the [Spanish connection guide](docs/rekordbox-es.md).
