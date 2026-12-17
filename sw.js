@@ -1,6 +1,6 @@
 // Versioned app shell only. Never intercept tracks, MIDI, the Windows bridge or other Pages sites.
 'use strict';
-const release='dj-17',prefix='vigilio-dj-shell-';
+const release='dj-18',prefix='vigilio-dj-shell-';
 const cacheId=prefix+release;
 const root=self.registration.scope;
 const url=file=>new URL(file,root).href;

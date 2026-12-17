@@ -112,6 +112,12 @@ Both clips use the built-in tracks. The previews show the mixer. Click either on
 
 ## Keyboard guide
 
+Click **Atajos** beside **Teclado** or press **F2** to show the active shortcuts directly on the console. Press again to hide them. **F3** opens the key editor. The badges follow your custom assignments, deck layers and local or MIDI mode.
+
+- **⇧** means Shift. Hold it for the second row of pads, loop resizing and four-beat jumps. **↻** marks the next pad mode.
+- Select a mixer channel to move its **Alt** shortcuts and **T + 1–6** labels. Use **↑ ↓** to adjust the selected control and **Enter** to reset it.
+- **← →** move the crossfader. **Space** centers it. Use **Tab** to reach controls without a dedicated shortcut.
+
 ### Decks
 
 | Action | Left · 1 / 3 | Right · 2 / 4 |
@@ -126,6 +132,10 @@ Both clips use the built-in tracks. The previews show the mixer. Click either on
 | Switch deck layer | 5 | 6 |
 | Nudge down / up | Z / X | N / M |
 | Cut or restore bass | C | Comma |
+| Set cue | G | H |
+| Tempo down / up | S / D | K / L |
+| Cycle pad mode | B | Y |
+| Echo | V | Period |
 | First four pads | 1–4 | 7–0 |
 
 Hold **Shift** for the second row of pads. **F1** opens the manual, **F2** shows key labels, and **F3** lets you remap paired deck keys. **F4** starts or saves a recording of the local master. Use **F6** to configure audio outputs and **F7** for MIDI.

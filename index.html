@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-17">
+<meta name="vigilio-dj-release" content="dj-18">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -33,7 +33,7 @@ section{background:linear-gradient(125deg,#1b1e24,#111317 80%);border:1px solid 
 .knob:before,.knob:after{content:"";position:absolute}.knob:before{inset:3px;border-radius:50%;background:linear-gradient(140deg,#41444b,#17191e 70%);border:2px solid #060709;box-shadow:inset 0 1px #ffffff4a,0 2px 4px #0008}.knob:after{width:2px;height:31%;left:calc(50% - 1px);top:10%;background:#fff;transform-origin:50% 129%;transform:rotate(calc(var(--a) - 135deg))}.knob span{position:absolute;top:96%;left:50%;transform:translateX(-50%);font:9px monospace;color:#a6adba}.knob{margin-bottom:10px}.knob:focus-visible{outline:2px solid white}
 .faders{display:flex;gap:10px;align-items:center}.faders input{height:clamp(100px,15vh,170px)}.meter{width:5px;height:clamp(100px,15vh,170px);background:repeating-linear-gradient(to top,#0000 0 4px,#15181e 4px 6px),linear-gradient(#ff645c 10%,#ffd272 25%,#59d19c 50%);position:relative}.meter i{display:block;height:100%;background:#272b32}.cross{padding:10px;border-top:1px solid #333943}.cross input{width:80%}
 footer{padding:15px 0;letter-spacing:.4px;text-transform:none;font-size:12px;flex-wrap:wrap}kbd{border:1px solid #414651;border-radius:4px;background:#1b1f26;color:#e7eaf1;padding:3px 5px;font:11px monospace}
-dialog{width:min(680px,96vw);background:#15181e;color:white;border:1px solid #424651;border-radius:14px;padding:22px;box-shadow:0 20px 80px #000b}dialog::backdrop{background:#050608bf}h2{margin:0;font-size:19px}p{color:#b6bfce;line-height:1.6}.list{max-height:52vh;overflow:auto;display:grid;gap:5px;margin:12px 0}.list button{text-align:left;overflow:hidden;text-overflow:ellipsis}.list .row{padding:5px;border-bottom:1px solid #292e36}.wide{width:100%}dialog .group{flex-wrap:wrap}dialog select{max-width:100%}.hint [data-key]{position:relative}.hint [data-key]:after{content:attr(data-key);position:absolute;right:0;top:-6px;background:#edf4ff;color:black;padding:2px 4px;border-radius:3px;font:10px monospace;z-index:3}.warn{color:#ffbd76}
+dialog{width:min(680px,96vw);background:#15181e;color:white;border:1px solid #424651;border-radius:14px;padding:22px;box-shadow:0 20px 80px #000b}dialog::backdrop{background:#050608bf}h2{margin:0;font-size:19px}p{color:#b6bfce;line-height:1.6}.list{max-height:52vh;overflow:auto;display:grid;gap:5px;margin:12px 0}.list button{text-align:left;overflow:hidden;text-overflow:ellipsis}.list .row{padding:5px;border-bottom:1px solid #292e36}.wide{width:100%}dialog .group{flex-wrap:wrap}dialog select{max-width:100%}.warn{color:#ffbd76}
 @media(max-width:1020px){.desk{gap:6px;grid-template-columns:1fr 27% 1fr}section,.mixer{padding:9px}.wheelbox{gap:4px;grid-template-columns:45px 1fr 38px}.center small{font-size:8px}.chips{display:none}.mixer{gap:5px}.transport button{font-size:10px}.faders{gap:6px}}
 @media(max-width:800px){.desk{grid-template-columns:1fr 1fr}.mixer{order:3;grid-column:1/-1}header{flex-wrap:wrap}.channels{gap:8px}.strip{background:#111317}.wheelbox{min-height:190px}.desk{row-gap:12px}main{padding:10px}.center small{display:none}}
 @media(max-width:620px){.desk{display:flex;flex-direction:column}header span{display:none}.deck{gap:11px}.platter{max-width:250px}.transport button{font-size:12px}.wheelbox{padding:10px}.mixer{order:0}}
@@ -672,10 +672,61 @@ body.fit{
 #aiDJ{color:#82edcc}#aiDJ.lit{box-shadow:inset 0 -3px #70edb0}#aiCancel{color:#ffbf75}#aiCancel[hidden]{display:none!important}
 #agentUI{display:grid;gap:14px;line-height:1.45;min-width:0}#agentUI>*{min-width:0;margin:0}#agentUI pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}#agentUI :is(b,output,summary,#aiGo){color:#81efca}#agentUI summary{cursor:pointer}#agentUI :is(select,input){min-width:0;max-width:100%;padding:6px}#agentUI h3{border-top:1px solid #485060;padding-top:14px}#agentUI .group{gap:8px}#agentUI #aiKey{flex:1 1 180px}
 #tutorial{display:inline-flex;align-items:center;gap:6px}#tutorial svg,#tutorial[aria-expanded=true]{color:#81edce}
+/* Badges stay attached when the console zooms. They never intercept a gesture. */
+#showKeys{display:inline-flex;align-items:center;gap:6px}
+#showKeys svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+#showKeys[aria-pressed=true]{background:#143a34;border-color:#73ecc3;color:#adffe2}
+.hint :is(button,.pitchpanel,.cross .row,.mixer>.row)[data-hot]{position:relative}
+.hint [data-hot]:not(:disabled)::after{
+  content:attr(data-hot);position:absolute;z-index:5;top:-6px;right:-2px;pointer-events:none;
+  padding:1px 3px;border:1px solid #98c3de;border-radius:4px;background:#d9efff;color:#0a1928;
+  box-shadow:0 1px 4px #000a;font:800 10px/1.1 ui-monospace,monospace;letter-spacing:0;
+  white-space:pre;word-spacing:normal;text-align:center;text-shadow:none;text-transform:none
+}
+.hint #topTools [data-hot]::after{top:-5px}
+.hint .deck .platter[data-hot]::after{top:75%;right:50%;transform:translateX(50%);padding:3px 7px}
+.hint .deck .pitchpanel[data-hot]::after{top:1%;right:0;line-height:1.35}
+.hint .deck [data-hot^="Alt"]::after,.hint .midiTools [data-hot]::after{background:#ffe4b1;border-color:#ffc666}
+.hint .deck .deckbar [data-hot]::after{top:-8px}
+.hint .deck .leftRail button[data-hot]::after{right:-8px;top:-7px}
+.hint .deck .rightRail button[data-hot]::after{left:-8px;right:auto;top:-7px}
+.hint .deck .pitchpanel button[data-hot]::after{right:auto;left:-3px;top:-8px}
+.hint .deck .number[data-hot]::after{right:-7px}
+.hint:not(.remote).clearPads .deck:is(:has([data-mode="0"][aria-pressed=true]),:has([data-mode="4"][aria-pressed=true])) .pads button[data-hot]::after{
+  content:'⌫ ' attr(data-hot);background:#ffabb7;border-color:#ff7388;color:#340a13
+}
+.hint .deck .pads [data-hot]::after{top:0;right:0}
+.hint .cross .row[data-hot]::after,.hint .mixer>.row[data-hot]::after{top:auto;right:auto;left:9%}
+.hint .cross .row[data-hot]::after{left:12%}
+.hint #mixReset[data-hot]::after,.hint #crossSpeed[data-hot]::after{top:50%;right:0;transform:translate(92%,-50%)}
+.hint .strip .LOW[data-hot]::after{top:-4px;right:-9px}
+.hint .strip.focus .LOW[data-hot]::after{top:-5px;right:-10px}
+.hint .strip.focus .LOW span[data-mix]::after{transform:translate(-60%,-36%)}
+.hint .tempo button[data-hot]::after{top:0;right:-20px}
+.hint .mixer>.row[data-hot]::after{left:18%}
+.hint .deck .padTabs:last-child button[data-hot]::after{top:auto;bottom:-5px}
+.hint .deck .deckbar [data-action=loopIn]::after{right:3px}
+.hint .strip.focus .editing [data-mix]::after,.hint .strip.focus .editing[data-mix]::after{content:attr(data-mix) ' ↑↓'}
+.hint.shift .deck .pitchpanel[data-hot]::after{display:none}
+.hint.shift .deck .platter[data-hot]::after{display:none}
+.hint.shift .deck [data-half]::after{content:attr(data-half);background:#73ffca;border-color:#38dba2}
+.hint .strip.focus .editing [data-mix]::after,.hint .strip.focus .editing[data-mix]::after,
+.hint [data-hot].down::after,.hint.shift .pads button:nth-child(n+5)::after,
+.hint.selectMix .strip.focus [data-mix]::after{background:#73ffca;color:#052218;border-color:#38dba2}
+.hint.shift .pads button:nth-child(-n+4)::after,
+.hint.selectMix [data-hot][data-mixer-key]::after{opacity:.3}
+@container (max-width:355px){
+  .hint .desk [data-hot]:not(:disabled)::after{font-size:9px;padding:1px 2px}
+  .hint .mixer #mixReset[data-hot]::after,.hint .mixer #crossSpeed[data-hot]::after{top:-4px;transform:none}
+}
+@media(max-width:1050px){
+  header .group #showKeys{padding-inline:7px}
+  header .group #showKeys svg{display:none}
+}
 #tutorial[aria-busy=true]{cursor:progress;opacity:.75}
 </style>
 <header id="topTools"><div class="group"><img src="data:image/png;base64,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" alt=""><strong>Vigilio <em>DJ</em></strong></div>
-<div class="group"><button id="library" aria-label="Biblioteca">♬ <span>Biblioteca</span></button><button id="keys" aria-label="Teclado">⌨ <span>Teclado</span></button><button id="manual">? Manual</button><button id="tutorial" title="Tutorial · Alt + U" aria-label="Tutorial" aria-controls="academy" aria-expanded="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8"/></svg><span>Tutorial</span></button><button id="aiDJ" aria-label="Agent Studio DJ" title="Agent Studio · F10"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 7V3H9M8 12v4m8-4v4"/></svg></button><button id="midi">MIDI</button></div>
+<div class="group"><button id="library" aria-label="Biblioteca">♬ <span>Biblioteca</span></button><button id="keys" aria-label="Teclado">⌨ <span>Teclado</span></button><button id="showKeys" type="button" aria-pressed="false" aria-keyshortcuts="F2" title="Mostrar atajos en la mesa · F2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 9h2m3 0h2m3 0h2M6 12h2m3 0h2m3 0h2M8 16h8"/></svg>Atajos</button><button id="manual">? Manual</button><button id="tutorial" title="Tutorial · Alt + U" aria-label="Tutorial" aria-controls="academy" aria-expanded="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8"/></svg><span>Tutorial</span></button><button id="aiDJ" aria-label="Agent Studio DJ" title="Agent Studio · F10"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 7V3H9M8 12v4m8-4v4"/></svg></button><button id="midi">MIDI</button></div>
 <div class="group"><button id="install" hidden aria-label="Instalar Vigilio DJ" title="Instalación y acceso sin conexión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v6h16v-6M12 2v13m-5-5 5 5 5-5"/></svg></button><button id="lights" title="Iluminación y pads" aria-label="Iluminación y pads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button id="record">REC</button><button id="audio">Audio</button><button id="full" title="Pantalla completa">⛶</button></div></header>
 <main>
 <nav class="deskJump" aria-label="Vista de la mesa">
@@ -881,6 +932,7 @@ function routeExternal(on){
   smooth(localOut.gain,external?0:1);smooth(cueOutput.gain,external?0:1);
   $('#midi').textContent=external?'MIDI OUT':'MIDI';
   $('#midi').classList.toggle('lit',!!output);
+  refreshHints();
   msg(external?'Control MIDI · transporte local detenido':'Motor local activo')
 }
 // Global buttons occupy the free slots 108–115 on channels 1–4.
@@ -1655,7 +1707,9 @@ $('#master').ondblclick=resetMaster;
 $('#master').oninput=e=>{smooth(main.gain,e.target.value/100);$('#volume').textContent=e.target.value+'%';send(0,21,e.target.value*1.27,true)};
 function focusDeck(d,key='VOL',announce=true){
   if(channelMove&&(d.i!==selected||key!==parameter))channelMove=null;
+  const changed=selected!==d.i;
   selected=d.i;parameter=key;
+  if(changed)refreshHints();
   const control=channelControl(d,key);
   $('.strip.focus')?.classList.remove('focus');
   $('.strip .editing')?.classList.remove('editing');
@@ -1917,6 +1971,7 @@ function paint(d){
     q('input').step='.01';
     q('.platter').classList.toggle('spinning',!!(d.src||d.rev))
   }
+  if(document.body.classList.contains('hint'))modeHint(el,d);
   displayMidi(d);draw(d)
 }
 function draw(d){
@@ -2563,6 +2618,66 @@ const pairs=[
 const label=c=>({Semicolon:'Ñ / ;',Comma:',',Period:'.',Slash:'/'}[c]||c.replace(/^(Key|Digit)/,''));
 let map=pairs.map(r=>r.slice(0,2));
 try{const saved=JSON.parse(localStorage.vigilioDJKeys);if(saved?.length===pairs.length&&new Set(saved.flat()).size===pairs.length*2)map=saved}catch{}
+// Use the same physical key assignments for the keyboard, help and console.
+const deckAlt={BracketLeft:'loopIn',BracketRight:'loopOut',Backslash:'reloop',Minus:'grid',Equal:'quant',KeyT:'mt',KeyR:'reverse',KeyS:'slip',KeyV:'vinyl',KeyM:'memory',KeyJ:'recall',KeyK:'keySync',KeyP:'page'};
+const altLabel=code=>'Alt'+({BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'−',Equal:'='}[code]||label(code));
+const overlay=$('#showKeys');
+function toggleHints(on=!document.body.classList.contains('hint')){
+  document.body.classList.toggle('hint',on);
+  overlay.setAttribute('aria-pressed',String(on));
+  overlay.title=(on?'Ocultar':'Mostrar')+' atajos en la mesa · F2';
+  if(on)refreshHints()
+}
+overlay.onclick=()=>toggleHints();
+function badge(el,key){
+  if(!el)return;
+  const value=key?key.replace('Ñ / ;','Ñ/;'):undefined;
+  if(el.dataset.hot===value)return;
+  if(value)el.dataset.hot=value;
+  else delete el.dataset.hot;
+  el.toggleAttribute('data-mixer-key',!!key&&/^[⇧↻]?[1-6]$/.test(key))
+}
+function modeHint(el,d){
+  const next=(d.mode+1)%modes.length;
+  if(el.dataset.nextMode===String(next))return;
+  badge(el.querySelector('[data-mode][data-hot]'),null);
+  badge(el.querySelector('[data-mode="'+next+'"]'),'↻'+binding('mode',d.i%2));
+  el.dataset.nextMode=next
+}
+function refreshHints(){
+  if(!document.body.classList.contains('hint'))return;
+  for(const [id,key] of Object.entries({library:'F9',keys:'F3',showKeys:'F2',manual:'F1',tutorial:'Alt U',aiDJ:'F10',midi:'F7',audio:'F6',record:external?'':'F4',foldAid:'⇧F1',quickAid:'⇧F1',mixReset:'Enter',crossSpeed:'Pg↑↓'})){
+    badge($('#'+id),key)
+  }
+  badge($('#master').parentElement,'− +');
+  badge($('#cross').parentElement,'← → · Esp');
+  for(const d of decks){
+    const side=d.i%2,el=view(d),active=d.i===selected,key=a=>binding(a,side);
+    badge(d.strip.querySelector('.chan'),key(el?'focus':'layer'));
+    badge(d.cueBtn,el&&key('pfl'));
+    badge(d.strip.querySelector('.LOW'),el&&key('bass'));
+    if(!el?.firstChild)continue;
+    const q=s=>el.querySelector(s);
+    el.querySelectorAll('[data-key]').forEach(b=>badge(b,b.dataset.key));
+    for(const [code,a] of Object.entries(deckAlt))badge(q('[data-action="'+a+'"]'),active&&altLabel(code));
+    for(const [a,cmd] of [['loopIn','half'],['loopOut','double']]){
+      const b=q('[data-action="'+a+'"]');
+      b.dataset.half=key(cmd).replace(' ','');
+      if(!active)badge(b,b.dataset.half)
+    }
+    badge(q('.tempo button'),active&&!external&&'F8');
+    badge(q('.load'),active&&(external?'Alt ↵':'F9'));
+    badge(q('.number[aria-pressed=false]'),key('layer'));
+    badge(q('.platter'),key('back')+' ‹  › '+key('forward'));
+    badge(q('.pitchpanel'),'−'+key('minus')+'\n+'+key('plus'));
+    badge(q('[data-action=back4]'),'⇧'+key('back'));
+    badge(q('[data-action=next4]'),'⇧'+key('forward'));
+    delete el.dataset.nextMode;
+    modeHint(el,d);
+    el.querySelectorAll('.midiTools button').forEach((b,i)=>badge(b,'Alt'+['←','↑','↓','→','A'][i]))
+  }
+  all('.rail .midiTools button').forEach((b,i)=>badge(b,'Alt'+(i+1)))
+}
 function hints(){
   for(const side of [0,1]){
     const el=view(decks[sides[side]]);
@@ -2572,6 +2687,7 @@ function hints(){
       if(ix!==-1)b.dataset.key=(high?'⇧':'')+label(map[ix][side])
     })
   }
+  refreshHints()
 }
 function saveKeys(){try{localStorage.vigilioDJKeys=JSON.stringify(map)}catch{msg('Atajos solo para esta sesión')}hints()}
 $('#keys').onclick=()=>{
@@ -2581,7 +2697,8 @@ $('#keys').onclick=()=>{
       <p>← → desliza · Mayús + flecha corta · Espacio centra · Re Pág acelera · Av Pág frena. Inicio restaura la velocidad con el botón A↔B enfocado.</p>
       <p><strong>Mezclador</strong> · T avanza y Mayús + T retrocede. Mantén T y pulsa 1–6 para elegir TRIM, HI, MID, LOW, FILTER o VOL. ↑ ↓ ajustan y Mayús multiplica el paso por cinco. Enter o Inicio restaura.</p>
     </section>
-    <div class="group"><button id="hint">Mostrar teclas</button><button id="defaultKeys">Restablecer teclas</button></div>
+    <div class="group"><button id="hint">${overlay.title}</button><button id="defaultKeys">Restablecer teclas</button></div>
+    <p>F2 muestra u oculta los atajos. ⇧ significa Mayús. ↻ señala el modo siguiente. Selecciona el canal para ver sus combinaciones Alt. En Hot Cue y Sampler locales, ⌫ + pad borra su contenido. Los controles sin etiqueta no tienen una tecla directa.</p>
     <p>Izquierda 1/3 · derecha 2/4. Selecciona una tecla y pulsa su reemplazo. Las teclas ocupadas se intercambian. Mayús + selección de canal conserva la perilla.</p>
     <div class="list"></div>
     <p>F9 biblioteca · Tab recorre controles · F3 atajos · F6 audio · F7 MIDI · F8 BPM · − / + master · Esc cierra · Mayús + Esc detiene decks locales y micrófonos · F2 muestra teclas · F4 graba · Retroceso + pad borra.</p>`);
@@ -2591,7 +2708,7 @@ $('#keys').onclick=()=>{
     $('.sweepOptions').append(b)
   }
   showSpeed();
-  $('#hint').onclick=()=>{document.body.classList.toggle('hint');panel.close()};
+  $('#hint').onclick=()=>{toggleHints();panel.close()};
   $('#defaultKeys').onclick=()=>{map=pairs.map(r=>r.slice(0,2));saveKeys();render()};
   function render(){
     const list=$('.list');list.replaceChildren();
@@ -2715,7 +2832,6 @@ window.addEventListener('keydown',e=>{
     msg('Decks locales detenidos · entradas de micrófono cerradas');return
   }
   const code=controlCode(e);
-  const opt={BracketLeft:'loopIn',BracketRight:'loopOut',Backslash:'reloop',Minus:'grid',Equal:'quant',KeyT:'mt',KeyR:'reverse',KeyS:'slip',KeyV:'vinyl',KeyM:'memory',KeyJ:'recall',KeyK:'keySync',KeyP:'page'};
   if(external&&e.altKey){
     const actions={ArrowUp:22,ArrowDown:23,ArrowLeft:21,ArrowRight:24,KeyA:25,
       Digit1:0,Digit2:1,Digit3:14,Digit4:15,Digit5:16+selected,Digit6:20};
@@ -2727,15 +2843,15 @@ window.addEventListener('keydown',e=>{
       return
     }
   }
-  if(e.altKey&&opt[code]){
+  if(e.altKey&&deckAlt[code]){
     e.preventDefault();if(e.repeat)return;
-    const deck=decks[selected];act(deck,opt[code],e.shiftKey,code);
+    const deck=decks[selected];act(deck,deckAlt[code],e.shiftKey,code);
     if(code==='KeyR')held.set(code,()=>stopReverse(deck));return
   }
   if(e.altKey)return;
   if(controlCode(e)==='F9'||(e.key==='/'&&!e.shiftKey)){e.preventDefault();if(!e.repeat)external?globalKey(25):library();return}
   const shift=e.shiftKey,d=decks[selected];
-  if(e.key==='?'&&code!=='Slash'){e.preventDefault();if(!e.repeat)document.body.classList.toggle('hint');return}
+  if(code==='F2'||e.key==='?'){e.preventDefault();if(!e.repeat)toggleHints();return}
   const target=e.target;
   if(target.isContentEditable||target.matches('textarea,input:not([type=range])'))return;
   if(target.tagName==='SELECT'&&['ArrowUp','ArrowDown','Enter','Space','PageUp','PageDown','Home','End'].includes(code))return;
@@ -2780,7 +2896,7 @@ window.addEventListener('keydown',e=>{
     }else act(deck,shift&&a.startsWith('pad')?'pad'+(+a.slice(3)+4):a,held.has('Backspace')||(external&&shift&&['cue','sync'].includes(a)),code);
     return
   }
-  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyT','F2','F3','F4','F6','F7','F8','Minus','Equal','NumpadAdd','NumpadSubtract','Backspace','Slash','Escape'].includes(code)&&e.key!=='?')return;
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyT','F3','F4','F6','F7','F8','Minus','Equal','NumpadAdd','NumpadSubtract','Backspace','Slash','Escape'].includes(code))return;
   e.preventDefault();
   if(['Minus','Equal','NumpadAdd','NumpadSubtract'].includes(code)){
     const m=$('#master');m.value=+m.value+(['Minus','NumpadSubtract'].includes(code)?-2:2);m.oninput({target:m})
@@ -2793,14 +2909,17 @@ window.addEventListener('keydown',e=>{
     else if(code==='F7')$('#midi').click();
     else if(code==='F8')tempoDialog(d);
     else if(code==='Space')centerCross();
-    else if(code==='Backspace')held.set(code,null);
+    else if(code==='Backspace'){
+      document.body.classList.add('clearPads');
+      held.set(code,()=>document.body.classList.remove('clearPads'))
+    }
     else if(code==='KeyT'){
       setMixerSelector(true);document.activeElement.blur();
       focusDeck(d,mixKeys[(mixKeys.indexOf(parameter)+(shift?-1:1)+mixKeys.length)%mixKeys.length])
     }
     else if(code==='F4')$('#record').click();
     else if(code==='Escape'){stopMixerMoves();document.activeElement.blur()}
-    else document.body.classList.toggle('hint')
+    else if(code==='Slash'&&shift)toggleHints()
   }
 });
 const data=new Float32Array(1024);
@@ -2928,6 +3047,7 @@ const lessons={
  start:['Primeros pasos','Pasa el cursor, toca un control o usa Tab. ↺ restaura un ajuste. F1 abre el manual.','Prueba las dos demos con el master bajo. Los atajos se adaptan a tu configuración.','F1'],
  library:['Biblioteca','Busca música local por nombre o carpeta y cárgala en el canal seleccionado.','Usa ↑ ↓ para elegir y Enter desde el buscador para cargar. Para preescuchar, asigna una segunda salida en Audio.','F9'],
  load:['Cargar pista','Abre la biblioteca para este deck o arrastra aquí un archivo de audio.','Al cargar otra pista se sustituyen el audio, el bucle y los puntos guardados del deck.'],
+ showKeys:['Atajos en la mesa','Activa o esconde las teclas con F2. ⇧ indica Mayús. ↻ marca el próximo modo de pads.','Las etiquetas Alt del deck siguen al canal seleccionado. T + 1–6 elige el control, ↑ ↓ ajusta y Enter restaura. Usa Tab para recorrer los controles sin atajo directo.','F2'],
  keys:['Teclado','Consulta y reasigna las teclas de cada lado. F2 muestra etiquetas sobre la mesa.','Al repetir una asignación se intercambian las teclas. Los cambios se guardan en este navegador.','F3'],
  midi:['MIDI · rekordbox','Conecta la salida al perfil de rekordbox. Cierra el panel antes de tocar.','Solo MIDI detiene los decks locales. Un puerto disponible no confirma que rekordbox esté recibiendo.','F7'],
  audio:['Audio y auriculares','Elige una segunda salida para la preescucha de canales.','Comprueba la separación de la salida principal antes de activar CUE. Depende de permisos y navegador.','F6'],

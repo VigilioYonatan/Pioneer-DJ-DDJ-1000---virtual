@@ -1,4 +1,4 @@
-/* DJ Academy dj-17 */
+/* DJ Academy dj-18 */
 'use strict';
 (()=>{
  const style=document.createElement('style');
