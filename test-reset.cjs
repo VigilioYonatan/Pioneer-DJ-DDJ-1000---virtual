@@ -19,6 +19,13 @@ async function test(){
     const apply=()=>click('#applyReset');
     const badge=()=>p.innerText('#deskReset b');
     await p.goto(pathToFileURL(path.join(__dirname,'index.html')).href);
+    await p.waitForFunction(()=>$('#deskReset').title.includes('0 cambios'));
+    assert.equal(await badge(),'');
+    await key('Minus');
+    await p.waitForFunction(()=>$('#master').dataset.delta==='changed');
+    assert.equal(await badge(),'1');
+    await key('Equal');
+    await p.waitForFunction(()=>!$('#master').hasAttribute('data-delta'));
     assert.equal(await badge(),'');
     await read(()=>{
       setParam(decks[0],'HI',8);setParam(decks[3],'LOW',-20);
@@ -73,6 +80,35 @@ async function test(){
     await read(()=>halt(decks[0]));await open('all');await apply();
     assert.equal(await badge(),'');
     console.log('Confirmation, FX isolation, transport continuity, active gain protection and safe audio OK');
+    // A later manual tempo edit must survive undo, even if Sync was on before the reset.
+    await read(()=>{speed(decks[0],1.1);syncTo(decks[1],decks[0]);setParam(decks[1],'HI',7)});
+    await open('all');await apply();
+    await open('undo');await apply();
+    assert.deepEqual(await read(()=>[decks[0].rate,decks[1].rate,decks[1].leader===decks[0]]),[1.1,1.1,true]);
+    await open('all');await apply();
+    await read(()=>{speed(decks[1],.92);setParam(decks[1],'HI',4)});
+    await open('undo');await apply();
+    assert.deepEqual(await read(()=>[decks[0].rate,decks[1].rate,!!decks[1].leader,decks[1].values.HI]),[1.1,.92,false,4]);
+    await open('all');await apply();
+    // A new sync link must not be changed by restoring an older snapshot.
+    await read(()=>{syncTo(decks[1],decks[0])});
+    await open('undo');await apply();
+    assert.deepEqual(await read(()=>[decks[0].rate,decks[1].rate,decks[1].leader===decks[0]]),[1,1,true]);
+    await read(()=>{setParam(decks[0],'MID',9);setParam(decks[1],'VOL',96)});
+    await open('all');await apply();
+    await read(()=>play(decks[0]));
+    await open('undo');await apply();
+    assert.deepEqual(await read(()=>[decks[0].values.MID,decks[1].values.VOL]),[9,80]);
+    await read(()=>{halt(decks[0]);setParam(decks[0],'MID',3)});
+    await open('undo');await apply();
+    assert.deepEqual(await read(()=>[decks[0].values.MID,decks[1].values.VOL]),[3,96]);
+    await open('all');await apply();
+    await read(()=>{switchDeck(2);demo(decks[2])});
+    await open('all');
+    assert.equal(await p.isDisabled('[data-scope="undo"]'),true);
+    await click('#cancelReset');
+    await read(()=>switchDeck(0));
+    console.log('Master keys, Sync undo, later edits, deferred levels and track replacement OK');
     await read(()=>{
       window.events=[];output={name:'mock',send(bytes){events.push(bytes)},async close(){}};routeExternal(true);
       feedback(148,11,127);feedback(148,10,0);setParam(decks[0],'HI',-8);
@@ -95,6 +131,13 @@ async function test(){
     assert.ok(await read(()=>!events.some(([s,id])=>s===144&&id===11)));
     await read(()=>feedback(148,11,0));
     await p.waitForFunction(()=>!$('.left [data-action=slip]').hasAttribute('data-delta'));
+    await open('all');await click('#resetLevels');
+    assert.deepEqual(await read(()=>{
+      feedback(148,0,127);
+      return [$('#resetLevels').checked,$('#resetLevels').disabled,decks[0].spinning]
+    }),[false,true,false]);
+    await read(()=>feedback(148,0,0));
+    await click('#cancelReset');
     await read(()=>{
       events.length=0;
       feedback(148,0,127);

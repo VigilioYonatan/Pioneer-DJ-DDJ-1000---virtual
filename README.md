@@ -182,7 +182,9 @@ Channel and mixer shortcuts apply immediately when local audio is idle and MIDI 
 
 **Guardar mi inicio** saves mixer positions, assignments, crossfader speed, FX controls and jog sensitivity in this browser. Select **Mi inicio** to recall those settings. **FX** always uses neutral settings. **Deshacer** restores the last local reset for unchanged controls while the same tracks remain loaded. It does not rewind audio or restart reverse playback. Cue points, samples, routing devices, keyboard bindings and library files stay intact.
 
-With MIDI connected, confirm that playback is paused before including levels and crossfader. Only mapped absolute messages and supported switches with recent feedback can be reset remotely. Check FX and levels in rekordbox. See the [Spanish MIDI guide](docs/rekordbox-es.md#reset-con-rekordbox).
+If **Deshacer** skips protected levels during playback, pause and choose it again to recover those levels. Tempo edits and new Sync links take priority over the previous snapshot. Loading another track invalidates that snapshot.
+
+With MIDI connected, confirm that playback is paused before including levels and crossfader. A Play light immediately clears this permission, even if the light is blinking. Only mapped absolute messages and supported switches with recent feedback can be reset remotely. Check FX and levels in rekordbox. See the [Spanish MIDI guide](docs/rekordbox-es.md#reset-con-rekordbox).
 
 ### Dials and live help
 

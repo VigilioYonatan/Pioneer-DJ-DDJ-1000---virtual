@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-20">
+<meta name="vigilio-dj-release" content="dj-21">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -991,7 +991,7 @@ function feedback(status,id,value){
   const i=(status&15)-4;
   if(i<0||i>3||!Object.hasOwn(ledActions,id)||![128,144].includes(status&240))return;
   const d=decks[i],on=status>=144&&value>0;
-  deskReset?.received(i,id);
+  deskReset?.received(i,id,on);
   if(d.leds[id]===on)return;
   d.leds[id]=on;
   // The Play LED also blinks in standby. Only a sustained light indicates motion.
@@ -3078,7 +3078,7 @@ window.addEventListener('keydown',e=>{
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyT','F3','F4','F6','F7','F8','Minus','Equal','NumpadAdd','NumpadSubtract','Backspace','Slash','Escape'].includes(code))return;
   e.preventDefault();
   if(['Minus','Equal','NumpadAdd','NumpadSubtract'].includes(code)){
-    const m=$('#master');m.value=+m.value+(['Minus','NumpadSubtract'].includes(code)?-2:2);m.oninput({target:m})
+    const m=$('#master');m.value=+m.value+(['Minus','NumpadSubtract'].includes(code)?-2:2);m.dispatchEvent(new Event('input',{bubbles:true}))
   }else if(code.startsWith('Arrow')){
     if(!e.repeat)startMixerMove(code,shift)
   }else if(!e.repeat){
@@ -3271,8 +3271,13 @@ function setupResetDesk(){
     if(!tracked.has(key))return;
     pending.add(key);receipts.delete(key);dirty=true
   }
-  function received(i,id){
-    if(!id)return;
+  function received(i,id,on){
+    if(!id){
+      // A blinking Play lamp is ambiguous. Revoke approval immediately, before the jog animation starts.
+      const levels=on&&panel.open&&$('#resetLevels');
+      if(levels){levels.checked=false;levels.disabled=true}
+      return
+    }
     const key=i+':n'+id;
     pending.delete(key);receipts.set(key,performance.now());dirty=true
   }
@@ -3310,7 +3315,7 @@ function setupResetDesk(){
     scope==='mixer'&&['channel','mixer'].includes(f.group)||
     scope==='deck'&&f.i===i||scope==='channel'&&f.i===i&&f.group==='channel'
   );
-  const live=()=>decks.some(d=>d.src||d.rev||d.noise)||mics.some(m=>m.stream)||
+  const live=()=>decks.some(d=>d.src||d.rev||d.noise)||!!$('.platter.touched')||mics.some(m=>m.stream)||
     rec?.state==='recording'||ctx.currentTime<sampleUntil;
   const eligibleUndo=()=>undo&&!output&&undo.tickets.every((n,i)=>decks[i].ticket===n);
   const names=(scope,i)=>groups[scope][0]+(['deck','channel'].includes(scope)?' '+(i+1):'');
@@ -3327,9 +3332,9 @@ function setupResetDesk(){
     return v??'—'
   };
   function plan(scope,i,custom,unlocked){
-    const restoring=scope==='undo',active=live()||!!output&&decks.some(d=>d.spinning);
+    const restoring=scope==='undo',active=live()||!!output&&decks.some(d=>d.leds[0]);
     const locked=active||!!output&&!unlocked;
-    const steps=[],skipped=[];
+    const steps=[],skipped=[],deferred=[];
     const saved=restoring?undo?.before:custom?profile:null;
     for(const f of fields){
       if(restoring?(!eligibleUndo()||!Object.hasOwn(saved,f.key)):!scoped(f,scope,i))continue;
@@ -3340,24 +3345,39 @@ function setupResetDesk(){
       const sendAbsolute=output&&(f.cc!=null||f.note!=null);
       if(!sendAbsolute&&curr===v)continue;
       if(locked&&(f.route||f.level&&(output||v>curr)||f.key==='depth'&&output)){
+        if(restoring)deferred.push(f.key);
         skipped.push(f.key);continue
       }
       if(f.led!=null&&external){
         const time=receipts.get(f.message);
         if(curr===undefined||time==null||performance.now()-time>recentMs){skipped.push(f.key);continue}
       }
-      if(f.note===9&&!external&&scope==='deck'&&decks.some(d=>d.leader===decks[i])&&curr!==v){
+      // A tempo change propagates to linked decks. Never override links made after a reset.
+      if(f.note===9&&!external&&(scope==='deck'||restoring)&&curr!==v&&
+         (restoring&&decks[f.i].leader||decks.some(d=>d.leader===decks[f.i]))){
         skipped.push(f.key);continue
       }
       steps.push({f,v,curr})
     }
-    return {steps,skipped,active}
+    if(restoring){
+      const bpm=decks.map(d=>d.rate*d.bpm);
+      for(const {f,v} of steps)if(f.note===9)bpm[f.i]=v*decks[f.i].bpm;
+      // Sync can only be reconnected when both tempos agree, without making a cycle.
+      for(let n=steps.length-1;n>=0;n--){
+        const {f,v}=steps[n];
+        if(f.led!==3||v==null)continue;
+        if(decks[v].leader||decks.some(d=>d.leader===decks[f.i])||Math.abs(bpm[v]-bpm[f.i])>.0001){
+          skipped.push(f.key);steps.splice(n,1)
+        }
+      }
+    }
+    return {steps,skipped,active,deferred}
   }
   function apply(scope,i,custom,unlocked){
     if(scope==='undo'&&!eligibleUndo())return msg('Deshacer no disponible para esta sesión');
     window.djReleasePlan?.();
     stopMixerMoves();
-    const {steps,skipped}=plan(scope,i,custom,unlocked);
+    const {steps,skipped,deferred}=plan(scope,i,custom,unlocked);
     const port=output,wasExternal=external;
     const before=snapshot(fields),affected=new Set(steps.map(s=>s.f.i).filter(n=>n!=null));
     const has=k=>steps.some(({f})=>f.key===k);
@@ -3371,7 +3391,7 @@ function setupResetDesk(){
       const color=steps.find(s=>s.f.key==='color');
       if(color)color.f.set(color.v);
       if(!external){
-        for(const {f,v} of steps)if(f.led===3)f.set(v);
+        for(const {f,v} of steps)if(f.led===3&&v==null)f.set(v);
         for(const n of affected)view(decks[n])?.querySelector('.platter')?.cancelJog?.()
       }
       for(const {f,v} of steps){
@@ -3382,6 +3402,7 @@ function setupResetDesk(){
         if(f.note!=null&&port&&port===output)pulse(f.i,f.note)
       }
       if(port===output){
+        if(!external)for(const {f,v} of steps)if(f.led===3&&v!=null)f.set(v);
         if(routeChange){
           for(const d of decks)smooth(d.fade.gain,crossGain(d,+$('#cross').value,$('#curve').value))
         }
@@ -3401,10 +3422,13 @@ function setupResetDesk(){
       const keys=fields.filter(f=>!f.transient&&before[f.key]!==f.get());
       undo=keys.length?{before:Object.fromEntries(keys.map(f=>[f.key,before[f.key]])),
         after:snapshot(keys),tickets:decks.map(d=>d.ticket)}:null
+    }else if(scope==='undo'&&deferred.length){
+      // Retain only the protected changes. Never apply other values a second time.
+      undo.before=Object.fromEntries(deferred.map(k=>[k,undo.before[k]]))
     }else if(port||scope==='undo')undo=null;
     msg(names(scope,i)+' · '+(steps.length?steps.length+' ajustes':'Sin cambios')+
       (port?' · MIDI enviado sin verificar · revisa FX y luces':'')+
-      (skipped.length?' · '+skipped.length+' omitidos':'')+(eligibleUndo()?' · Reset → Deshacer':''))
+      (skipped.length?' · '+skipped.length+' omitidos':'')+(deferred.length?' · Pausa y vuelve a Deshacer':eligibleUndo()?' · Reset → Deshacer':''))
   }
   function open(scope='all',shortcut=false){
     const i=selected,port=output,remote=external;
@@ -3424,7 +3448,7 @@ function setupResetDesk(){
       <div class="group"><button id="cancelReset">Cancelar</button><button id="applyReset"></button></div>
       <details><summary>Mi inicio, protección y atajos</summary>
         <p>Mi inicio guarda las posiciones del mixer, asignaciones, velocidad del crossfader, ajustes de FX y sensibilidad del jog en este navegador. Selecciónalo para recuperarlo. El transporte vuelve a sus valores de fábrica. FX siempre apaga los efectos locales y centra Color.</p>
-        <p>Mayús + Enter · canal. Ins + Inicio · mixer. Ins + Mayús + Enter · todo. En Solo MIDI, Ins + Enter carga una pista. Deshacer recupera ajustes locales que no hayas vuelto a mover. No rebobina ni reactiva el reverso.</p>
+        <p>Mayús + Enter · canal. Ins + Inicio · mixer. Ins + Mayús + Enter · todo. En Solo MIDI, Ins + Enter carga una pista. Deshacer recupera ajustes locales que no hayas vuelto a mover. No rebobina ni reactiva el reverso. Si hay niveles protegidos, pausa y vuelve a Deshacer.</p>
       </details>
     </section>`);
     const source=$('#resetSource'),save=$('#saveStart'),confirm=$('#applyReset'),levels=$('#resetLevels');
@@ -3494,7 +3518,7 @@ function setupResetDesk(){
     };
     render();
     $('#cancelReset').focus({preventScroll:true});
-    // Update only while visible. A sustained Play lamp locks levels, silence is never assumed.
+    // Update only while visible. MIDI level changes require a fresh manual confirmation.
     const timer=setInterval(()=>{if(!panel.open||!confirm.isConnected)clearInterval(timer);else render()},600)
   }
   button.onclick=()=>open();

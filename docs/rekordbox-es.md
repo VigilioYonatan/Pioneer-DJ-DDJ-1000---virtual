@@ -150,6 +150,10 @@ En modo local, los pads vacíos se ven tenues. Los medidores muestran picos de m
 
 **Mayús + Enter** restaura el canal, **Ins + Inicio** el mixer e **Ins + Mayús + Enter** abre la revisión completa. **Ins + Enter** sigue cargando la pista en Solo MIDI.
 
+Si llega una luz de Play, Vigilio desmarca de inmediato la autorización para cambiar niveles. Esto puede ocurrir con el parpadeo de espera. Si la casilla permanece bloqueada, revisa la reproducción de los cuatro decks y ajusta esos niveles manualmente en rekordbox.
+
+En local, si **Deshacer** mantiene niveles protegidos mientras suena música, pausa y vuelve a elegir **Deshacer** para recuperar solo los pendientes. Se respetan los cambios posteriores de tempo y Sync. Cargar otra pista invalida la recuperación anterior.
+
 Con el mapa incluido, Tempo Reset y Key Reset tienen órdenes propias. En Solo MIDI, Vigilio solo alterna Sync, PFL, Loop, Quantize, Slip, Vinyl y Master Tempo si recibió su luz durante los últimos diez segundos y el estado difiere del objetivo. Después de enviar la orden espera otro retorno antes de repetirla.
 
 **FX** centra los controles Color en los cuatro canales. Comprueba el botón FX 1, Master Cue y Sampler Cue en rekordbox porque carecen de retorno en este mapa. Depth controla el parámetro asignado en tu perfil. En modo local con salida MIDI abierta también se envían valores absolutos, mientras que los botones de estado se restauran localmente. **Deshacer** solo está disponible sin salida MIDI. El reset conserva los puntos de cue, los temas cargados y el puerto.
