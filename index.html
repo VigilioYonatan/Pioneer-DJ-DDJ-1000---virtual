@@ -3,7 +3,7 @@
 <title>Vigilio DJ</title>
 <meta name="description" content="Mesa DJ virtual de cuatro canales con atajos de teclado, mezcla de audio local y salida MIDI opcional para rekordbox.">
 <meta name="theme-color" content="#101318">
-<meta name="vigilio-dj-release" content="dj-18">
+<meta name="vigilio-dj-release" content="dj-19">
 <meta name="apple-mobile-web-app-title" content="Vigilio DJ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--WIN_MIDI-->
@@ -458,6 +458,16 @@ body:not(.remote) .desk .rail #color,.remote .rail .colorKeys{display:none}
 
 
 /* El rail agrupa los cuatro ajustes superiores y reserva el hueco central. */
+.desk .deck .leftRail{grid-template-rows:auto auto auto minmax(0,1fr) repeat(4,auto)}
+.trackSearch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;min-width:0}
+.trackSearch small{grid-column:1/-1;text-align:center;letter-spacing:.03em;font:700 clamp(7px,2cqw,10px)/1 system-ui;color:#c5cfde}
+.desk .deck .leftRail .trackSearch button:not(.tempo button){
+  display:grid;place-items:center;min-width:0;min-height:23px;border-radius:50%;padding:0;touch-action:none;
+  font:900 clamp(9px,2.6cqw,12px)/1 system-ui;letter-spacing:-.13em
+}
+.hint .deck .leftRail .trackSearch button[data-hot]::after{top:-4px;right:-2px;font-size:9px;padding:0 2px}
+.hint .trackSearch small{color:#ffdd97;font-size:0}
+.hint .trackSearch small::after{content:'Ins +';font:700 9px/1 system-ui}
 .desk .rightRail{grid-template-rows:auto auto auto auto 1fr auto auto auto}
 .desk button:not(.pads button,.transport button,.chan,#fxOn,[data-action=loopIn],[data-action=loopOut],[data-action=loop]):not(.lit,[aria-pressed=true]){background:linear-gradient(#242426,#0b0b0c);border-color:#4c4c50}
 .desk .deck .deckbar [data-action=loop]{background:#191007;color:#ffb538}
@@ -686,7 +696,7 @@ body.fit{
 .hint #topTools [data-hot]::after{top:-5px}
 .hint .deck .platter[data-hot]::after{top:75%;right:50%;transform:translateX(50%);padding:3px 7px}
 .hint .deck .pitchpanel[data-hot]::after{top:1%;right:0;line-height:1.35}
-.hint .deck [data-hot^="Alt"]::after,.hint .midiTools [data-hot]::after{background:#ffe4b1;border-color:#ffc666}
+.hint .deck :is([data-hot^="Alt"],[data-hot^="DJ"])::after,.hint .midiTools [data-hot]::after{background:#ffe4b1;border-color:#ffc666}
 .hint .deck .deckbar [data-hot]::after{top:-8px}
 .hint .deck .leftRail button[data-hot]::after{right:-8px;top:-7px}
 .hint .deck .rightRail button[data-hot]::after{left:-8px;right:auto;top:-7px}
@@ -1028,13 +1038,53 @@ function midiDown(token,i,id){
   if(!output||notesDown.has(token))return;
   notesDown.set(token,[i,id]);send(i,id)
 }
+// One held search per deck. Always release the original deck, even after a layer change.
+const searches=new Map();
+function stopSearches(deck){
+  for(const [token,s] of searches)if(!deck||s.deck===deck)midiUp(token)
+}
+function searchStep(d,delta){
+  const next=clamp(position(d)+delta,0,d.duration);
+  if(next===d.duration&&d.demo){
+    halt(d);seek(d,Math.max(0,d.duration-1/d.buffer.sampleRate));stopSearches(d);return
+  }
+  seek(d,next)
+}
+function startSearch(d,dir,token){
+  if(!external&&(!d.buffer||d.rev||d.holdCue!=null)){
+    msg(!d.buffer?'Carga una pista para buscar':'Suelta CUE o Reverse antes de buscar');
+    return
+  }
+  stopSearches(d);
+  const b=view(d)?.querySelector(dir<0?'[data-action=searchRev]':'[data-action=searchFwd]');
+  pressControl(b,token);
+  if(token!=null)searches.set(token,{deck:d,dir,next:performance.now()+300});
+  if(output){
+    const note=dir<0?33:34;
+    if(token==null)pulse(d.i,note);else midiDown(token,d.i,note)
+  }
+  if(!external)searchStep(d,dir*.25)
+}
+function tickSearch(now){
+  for(const s of searches.values()){
+    if(now<s.next)continue;
+    s.next=now+120;
+    const d=s.deck;
+    if(d.rev||d.holdCue!=null||!d.buffer||(!d.src&&(s.dir<0?d.pos<=0:d.pos>=d.duration))){
+      stopSearches(d);continue
+    }
+    searchStep(d,s.dir*.75)
+  }
+}
 function midiUp(token){
+  searches.delete(token);
   releaseControl(token);
   for(const d of decks)if(d.holdCue===token){d.holdCue=null;halt(d);seek(d,d.cue);paint(d)}
   const note=notesDown.get(token);notesDown.delete(token);
   if(note)send(...note,0)
 }
 function releaseAll(){
+  stopSearches();
   stopMixerMoves();
   document.body.classList.remove('shift');
   for(const t of pressedControls.keys())releaseControl(t);
@@ -1460,6 +1510,7 @@ function bindAction(b,d,key){
     if(e.button!==0)return;
     b.setPointerCapture(e.pointerId);
     if(key==='reverse')b.onlostpointercapture=()=>stopReverse(d);
+    if(key==='searchRev'||key==='searchFwd')b.onlostpointercapture=ev=>midiUp(ev.pointerId);
     act(d,key,e.shiftKey,e.pointerId)
   };
   b.onclick=e=>{if(!e.detail)act(d,key,e.shiftKey)};
@@ -1638,6 +1689,7 @@ function loop(d,n,reset=false){
   d.lastLoop=d.loop={start,end};d.inPoint=null;seek(d,t>=end||t<start?start:t);saveTrack(d)
 }
 function prepare(d,buffer,name,bpm,demo=false,key=name){
+  stopSearches(d);
   window.djReleasePlan?.();
   for(const f of decks)if(f.leader===d){f.leader=null;paint(f)}
   Object.assign(d,{leader:null,page:0,grid:0,lastLoop:null,inPoint:null,memory:null,shadow:null,key:demo?'Dm':'',semitones:0});
@@ -1770,6 +1822,7 @@ function mixer(){
 
 function switchDeck(i){
   const old=decks[sides[i%2]];
+  stopSearches(old);
   view(old)?.querySelector('.platter')?.cancelJog?.();
   sides[i%2]=i;focusDeck(decks[i]);build(i%2);training('layer',decks[i])
 }
@@ -1783,7 +1836,8 @@ function build(side){
     '<div class="deckbar">'+button('loopIn','IN ½×')+button('loopOut','OUT 2×')+button('loop','4 ↻')+button('quant','QNT')+button('slip','SLIP')+'<button class="load">＋ Cargar</button></div>'+
     '<div class="wheelbox"><div class="leftRail">'+button('reverse','S.REV')+
     [side,side+2].map(i=>'<button class="number" aria-pressed="'+(d.i===i)+'">'+(i+1)+'</button>').join('')+
-    '<div></div>'+button('mark','SET')+button('memory','MEM')+button('recall','CALL')+'</div>'+
+    '<div></div>'+button('mark','SET')+button('memory','MEM')+button('recall','CALL')+
+    '<div class="trackSearch" role="group" aria-label="SEARCH"><small>SEARCH</small>'+button('searchRev','◀◀')+button('searchFwd','▶▶')+'</div></div>'+
     '<div class="platter" title="Jog"><div class="disc"></div><div class="center"><small>DECK 0'+(d.i+1)+'</small><b></b><canvas class="mini" data-help="jog" width="200" height="36"></canvas><small class="clock"></small></div></div>'+
     '<div class="rightRail">'+button('grid','GRID')+button('vinyl','VINYL')+button('reloop','RELOOP')+'<div></div>'+button('back4','−4')+button('next4','+4')+button('sync','SYNC')+'</div></div>'+
     '<div class="lower"><div class="transport"><button class="cue" data-action="cue">CUE</button><button class="play" data-action="play"></button></div>'+
@@ -2059,6 +2113,8 @@ function pad(d,k,clear){
   }
 }
 function act(d,key,clear=false,token){
+  if(key==='searchRev'||key==='searchFwd')return startSearch(d,key==='searchRev'?-1:1,token);
+  if(searches.size&&['play','cue','reverse'].includes(key))stopSearches(d);
   const settingCue=key==='cue'&&!d.src&&!d.rev;
   // IN/OUT in an active loop already emit half/double. Don't also count a new loop boundary.
   const resizingLoop=!!d.loop&&(key==='loopIn'||key==='loopOut');
@@ -2119,7 +2175,7 @@ audition.gain.value=.7;
 let previewURL,libraryKey,loading=false;
 function stopPreview(){preview.pause();if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null}
 function dialog(title,html){
-  stopMixerMoves();stopPreview();libraryKey=null;$('#panel h2').textContent=title;body.innerHTML=html;
+  setDJKey('');stopSearches();stopMixerMoves();stopPreview();libraryKey=null;$('#panel h2').textContent=title;body.innerHTML=html;
   if(!panel.open)panel.showModal()
 }
 $('#close').onclick=()=>panel.close();
@@ -2620,13 +2676,55 @@ let map=pairs.map(r=>r.slice(0,2));
 try{const saved=JSON.parse(localStorage.vigilioDJKeys);if(saved?.length===pairs.length&&new Set(saved.flat()).size===pairs.length*2)map=saved}catch{}
 // Use the same physical key assignments for the keyboard, help and console.
 const deckAlt={BracketLeft:'loopIn',BracketRight:'loopOut',Backslash:'reloop',Minus:'grid',Equal:'quant',KeyT:'mt',KeyR:'reverse',KeyS:'slip',KeyV:'vinyl',KeyM:'memory',KeyJ:'recall',KeyK:'keySync',KeyP:'page'};
-const altLabel=code=>'Alt'+({BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'−',Equal:'='}[code]||label(code));
+// The browser can intercept Alt before dispatch. Physical DJ keys provide a second route.
+const djModifiers=new Set(['Backquote','Insert']);
+const browserCommands=new Set(['KeyR','KeyP','KeyS','KeyF','KeyO']);
+let djHeld='',protectDesk=true;
+try{protectDesk=localStorage.vigilioDJProtectKeys!=='0'}catch{}
+function setDJKey(code){
+  if(djHeld===code)return;
+  djHeld=code;
+  if(document.body.classList.contains('hint'))refreshHints()
+}
+function outsideDesk(e){
+  return panel.open||e.isComposing||e.getModifierState?.('AltGraph')||e.target.isContentEditable||
+    !!e.target.closest?.('#academy :is(input,select,textarea),textarea,input:not([type=range]),[role=textbox]')
+}
+function protectBrowserKey(e){
+  if(!protectDesk||!e.cancelable||!(e.altKey||e.ctrlKey||e.metaKey||e.code==='F5')||outsideDesk(e))return;
+  const code=controlCode(e);
+  // Keep system shortcuts, tab management, zoom, editing and assistive key chords available.
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey){
+    if(code==='AltLeft'||code==='Alt'||code.startsWith('Arrow')||code==='Home'||deckAlt[code]){
+      e.preventDefault();
+      if(!external&&code.startsWith('Arrow')&&!e.repeat)msg('Flechas con Alt · navegación de rekordbox en Solo MIDI (F7)')
+    }
+    return
+  }
+  if(!e.altKey&&(code==='F5'||((e.ctrlKey||e.metaKey)&&browserCommands.has(code)&&(!e.shiftKey||code==='KeyR')))){
+    e.preventDefault();
+    if(!e.repeat)msg('Atajo del navegador bloqueado · F3 para configurar la protección')
+  }
+}
+window.addEventListener('keydown',protectBrowserKey,true);
+window.addEventListener('keyup',e=>{
+  const code=controlCode(e);
+  if(djHeld&&code===djHeld){
+    for(const token of searches.keys())if(typeof token==='string')midiUp(token);
+    setDJKey('')
+  }
+  if(protectDesk&&(code==='AltLeft'||code==='Alt')&&!e.ctrlKey&&!e.metaKey&&!outsideDesk(e))e.preventDefault()
+},true);
+window.addEventListener('blur',()=>setDJKey(''));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){setDJKey('');stopSearches()}});
+const djLabel=()=>djHeld?'DJ':'Alt';
+const altLabel=code=>djLabel()+({BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'−',Equal:'='}[code]||label(code));
 const overlay=$('#showKeys');
 function toggleHints(on=!document.body.classList.contains('hint')){
   document.body.classList.toggle('hint',on);
   overlay.setAttribute('aria-pressed',String(on));
   overlay.title=(on?'Ocultar':'Mostrar')+' atajos en la mesa · F2';
-  if(on)refreshHints()
+  if(on){refreshHints();msg('Atajos · Ins o tecla a la izquierda del 1 reemplaza Alt en la mesa · F3 para más detalles')}
 }
 overlay.onclick=()=>toggleHints();
 function badge(el,key){
@@ -2666,17 +2764,19 @@ function refreshHints(){
       if(!active)badge(b,b.dataset.half)
     }
     badge(q('.tempo button'),active&&!external&&'F8');
-    badge(q('.load'),active&&(external?'Alt ↵':'F9'));
+    badge(q('.load'),active&&(external?djLabel()+' ↵':'F9'));
     badge(q('.number[aria-pressed=false]'),key('layer'));
-    badge(q('.platter'),key('back')+' ‹  › '+key('forward'));
+    badge(q('.platter'),djHeld?'DJ · SEARCH':key('back')+' ‹  › '+key('forward'));
+    badge(q('[data-action=searchRev]'),key('back'));
+    badge(q('[data-action=searchFwd]'),key('forward'));
     badge(q('.pitchpanel'),'−'+key('minus')+'\n+'+key('plus'));
     badge(q('[data-action=back4]'),'⇧'+key('back'));
     badge(q('[data-action=next4]'),'⇧'+key('forward'));
     delete el.dataset.nextMode;
     modeHint(el,d);
-    el.querySelectorAll('.midiTools button').forEach((b,i)=>badge(b,'Alt'+['←','↑','↓','→','A'][i]))
+    el.querySelectorAll('.midiTools button').forEach((b,i)=>badge(b,djLabel()+['←','↑','↓','→','A'][i]))
   }
-  all('.rail .midiTools button').forEach((b,i)=>badge(b,'Alt'+(i+1)))
+  all('.rail .midiTools button').forEach((b,i)=>badge(b,djLabel()+(i+1)))
 }
 function hints(){
   for(const side of [0,1]){
@@ -2692,6 +2792,12 @@ function hints(){
 function saveKeys(){try{localStorage.vigilioDJKeys=JSON.stringify(map)}catch{msg('Atajos solo para esta sesión')}hints()}
 $('#keys').onclick=()=>{
   dialog('Teclado · controles físicos',`
+    <section class="mixGuide">
+      <label><input id="protectKeys" type="checkbox"> <strong>Proteger atajos de la mesa</strong></label>
+      <p>Evita navegar por el historial con Alt + ← → y recargar con F5 o Ctrl + R mientras mezclas. También protege buscar, guardar, abrir e imprimir. Los paneles y campos de texto conservan sus atajos.</p>
+      <p><strong>¿Se abre una extensión?</strong> Mantén <kbd>Ins</kbd> o la tecla a la izquierda del <kbd>1</kbd> en lugar de Alt para los decks y FX. En Solo MIDI usa las flechas para navegar y Enter para cargar. F2 muestra la tecla alternativa como DJ.</p>
+      <p><strong>SEARCH</strong> · Mantén Ins y usa las teclas de frenar o acelerar para buscar dentro de la pista. Por defecto Z/X a la izquierda y N/M a la derecha. Sin Ins, ajustan el ritmo.</p>
+    </section>
     <section class="mixGuide"><strong>Crossfader · recorrido de A a B</strong>
       <div class="sweepOptions" role="group" aria-label="Tiempo de recorrido"></div>
       <p>← → desliza · Mayús + flecha corta · Espacio centra · Re Pág acelera · Av Pág frena. Inicio restaura la velocidad con el botón A↔B enfocado.</p>
@@ -2702,6 +2808,12 @@ $('#keys').onclick=()=>{
     <p>Izquierda 1/3 · derecha 2/4. Selecciona una tecla y pulsa su reemplazo. Las teclas ocupadas se intercambian. Mayús + selección de canal conserva la perilla.</p>
     <div class="list"></div>
     <p>F9 biblioteca · Tab recorre controles · F3 atajos · F6 audio · F7 MIDI · F8 BPM · − / + master · Esc cierra · Mayús + Esc detiene decks locales y micrófonos · F2 muestra teclas · F4 graba · Retroceso + pad borra.</p>`);
+  const guard=$('#protectKeys');
+  guard.checked=protectDesk;
+  guard.onchange=()=>{
+    protectDesk=guard.checked;
+    try{localStorage.vigilioDJProtectKeys=protectDesk?'1':'0'}catch{msg('Protección solo para esta sesión')}
+  };
   for(const ms of sweepTimes){
     const b=document.createElement('button');
     b.value=ms;b.textContent=speedLabel(ms);b.onclick=()=>setSweepTime(ms);
@@ -2810,19 +2922,27 @@ window.addEventListener('keyup',e=>{
 });
 window.addEventListener('blur',()=>{for(const code of held.keys())release(code)});
 window.addEventListener('keydown',e=>{
-  if(e.isComposing||e.ctrlKey||e.metaKey)return;
-  if(!e.altKey&&e.target instanceof Element&&(e.code==='Home'||e.code==='Enter'&&e.target.matches('input[type=range]:not(.strip input)'))&&restoreInfo(e.target)){
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.getModifierState?.('AltGraph'))return;
+  const code=controlCode(e);
+  if(!panel.open&&outsideDesk(e)&&!(e.shiftKey&&code==='Escape'))return;
+  if(!panel.open&&djModifiers.has(code)&&!e.altKey){
+    e.preventDefault();
+    if(!e.repeat)setDJKey(code);
+    return
+  }
+  const djAlt=e.altKey||!!djHeld;
+  if(!djAlt&&e.target instanceof Element&&(code==='Home'||code==='Enter'&&e.target.matches('input[type=range]:not(.strip input)'))&&restoreInfo(e.target)){
     e.preventDefault();if(!e.repeat)restoreControl(e.target);return
   }
-  if(controlCode(e)==='F1'){
+  if(code==='F1'){
     e.preventDefault();
     if(!panel.open&&!e.repeat){if(e.shiftKey)toggleAid();else manual()}
     return
   }
-  if(panel.open){libraryKey?.(e);return}
+  if(panel.open){if(!e.altKey)libraryKey?.(e);return}
   if(e.key==='Shift'&&!e.repeat)document.body.classList.add('shift');
-  if(controlCode(e)==='Tab')return;
-  if(controlCode(e)==='Escape'&&e.shiftKey){
+  if(code==='Tab')return;
+  if(code==='Escape'&&e.shiftKey){
     e.preventDefault();for(const wheel of all('.platter'))wheel.cancelJog?.();releaseAll();stopFX();stopPreview();mics.forEach(stopMic);
     for(const d of decks){
       halt(d);d.echo=false;smooth(d.wet.gain,0);
@@ -2831,8 +2951,16 @@ window.addEventListener('keydown',e=>{
     }
     msg('Decks locales detenidos · entradas de micrófono cerradas');return
   }
-  const code=controlCode(e);
-  if(external&&e.altKey){
+  if(djHeld&&!e.altKey){
+    const ix=map.findIndex(row=>row.includes(code)),action=pairs[ix]?.[2];
+    if(action==='back'||action==='forward'){
+      e.preventDefault();
+      const side=map[ix].indexOf(code);
+      if(!e.repeat)startSearch(decks[sides[side]],action==='back'?-1:1,code);
+      return
+    }
+  }
+  if(external&&djAlt){
     const actions={ArrowUp:22,ArrowDown:23,ArrowLeft:21,ArrowRight:24,KeyA:25,
       Digit1:0,Digit2:1,Digit3:14,Digit4:15,Digit5:16+selected,Digit6:20};
     if(Object.hasOwn(actions,code)||code==='Enter'){
@@ -2843,17 +2971,16 @@ window.addEventListener('keydown',e=>{
       return
     }
   }
-  if(e.altKey&&deckAlt[code]){
+  if(djAlt&&deckAlt[code]){
     e.preventDefault();if(e.repeat)return;
     const deck=decks[selected];act(deck,deckAlt[code],e.shiftKey,code);
     if(code==='KeyR')held.set(code,()=>stopReverse(deck));return
   }
-  if(e.altKey)return;
-  if(controlCode(e)==='F9'||(e.key==='/'&&!e.shiftKey)){e.preventDefault();if(!e.repeat)external?globalKey(25):library();return}
+  if(djAlt){if(djHeld&&code!=='Escape')e.preventDefault();return}
+  if(code==='F9'||(e.key==='/'&&!e.shiftKey)){e.preventDefault();if(!e.repeat)external?globalKey(25):library();return}
   const shift=e.shiftKey,d=decks[selected];
   if(code==='F2'||e.key==='?'){e.preventDefault();if(!e.repeat)toggleHints();return}
   const target=e.target;
-  if(target.isContentEditable||target.matches('textarea,input:not([type=range])'))return;
   if(target.tagName==='SELECT'&&['ArrowUp','ArrowDown','Enter','Space','PageUp','PageDown','Home','End'].includes(code))return;
   const range=target.matches('input[type=range]');
   if(range&&!target.matches('#cross,.strip input')){
@@ -2959,6 +3086,7 @@ let last=0,until=0,nextSync=0;
 function frame(now){
   requestAnimationFrame(frame);
   if(crossMove||channelMove)tickMixer(now);
+  if(!external&&searches.size)tickSearch(now);
   if(external||now-last<32)return;
   const elapsed=now-last;
   last=now;
@@ -2995,7 +3123,7 @@ const lessons={
   remoteLocked:['Control de rekordbox','Este ajuste se realiza en el programa conectado.','Vuelve al audio local para ajustar este control en la mesa.'],
  lights:['Iluminación y pads','Ajusta el brillo de los indicadores y los colores Hot Cue.','En MIDI, el destello al pulsar muestra tu gesto. Las luces de estado dependen del retorno de rekordbox.'],
  remoteFX:['Beat FX · unidad 1','‹ › cambia el efecto y − + modifica su división. CH alterna la asignación al canal seleccionado.','Alt + 1/2 cambia efecto, 3/4 cambia pulsos, 5 asigna el canal y 6 el master.'],
- remoteTools:['Control de rekordbox','Usa las flechas para navegar y Cargar para enviar la pista al deck.','Alt + flechas para navegar. F o J selecciona el canal y Alt + Enter carga el tema.'],
+ remoteTools:['Control de rekordbox','Usa Alt o Ins con las flechas para navegar y Cargar para enviar la pista al deck.','Alt + flechas para navegar. F o J selecciona el canal y Alt + Enter carga el tema. Si Alt interfiere, mantén Ins o la tecla a la izquierda de 1.'],
  remotemark:['Inicio','Vuelve al principio de la pista.','Para fijar un cue, pausa y pulsa CUE.'],
  remotegrid:['Grid','Activa el ajuste de rejilla de rekordbox.','Verifica la cuadrícula en rekordbox.'],
  remotepage:['Página','Alterna A–H e I–P. En Sampler sube un banco.','Comprueba el banco en rekordbox.'],
@@ -3017,6 +3145,8 @@ const lessons={
  reverse:['Slip Reverse','Mantén para invertir temporalmente hasta ocho pulsos.','Al soltar, la reproducción recupera el tiempo transcurrido. El retroceso termina también al llegar al inicio.','Alt + R'],
  vinyl:['Vinyl','Con Vinyl activo, arrastra el centro para explorar en ambos sentidos.','El borde modifica la velocidad mientras arrastras. Sin Vinyl la superficie completa permite corregir el ritmo.','Alt + V'],
  memory:['Memoria','Guarda la posición de la pista. Mayús + clic elimina la marca.','Cada canción tiene un punto de memoria adicional a sus Hot Cues.','Alt + M'],
+ searchRev:['SEARCH · retroceder','Pulsa para retroceder dentro del tema. Mantén para buscar y suelta para terminar.','En local cada toque mueve 0,25 s. En Solo MIDI se envía SearchRev a rekordbox. Usa F9 para buscar canciones.'],
+ searchFwd:['SEARCH · avanzar','Pulsa para avanzar dentro del tema. Mantén para buscar y suelta para terminar.','En local cada toque mueve 0,25 s. En Solo MIDI se envía SearchFwd a rekordbox. Usa F9 para buscar canciones.'],
  recall:['Call','Salta a la marca MEM guardada.','Conserva el estado de reproducción.','Alt + J'],
  back4:['Retroceder','Salta cuatro pulsos hacia atrás.','En 4/4 equivale a un compás.'],
  next4:['Avanzar','Salta cuatro pulsos hacia delante.','Un salto fuera del bucle lo desactiva.'],
@@ -3444,6 +3574,7 @@ function explain(target){
   }else if(deck){
     key=el.dataset.mode!=null?'pad'+el.dataset.mode:el.dataset.action|| (el.matches('canvas')?'wave':el.matches('.platter')?'jog':el.matches('.number')?'layer':el.matches('.load')?'load':el.matches('select')?'mode':el.matches('input')?'tempo':'bpm');
     hot=el.dataset.key||binding(key,side);
+    if(key==='searchRev'||key==='searchFwd')hot='Ins + '+binding(key==='searchRev'?'back':'forward',side);
     if(el.dataset.mode==null&&key.startsWith('pad'))key='pad'+decks[sides[side]].mode;
     if(key==='tempo'||key==='jog')hot=(key==='tempo'?['minus','plus']:['back','forward']).map(a=>binding(a,side)).join(' / ')
   }

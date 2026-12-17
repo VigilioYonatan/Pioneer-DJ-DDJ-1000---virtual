@@ -118,6 +118,12 @@ Click **Atajos** beside **Teclado** or press **F2** to show the active shortcuts
 - Select a mixer channel to move its **Alt** shortcuts and **T + 1–6** labels. Use **↑ ↓** to adjust the selected control and **Enter** to reset it.
 - **← →** move the crossfader. **Space** centers it. Use **Tab** to reach controls without a dedicated shortcut.
 
+### Avoiding browser shortcut conflicts
+
+**Teclado → Proteger atajos de la mesa** (F3) is on by default. With the console focused it cancels browser history navigation with Alt + arrows and common reload, find, print, open and save commands when the browser delivers a cancelable event. This preference is saved locally. Text fields and dialogs retain their normal editing shortcuts.
+
+If an extension captures **Alt**, hold **Insert** or the physical key immediately left of **1** instead. **F2** labels this modifier **DJ**. In **Solo MIDI**, use **DJ + arrows** to browse rekordbox, **DJ + Enter** to load and **DJ + 1–6** for FX. Browser and OS shortcuts intercepted before the page receives them cannot be disabled by the console.
+
 ### Decks
 
 | Action | Left · 1 / 3 | Right · 2 / 4 |
@@ -131,6 +137,7 @@ Click **Atajos** beside **Teclado** or press **F2** to show the active shortcuts
 | Select the same control on the other side | Shift + F | Shift + J |
 | Switch deck layer | 5 | 6 |
 | Nudge down / up | Z / X | N / M |
+| SEARCH backward / forward | Insert + Z / X | Insert + N / M |
 | Cut or restore bass | C | Comma |
 | Set cue | G | H |
 | Tempo down / up | S / D | K / L |
@@ -139,6 +146,8 @@ Click **Atajos** beside **Teclado** or press **F2** to show the active shortcuts
 | First four pads | 1–4 | 7–0 |
 
 Hold **Shift** for the second row of pads. **F1** opens the manual, **F2** shows key labels, and **F3** lets you remap paired deck keys. **F4** starts or saves a recording of the local master. Use **F6** to configure audio outputs and **F7** for MIDI.
+
+The two **SEARCH** buttons above CUE move within the current track. Tap to move 250 ms in local mode or hold to scan. In Solo MIDI, rekordbox handles SearchRev and SearchFwd. The shortcut follows your nudge key assignments. For song titles, use the local **F9** library search or the MIDI browser controls.
 
 ### Mixer
 

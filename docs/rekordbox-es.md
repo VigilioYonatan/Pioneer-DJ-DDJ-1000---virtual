@@ -88,10 +88,23 @@ Si aparece «Sin retorno», revisa el nombre del puerto y vuelve a ejecutar el l
 | Bucle de cuatro pulsos | E | I |
 | Preescucha del canal | R | U |
 | Frenar / acelerar mientras mantienes la tecla | Z / X | N / M |
+| SEARCH hacia atrás / adelante | Ins + Z / X | Ins + N / M |
 | Pads 1 a 4 | 1 a 4 | 7 a 0 |
 | Alternar decks 1 y 3 o 2 y 4 | 5 | 6 |
 
 Usa Mayús con los pads para acceder a los cuatro siguientes. **F2** muestra los atajos, **F3** permite cambiarlos y **F7** abre la conexión. Los atajos requieren que Vigilio DJ tenga el foco. En el modo Hot Cue, pulsar un pad vacío puede guardar un punto en la pista.
+
+### Si Alt abre una extensión o cambia la página
+
+En **Teclado → Proteger atajos de la mesa** (F3) puedes activar o desactivar la protección. Viene activada. Con la mesa enfocada, bloquea la navegación de historial con Alt + flechas y evita recargas accidentales con F5 o Ctrl + R cuando el navegador permite cancelarlas. Los paneles y campos de texto conservan sus atajos.
+
+Si una extensión recibe las teclas antes que la página, mantén pulsado **Insert** o la tecla física inmediatamente a la izquierda del **1**. En Atajos (F2) verás **DJ**. En Solo MIDI usa **DJ + ↑ ↓** para recorrer temas, **DJ + ← →** para carpetas, **DJ + A** para cambiar de área y **DJ + Enter** para cargar en el canal seleccionado. **DJ + 1–6** controla Beat FX. Las flechas solas conservan su función de mezcla.
+
+### SEARCH y biblioteca
+
+Los botones **◀◀ / ▶▶** están encima de CUE en cada deck. Mantén pulsado para desplazarte dentro del tema y suelta para terminar. En local, un toque mueve 0,25 segundos. En Solo MIDI se envían **SearchRev / SearchFwd** a rekordbox. En el Deck 1 corresponden a `9021` y `9022`. Si cambias las teclas de frenar y acelerar, SEARCH sigue esa asignación con la tecla DJ.
+
+Para buscar por nombre usa **F9** en modo local o el buscador de rekordbox en Solo MIDI. El [diagrama oficial del DDJ‑1000](https://www.pioneerdj.com/-/media/pioneerdj/software-info/controller/ddj-1000/ddj-1000_hardwarediagram_rekordboxdj_e1.pdf#page=2) distingue pulsación breve, sostenida y con SHIFT. En Vigilio la pulsación breve de SEARCH conserva la pista cargada. MEM y CALL están separados. El perfil actual incluye CallNext y no ofrece CallPrev ni Instant Doubles dedicado.
 
 ## Mezcla sin ratón
 
