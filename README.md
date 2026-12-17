@@ -118,6 +118,27 @@ Click **Atajos** beside **Teclado** or press **F2** to show the active shortcuts
 - Select a mixer channel to move its **Alt** shortcuts and **T + 1–6** labels. Use **↑ ↓** to adjust the selected control and **Enter** to reset it.
 - **← →** move the crossfader. **Space** centers it. Use **Tab** to reach controls without a dedicated shortcut.
 
+### Vinyl Performance
+
+Press **Insert + G** or click **Vinilo** to switch to performance controls. **Insert + H** hides or shows the movable panel while the keys remain active. Press **Insert + G** again to restore normal controls. Play, Cue, channel selection, layer changes and Insert + SEARCH keep working. The panel follows the key assignments in F3.
+
+| Local action | Left | Right | Solo MIDI |
+| --- | :---: | :---: | --- |
+| Scratch backward / forward | Z / X | N / M | Pitch bend down / up |
+| Backspin | S | K | Pad FX slot 1 |
+| Vinyl Brake | D | L | Slot 2 |
+| Hold to cut the channel | C | Comma | Slot 5 |
+| Echo Out | V | Period | Slot 3 |
+| Assisted phrase | G | H | Slot 4 |
+
+**First scratch.** Start the left deck with Q. After the first beat, hold X, then press Z before releasing X. Hold C during the backward motion to silence the return. Release all three on the next beat. Hold Shift for a faster scratch. Select a deck with F or J, then use **Insert + F** to cycle jog sensitivity. With a pointer, drag the platter center in VINYL mode or use the rim to nudge a playing track.
+
+- **Timing.** In the panel settings, choose milliseconds or beats for Backspin and Brake. QNT cues one-shot effects to the beat grid during playback. Manual scratch and Cut respond immediately. Slip resumes the underlying timeline on a playing deck, including when you release an existing Hot Cue outside a loop. Spin and Brake otherwise stop unless you choose Slip in the FX settings. Echo Out captures half a beat and lets the repeat decay.
+- **Phrases.** Try Baby, Chirp, Transformer, Forward, Reverse, Tear, Flare and Crab. These are assisted interpretations. **Insert + W** arms one gesture. Hold a direction, change speed or direction and use Cut. Release both directions to save up to eight beats in memory. **Insert + E** replays the movements over the selected track at its current BPM. Reloading clears the gesture. Use F4 to record actual audio.
+- **Mixer.** Select the Cut curve to adjust cut-in. Reverse A/B for hamster style. Optional Fader Start plays from Cue when raising a channel from zero and returns to Cue when lowering it to zero. Test routing at low levels before going live.
+- **Instant Doubles.** Select a stopped destination with F or J and press **Insert + Shift + B**. This replaces its loaded track with the other side's track and copies position, cues, loop and tempo. Mixer settings stay independent.
+- **Safety.** The circular arrow in the panel resets vinyl settings. Shift + Esc stops local playback. Scratch uses AudioWorklet on HTTPS or localhost. In Solo MIDI the optional Pad FX bank starts disabled. [Configure matching slots in rekordbox](docs/rekordbox-es.md#vinilo-y-pad-fx) before enabling it. This profile provides no continuous MIDI scratch.
+
 ### Avoiding browser shortcut conflicts
 
 **Teclado → Proteger atajos de la mesa** (F3) is on by default. With the console focused it cancels browser history navigation with Alt + arrows and common reload, find, print, open and save commands when the browser delivers a cancelable event. This preference is saved locally. Text fields and dialogs retain their normal editing shortcuts.
@@ -254,6 +275,7 @@ node test-listening.cjs
 node test-academy.cjs
 node test-cabina.cjs
 node test-mixer.cjs
+node test-vinyl.cjs
 node test-reset.cjs
 node test-midi.cjs
 node test-pwa.cjs

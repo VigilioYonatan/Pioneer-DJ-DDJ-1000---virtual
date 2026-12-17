@@ -158,6 +158,28 @@ Con el mapa incluido, Tempo Reset y Key Reset tienen órdenes propias. En Solo M
 
 **FX** centra los controles Color en los cuatro canales. Comprueba el botón FX 1, Master Cue y Sampler Cue en rekordbox porque carecen de retorno en este mapa. Depth controla el parámetro asignado en tu perfil. En modo local con salida MIDI abierta también se envían valores absolutos, mientras que los botones de estado se restauran localmente. **Deshacer** solo está disponible sin salida MIDI. El reset conserva los puntos de cue, los temas cargados y el puerto.
 
+## Vinilo y Pad FX
+
+Activa **Solo MIDI** en F7. Cierra el diálogo y pulsa **Insert + G**. La ventana de Vinilo muestra las teclas de cada deck. **Insert + H** oculta el panel sin apagar el modo. **Insert + G** recupera los atajos normales.
+
+En este modo, **Z/X** y **N/M** envían Pitch Bend. Con Insert siguen haciendo SEARCH. El CSV actual no transmite el movimiento continuo de un plato para scratch. Para practicar scratch real sobre el audio cargado en el navegador, sal de Solo MIDI y utiliza una pista local.
+
+1. Revisa el mapa `Vigilio-DJ.csv` y elige en rekordbox un banco Pad FX que puedas personalizar. Guarda tus ajustes anteriores.
+2. Configura en ese banco los efectos disponibles que quieras disparar. Usa una respuesta momentánea cuando la opción exista. Comprueba primero qué sucede al pulsar y soltar cada pad en rekordbox.
+3. En Vinilo elige **Banco confirmado** y selecciona el mismo banco. Empieza con el volumen bajo. Los nombres de Vigilio son sugerencias. Cada tecla dispara la posición de pad que figura en la tabla y el efecto depende de tu configuración en rekordbox.
+
+| Teclas izquierda / derecha | Posición | Efecto sugerido | Nota decimal FX 1 / FX 2 |
+| --- | --- | --- | --- |
+| S / K | 1 | Backspin | 60 / 84 |
+| D / L | 2 | Vinyl Brake | 61 / 85 |
+| V / punto | 3 | Echo | 62 / 86 |
+| G / H | 4 | Roll | 63 / 87 |
+| C / coma | 5 | Trans | 64 / 88 |
+
+Prueba **S** en el deck 1. Para Pad FX 1 se envía `90 3C 7F` al pulsar y `90 3C 00` al soltar. Los decks usan los canales 1 a 4. Confirma el resultado de oído y en la pantalla de rekordbox. El indicador de salida de Vigilio solo confirma el envío. Si el efecto queda encendido, comprueba el modo de activación en rekordbox.
+
+El banco de estos atajos vuelve a **No enviar FX** al salir de Vinilo o cambiar la conexión. El selector afecta a los atajos de Vinilo. Los pads normales de la mesa mantienen sus asignaciones. Las rutinas asistidas, Mi giro, el corte de canal, las curvas de frenado e Instant Doubles funcionan en audio local.
+
 ## Alcance
 
 Consulta títulos, formas de onda, porcentajes y valores de mezcla en rekordbox. Elige allí la curva y asignación del crossfader y el tipo de Color FX. La preescucha separada requiere configurar salidas distintas para Master y auriculares en las preferencias de audio de rekordbox. MIDI solo transporta órdenes e indicadores.

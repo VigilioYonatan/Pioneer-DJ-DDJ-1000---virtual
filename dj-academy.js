@@ -1,4 +1,4 @@
-/* DJ Academy dj-21 */
+/* DJ Academy dj-22 */
 'use strict';
 (()=>{
  const style=document.createElement('style');
@@ -226,7 +226,7 @@ body .acMark{outline:2px solid #ffbe46!important;outline-offset:1px;box-shadow:0
  add(2,'Voz sobre instrumental','R.MID','Alinea una acapella con la base. Reduce un poco los medios de la base si tapa las palabras.','Si la voz suena fuera de tono, prueba otra tonalidad antes de subir el volumen.','mash');
  add(2,'Pads y sampler','.left [data-mode="4"]','Abre SAMPLE y arrastra un audio corto a un pad libre. Dispara en el primer golpe.','Ajusta el nivel del sampler antes de añadirlo al tema.','sampler');
  add(2,'Teclado de pads','.left [data-mode="5"]','Guarda una nota corta en el primer Hot Cue. Pulsa KEYS y compara dos pads.','Escucha cómo cambia la altura del fragmento. Deja huecos entre notas.','keys');
- add(2,'Scratch de entrada','.left .platter','En modo local activa VINYL. Arrastra el centro adelante y atrás sobre el primer golpe y suelta a tiempo.','Usa movimientos cortos. El jog virtual no reproduce el tacto del hardware.','scratch');
+ add(2,'Scratch de entrada','.left .platter','En modo local activa VINYL. Pulsa Ins + G y alterna las teclas Atrás y Adelante del panel sobre el primer golpe. También puedes mover el centro. Suelta a tiempo.','Usa movimientos cortos. El jog virtual no reproduce el tacto del hardware.','scratch');
  add(2,'Cambio 87 ↔ 174','.right .tempo button','Cuenta dos pulsos rápidos por cada uno lento. Alinea el inicio de ambas frases sin duplicar la velocidad de reproducción.','Si Sync exige un salto extremo, desactívalo y mezcla manualmente.','phrase');
  add(3,'Margen y fase','#master','Compara el master con uno y con dos temas. Alterna los graves, escuchando si el bajo desaparece al sumar.','Si pierde fuerza revisa alineación y elige un solo sub. El medidor de nivel no mide fase.','gain');
  add(3,'Energía del set','#library','Ordena cinco pistas con una apertura, una subida, un descanso, un pico y un cierre. Ensaya las entradas.','Una pista más fuerte no siempre tiene más energía. Iguala niveles para comparar.','mix');
@@ -639,7 +639,7 @@ Pad FX|Prueba un pad a la vez.|Cambiar de banco sin retirar el efecto.|Alterna e
  const middle=fade(0,'Centra el crossfader con Espacio o llévalo al centro.');
  const choose=(i,text)=>task(sideName[i%2]+'.number:nth-of-type('+(i<2?2:3)+')',text,e=>e.key==='layer'&&e.deck===decks[i]);
  const openTool=(id,text)=>task(id,text,e=>e.el?.matches(id)&&panel.open);
- const jog=i=>task(sideName[i]+'.platter','Gira el jog '+(i?'derecho':'izquierdo')+' para ajustar el ataque. Arrastra y suelta.',e=>e.deck===sideDeck(i)&&e.key==='jog');
+ const jog=i=>task(sideName[i]+'.platter','Gira el jog '+(i?'derecho':'izquierdo')+' para ajustar el ataque. Mueve el centro o usa las direcciones de Vinilo (Ins + G) y suelta.',e=>e.deck===sideDeck(i)&&e.key==='jog');
  const pitch=task('.right .pitchpanel input','Mueve el tempo derecho al menos un 1 %. Desactiva Sync si está activo.',e=>e.key==='tempo'&&e.deck===R()&&Math.abs(R().rate-1)>=.0099);
  const resetPitch=action(1,'reset','Pulsa 0 % para recuperar la velocidad original.',d=>d.rate===1);
  const loopOn=action(0,'loop','Activa el bucle izquierdo con ↻. Si ya estaba activo, sal y vuelve a entrar.',d=>!!d.loop);
